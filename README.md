@@ -20,6 +20,14 @@ bash .agents/evals/scripts/run.sh
 
 文档已随模板放在 `.agents/docs/`，不依赖同级 `vk-unicloud-docs`，也不需要先安装 VK 插件做初始化。
 
+### 用 npm 创建（发布后）
+
+```bash
+npx create-vk-unicloud-x@latest my-vk-app
+```
+
+CLI 会把模板（含 `.agents/docs`）打包进 npm 包，在任意电脑用 Node 18+ 直接解压创建，不依赖 bash、Python 或 HBuilderX CLI。发布与维护说明见 `cli/README.md`。
+
 ## 版本选择
 
 | 版本                     | 插件市场地址                                                            |

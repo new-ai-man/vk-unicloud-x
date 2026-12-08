@@ -24,6 +24,9 @@ unpackage/
 .tmp/
 __pycache__/
 *.pyc
+cli/node_modules/
+cli/template.tar.gz
+cli/*.tgz
 **/common/scripts/
 **/rules/env.md
 **/rules/vk-*

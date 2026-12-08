@@ -85,6 +85,7 @@ printf '== 1/3 复制模板 ==\n'
 rsync -a \
   --exclude='.git/' \
   --exclude='.tmp/' \
+  --exclude='cli/' \
   --exclude='unpackage/' \
   --exclude='node_modules/' \
   --exclude='.DS_Store' \

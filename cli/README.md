@@ -1,0 +1,89 @@
+# create-vk-unicloud-x
+
+一条命令创建已配置好的 **vk-unicloud + uni-app x** 项目。
+
+模板自带：
+
+- `.agents/`：AI 工作规范、`vk-dev` 技能、文档快照、云函数工具、代码模板
+- `uniCloud-alipay/`：`router` 云函数 + 公共模块
+- `pages/`：欢迎页、演示页、登录/注册/重置密码
+- `uni_modules/vk-unicloud`：vk 3.0.0 客户端与云端模块
+
+## 使用
+
+```bash
+npx create-vk-unicloud-x@latest my-vk-app
+```
+
+也可以使用 npm 的 create 简写：
+
+```bash
+npm create vk-unicloud-x@latest my-vk-app
+```
+
+指定目录和项目名：
+
+```bash
+npx create-vk-unicloud-x ./apps/demo --name demo
+```
+
+覆盖已存在目录：
+
+```bash
+npx create-vk-unicloud-x my-vk-app --force
+```
+
+创建后：
+
+```bash
+cd my-vk-app
+```
+
+用 HBuilderX 打开该目录，先绑定 uniCloud 服务空间，再运行/部署。
+
+> 本项目用 HBuilderX 编译，根目录没有 npm 依赖，不需要 `npm install`。
+
+## 模板内容
+
+```text
+my-vk-app/
+├── .agents/
+│   ├── docs/                 # 六套官方文档快照
+│   ├── skills/               # uni-docs / vk-dev / 云函数规范
+│   ├── tools/cloud/          # init / run / db / check-cloud
+│   ├── tools/project/        # create.sh
+│   ├── templates/cloud/      # 普通云函数 + service 云对象模板
+│   └── evals/                # 静态检查、编译、浏览器冒烟
+├── uniCloud-alipay/
+│   └── cloudfunctions/router/
+├── uni_modules/vk-unicloud/
+├── pages/
+├── pages.json
+├── manifest.json
+└── AGENTS.md                 # 创建时自动改成目标项目的绝对路径
+```
+
+## 发布（维护者）
+
+```bash
+cd cli
+npm install
+npm run build-template     # 生成 template.tar.gz
+npm pack                   # 本地验证包内容
+
+# 发布到 npm 官方源（不要用 npmmirror，镜像不能发布）
+npm login --registry=https://registry.npmjs.org
+npm publish --access public
+```
+
+发布前确认：
+
+- `npm whoami --registry=https://registry.npmjs.org` 已登录
+- `npm view create-vk-unicloud-x version --registry=https://registry.npmjs.org` 返回 404 或低于当前版本
+- `template.tar.gz` 已重新生成，不包含 `cli/`、`node_modules/`、`.git/`
+
+## 设计边界
+
+- CLI 只做复制和路径改写，不执行 `npm install`、不部署云函数、不写生产数据库。
+- 模板里的 `manifest.json` 会把 `appid` 清空，交给 HBuilderX 生成。
+- 模板里的 `AGENTS.md` / `CLAUDE.md` 会按新项目绝对路径重写，不携带原作者机器路径。

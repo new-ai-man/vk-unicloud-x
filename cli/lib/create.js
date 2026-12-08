@@ -1,0 +1,278 @@
+'use strict';
+
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const os = require('node:os');
+const tar = require('tar');
+const pkg = require('../package.json');
+
+const BLOCK_START = '<!-- vk-unicloud-skills:rules:start -->';
+const BLOCK_END = '<!-- vk-unicloud-skills:rules:end -->';
+
+function usage() {
+  return `create-vk-unicloud-x ${pkg.version}
+
+创建一套已配置好的 vk-unicloud + uni-app x 项目。
+
+用法：
+  npx create-vk-unicloud-x <目录> [选项]
+
+选项：
+  --name <名称>   项目显示名（默认取目录名）
+  --force         目标目录已存在时删除后重建
+  -h, --help      显示帮助
+  -v, --version   显示版本
+
+示例：
+  npx create-vk-unicloud-x my-vk-app
+  npx create-vk-unicloud-x ./apps/demo --name demo
+
+说明：
+  - 模板内含 .agents/docs 文档快照、.agents/skills、云函数与演示页面。
+  - 创建后请用 HBuilderX 打开目录，并先绑定 uniCloud 服务空间。
+  - 不会自动执行 npm install / 部署云函数 / 写生产数据库。
+`;
+}
+
+function parseArgs(argv) {
+  const out = { force: false, help: false, version: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '-h' || arg === '--help') {
+      out.help = true;
+    } else if (arg === '-v' || arg === '--version') {
+      out.version = true;
+    } else if (arg === '--force') {
+      out.force = true;
+    } else if (arg === '--name') {
+      i += 1;
+      if (!argv[i] || argv[i].startsWith('-')) {
+        throw new Error('--name 后面需要项目名称');
+      }
+      out.name = argv[i];
+    } else if (arg.startsWith('-')) {
+      throw new Error(`未知选项：${arg}\n\n${usage()}`);
+    } else if (!out.target) {
+      out.target = arg;
+    } else {
+      throw new Error(`只能指定一个目标目录：${out.target} / ${arg}`);
+    }
+  }
+  return out;
+}
+
+function isInside(child, parent) {
+  const rel = path.relative(parent, child);
+  return rel === '' || (!rel.startsWith(`..${path.sep}`) && rel !== '..' && !path.isAbsolute(rel));
+}
+
+function toPackageName(input) {
+  const name = String(input)
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^[._-]+|[._-]+$/g, '')
+    .slice(0, 214);
+  return name || 'vk-app';
+}
+
+async function pathExists(target) {
+  try {
+    await fs.access(target);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function findCloudDir(target) {
+  const entries = await fs.readdir(target, { withFileTypes: true });
+  const dirs = entries
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith('uniCloud-'))
+    .map((entry) => entry.name);
+  if (dirs.includes('uniCloud-alipay')) return 'uniCloud-alipay';
+  if (dirs.length > 0) return dirs[0];
+  throw new Error('模板里没有找到 uniCloud-* 目录');
+}
+
+async function findRouterName(target, cloudDir) {
+  const functionsDir = path.join(target, cloudDir, 'cloudfunctions');
+  if (!(await pathExists(functionsDir))) return 'router';
+  const entries = await fs.readdir(functionsDir, { withFileTypes: true });
+  const names = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  return names.includes('router') ? 'router' : names[0] || 'router';
+}
+
+async function findDocsRoot(target) {
+  const candidates = [
+    path.join(target, '.agents', 'docs', 'vk-unicloud', 'docs'),
+    path.join(target, '.agents', 'docs', 'vk-unicloud'),
+    path.join(target, '.agents', 'docs'),
+  ];
+  for (const candidate of candidates) {
+    if (await pathExists(candidate)) return candidate;
+  }
+  throw new Error('模板里没有找到 .agents/docs 文档目录');
+}
+
+function buildAgentsBlock(cloudDir, routerName, docsRoot) {
+  return `${BLOCK_START}
+
+## 1、环境变量
+
+- \`uniCloud目录\`：\`${cloudDir}\`
+- \`router主函数名\`：\`${routerName}\`
+- \`文档根目录\`: \`${docsRoot}\`
+
+**注意**：
+
+- \`uniCloud目录\` 为后端代码所在目录，且后端默认使用 \`router主函数\`，位于 \`\${uniCloud目录}/cloudfunctions/\${router主函数名}\` 目录下，当需要编写云函数、云对象等后端代码时，默认均写在此目录下
+- 在所有的 \`skills\` 中，当有写 \`\${uniCloud目录}/cloudfunctions/\${router主函数名}\` 这样的方式时，最终文件地址需要替换为绝对路径拼接
+
+${BLOCK_END}`;
+}
+
+async function rewriteAgents(target, displayName, cloudDir, routerName, docsRoot) {
+  const agentsPath = path.join(target, 'AGENTS.md');
+  const block = buildAgentsBlock(cloudDir, routerName, docsRoot);
+  let content = '';
+
+  if (await pathExists(agentsPath)) {
+    content = await fs.readFile(agentsPath, 'utf8');
+    if (content.includes(BLOCK_START) && content.includes(BLOCK_END)) {
+      content = content.replace(
+        new RegExp(`${escapeRegExp(BLOCK_START)}[\\s\\S]*?${escapeRegExp(BLOCK_END)}`),
+        block,
+      );
+    } else {
+      content = `${content.trimEnd()}\n\n${block}\n`;
+    }
+  } else {
+    content = `# ${displayName}\n\n${block}\n`;
+  }
+
+  if (/^# .+$/m.test(content)) {
+    content = content.replace(/^# .+$/m, `# ${displayName}`);
+  }
+  await fs.writeFile(agentsPath, content, 'utf8');
+
+  const claudePath = path.join(target, 'CLAUDE.md');
+  let claude = (await pathExists(claudePath)) ? await fs.readFile(claudePath, 'utf8') : '';
+  if (!claude.includes('@AGENTS.md')) {
+    claude = `${claude.trimEnd()}\n\n@AGENTS.md\n`;
+    await fs.writeFile(claudePath, claude.replace(/^\n+/, ''), 'utf8');
+  }
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function rewriteJson(file, update) {
+  const raw = await fs.readFile(file, 'utf8');
+  const data = JSON.parse(raw);
+  update(data);
+  await fs.writeFile(file, `${JSON.stringify(data, null, 4)}\n`, 'utf8');
+}
+
+async function extractTemplate(target, archive) {
+  await tar.x({ file: archive, cwd: target, strict: true });
+}
+
+async function main(argv) {
+  const opts = parseArgs(argv);
+  if (opts.help) {
+    process.stdout.write(usage());
+    return;
+  }
+  if (opts.version) {
+    process.stdout.write(`${pkg.version}\n`);
+    return;
+  }
+  if (!opts.target) {
+    process.stdout.write(usage());
+    process.exitCode = 2;
+    return;
+  }
+
+  const packageRoot = path.resolve(__dirname, '..');
+  const archive = path.join(packageRoot, 'template.tar.gz');
+  if (!(await pathExists(archive))) {
+    throw new Error('缺少 template.tar.gz，请先在 cli/ 目录执行 npm run build-template');
+  }
+
+  const target = path.resolve(process.cwd(), opts.target);
+  const home = path.resolve(os.homedir());
+  const root = path.parse(target).root;
+  if (target === root || target === home) {
+    throw new Error(`拒绝在 ${target} 创建项目`);
+  }
+  if (isInside(target, packageRoot)) {
+    throw new Error('目标目录不能位于 CLI 包内部');
+  }
+
+  const displayName = (opts.name || path.basename(target) || 'vk-app').trim();
+  if (!displayName) throw new Error('项目名称不能为空');
+  const packageName = toPackageName(opts.name || path.basename(target));
+
+  let created = false;
+  if (await pathExists(target)) {
+    if (!opts.force) {
+      throw new Error(`目标目录已存在：${target}\n如需覆盖，请加 --force`);
+    }
+    if (target === process.cwd()) {
+      throw new Error('不能对当前目录使用 --force，请指定一个子目录');
+    }
+    await fs.rm(target, { recursive: true, force: true });
+  }
+
+  try {
+    await fs.mkdir(target, { recursive: true });
+    created = true;
+    await extractTemplate(target, archive);
+
+    const cloudDirName = await findCloudDir(target);
+    const cloudDir = path.join(target, cloudDirName);
+    const routerName = await findRouterName(target, cloudDirName);
+    const docsRoot = await findDocsRoot(target);
+
+    await rewriteAgents(target, displayName, cloudDir, routerName, docsRoot);
+    await rewriteJson(path.join(target, 'manifest.json'), (data) => {
+      data.name = displayName;
+      data.appid = '';
+    });
+    await rewriteJson(path.join(target, 'package.json'), (data) => {
+      data.name = packageName;
+      data.id = packageName;
+    });
+
+    if (!(await pathExists(path.join(target, '.agents', 'docs')))) {
+      throw new Error('模板解压后缺少 .agents/docs');
+    }
+    if (await pathExists(path.join(target, 'cli'))) {
+      throw new Error('模板里意外包含 cli/，请重新构建 template.tar.gz');
+    }
+
+    process.stdout.write(`
+创建完成：${target}
+
+ 项目名：${displayName}
+ 包名：${packageName}
+ 云函数：${cloudDirName}/cloudfunctions/${routerName}
+ 文档：${docsRoot}
+
+下一步：
+  cd ${target}
+  用 HBuilderX 打开该目录，先绑定 uniCloud 服务空间
+  然后按 AGENTS.md / .agents/skills/vk-dev 开发
+
+提示：模板不包含 node_modules；本项目用 HBuilderX 编译，不需要在根目录 npm install。
+`);
+  } catch (error) {
+    if (created) {
+      await fs.rm(target, { recursive: true, force: true }).catch(() => {});
+    }
+    throw error;
+  }
+}
+
+module.exports = { main, parseArgs, toPackageName };
