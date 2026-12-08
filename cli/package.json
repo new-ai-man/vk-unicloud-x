@@ -15,7 +15,9 @@
   ],
   "scripts": {
     "build-template": "node scripts/build-template.js",
-    "prepack": "node scripts/build-template.js"
+    "prepack": "node scripts/build-template.js",
+    "test": "node --check bin/create-vk-unicloud-x.js && node --check lib/create.js && node bin/create-vk-unicloud-x.js --help >/dev/null",
+    "release": "np"
   },
   "dependencies": {
     "tar": "^7.4.3"
