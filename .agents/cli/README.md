@@ -65,22 +65,29 @@ my-vk-app/
 
 ## 发布（维护者）
 
+用 npm 原生命令发布。版本号规则：修 bug 用 `patch`，加功能用 `minor`，不兼容改动用 `major`。
+
 ```bash
 cd .agents/cli
-npm install
-npm run build-template     # 生成 template.tar.gz
-npm pack                   # 本地验证包内容
+npm install              # 首次或依赖变更后执行
 
-# 发布到 npm 官方源（不要用 npmmirror，镜像不能发布）
-npm login --registry=https://registry.npmjs.org
-npm publish --access public
+# 一条命令完成：跑 test → 改版本号 → 打 git tag → 发布
+npm run release:patch    # 或 release:minor / release:major
+
+# 只想本地检查包内容，不发布：
+npm pack
 ```
 
 发布前确认：
 
 - `npm whoami --registry=https://registry.npmjs.org` 已登录
-- `npm view create-vk-unicloud-x version --registry=https://registry.npmjs.org` 返回 404 或低于当前版本
-- `template.tar.gz` 已重新生成，不包含 `.agents/cli/`、`node_modules/`、`.git/`
+- `npm view create-vk-unicloud-x version --registry=https://registry.npmjs.org` 返回 404 或低于新版本号
+- 工作区干净（有未提交改动时 `npm version` 会拒绝执行）
+- `template.tar.gz` 由 `prepack` 自动重建，不包含 `.agents/cli/`、`node_modules/`、`.git/`
+
+> 单独改版本号不发布：`npm version patch --no-git-tag-version`
+> 不改版本号重发（很少用）：`npm publish`
+
 
 ## 设计边界
 

@@ -17,7 +17,10 @@
     "build-template": "node scripts/build-template.js",
     "prepack": "node scripts/build-template.js",
     "test": "node --check bin/create-vk-unicloud-x.js && node --check lib/create.js && node bin/create-vk-unicloud-x.js --help >/dev/null",
-    "release": "np"
+    "preversion": "npm test",
+    "release:patch": "npm version patch && npm publish",
+    "release:minor": "npm version minor && npm publish",
+    "release:major": "npm version major && npm publish"
   },
   "dependencies": {
     "tar": "^7.4.3"
