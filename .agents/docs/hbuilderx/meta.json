@@ -1,0 +1,11 @@
+{
+  "id": "hbuilderx",
+  "repo": "https://github.com/dcloudio/hbuilderx-extension-docs.git",
+  "branch": "master",
+  "commit": "092e49a62e13140fe5c8a62f4804f2af5090d72f",
+  "commit_date": "2026-12-02T17:56:47+08:00",
+  "subject": "Update Linux download URL for v5.38 正式版 release",
+  "synced_at": "2026-12-08T09:20:52+00:00",
+  "file_count": 235,
+  "bundled": true
+}

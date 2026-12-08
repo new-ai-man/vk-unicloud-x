@@ -1,0 +1,212 @@
+<!-- ## uni.share(options) @share -->
+
+<!-- UTSAPIJSON.share.name -->
+
+<!-- UTSAPIJSON.share.description -->
+
+> Android、iOS平台从 HBuilderX5.08 版本开始支持微信分享  
+
+<!-- UTSAPIJSON.share.compatibility -->
+
+<!-- UTSAPIJSON.share.param -->
+
+<!-- UTSAPIJSON.share.returnValue -->
+
+<!-- UTSAPIJSON.share.example -->
+
+<!-- UTSAPIJSON.share.tutorial -->
+
+### 分享provider对象描述 @providerdes
+
+UniShareWeixinProvider(微信分享)继承自 [UniProvider](./provider.md#uniprovider)
+
+
+| 名称           | 类型      | 必备 | 默认值  | 描述                                  |
+| -------------- | --------- | ---- | ------ | ------------------------------------- |
+| isWeChatInstalled     | boolean   | 是    | -      | 判断微信是否安装 |
+
+
+<!-- UTSAPIJSON.general_type.name -->
+
+<!-- UTSAPIJSON.general_type.param -->
+## 自定义分享provider接入到uni API @customprovider
+
+背景：目前uni-app x引擎已经内置了微信分享。但分享SDK还有很多，比如微博、抖音分享。
+
+以往这些SDK可以通过独立插件的方式集成到uni-app x中，但需要提供单独的API给开发者使用。
+
+uni-app x从4.25起，开放了provider自接入机制，让三方SDK可以以[provider](./provider.md)方式被开发者集成。
+
+开发一个UTS插件，对接uni规范化的API、错误信息描述等实现自己的分享插件，这样插件使用者就可以通过uni的标准API使用三方SDK。
+
+举个例子，开发者想使用uni.share()的方式调用XX分享，但是内置分享api不支持，
+
+那只需要按照下面四个步骤实现即可:
+
+第一步，新建一个UTS插件，在interface.uts 中定义接口，UniShareProvider，代码如下
+
+```ts
+export interface UniShareWeixinProvider extends UniShareProvider{}
+```
+
+第二步，在app-android或者app-ios的index.uts中实现接口，代码如下
+
+```ts
+import { UniShareWeixinProvider } from '../interface.uts'
+export class UniShareWeixinProviderImpl implements UniShareWeixinProvider {
+	override id : String = "XX" // id必须有插件作者前缀，避免冲突，避免不同插件作者的插件id重名
+	override description : String = "XX的描述"
+	override isAppExist : boolean | null = null
+
+	constructor(){}
+
+	override share(options : ShareOptions) {
+		//todo 具体逻辑，接收uni规范的入参，进行业务处理，返回uni规范的返回值。如遇到错误，按uni的规范返回错误码
+	}
+}
+```
+
+第三步，在manifest.json中配置
+
+```ts
+  "app": {
+    "distribute": {
+      /* android打包配置 */
+      "modules": {
+        "uni-share":{
+          "XX":{}
+        }
+      }
+    }
+  }
+```
+
+第四步，打包自定义基座然后运行
+
+### Bug&Tips @bug_tips
+
+- HarmonyOS 平台分享图片时仅支持 jpeg/png 类型的图片
+  - 分享视频，大小不能超过 64KB
+  - 分享图片，大小不支持超过 100KB
+- HarmonyOS 平台分享携带文本时
+  - title 不支持超过 512 个字节
+  - summary 不支持超过 1024 个字节
+- 鸿蒙平台，HBuilderX 4.87 及以下版本，分享时有图片大于 20 KB 会出现分享失败的问题。临时方案是下载 [har包](https://web-ext-storage.dcloud.net.cn/temp/uni_modules__uni_share_weixin_x.har)并改名为 `uni_modules__uni_share_weixin.har`，放到 `项目根目录/harmony-configs/libs/` 目录下重新编译运行到手机。高版本不存在此问题
+
+### 注意
+- App平台开发微信分享，无需自定义基座，真机运行可直接开发
+- App平台判断微信是否安装可以通过`uni.getProvider`的方式，详见[uni.getProvider](https://doc.dcloud.net.cn/uni-app-x/api/provider.html#getprovider)
+
+```ts
+   uni.getProvider({
+      service: "share",
+      success: (e) => {
+         const provider = e.providers.find((item): boolean => {
+            return item.id == 'weixin'
+         })
+
+          // #ifdef APP-ANDROID
+          if (provider != null && provider instanceof UniPaymentWxpayProvider && !((provider as UniPaymentWxpayProvider).isWeChatInstalled)) {
+            console.log('WeChat 没有安装')
+          } else {
+             console.log('WeChat 已安装')
+          }
+          // #endif
+          // #ifdef APP-IOS
+          if (provider != null && ((provider as UniPaymentWxpayProvider).isWeChatInstalled == undefined || ((provider as UniPaymentWxpayProvider).isWeChatInstalled != null && (provider as UniPaymentWxpayProvider).isWeChatInstalled == false))) {
+            console.log('WeChat 没有安装')
+          } else {
+            console.log('WeChat 已安装')
+          }
+          // #endif
+      },
+      fail: (e) => {
+         console.log("获取分享通道失败：", e);
+      }
+   })
+```
+- **app需要在根目录manifest.json文件中配置`uni-share`节点，详见 [https://doc.dcloud.net.cn/uni-app-x/collocation/manifest-modules.html#uni-share模块配置](https://doc.dcloud.net.cn/uni-app-x/collocation/manifest-modules.html#uni-share)**
+
+#### iOS 微信分享注意事项 @ios-weixin-share
+
+**1. 微信 SDK 的结果回传机制** 
+
+iOS 微信分享结果由微信通过 SDK 回调返回，依赖微信主动回到 App 并触发 URL Scheme 或 Universal Link。正常流程通常是 `App → 微信 → App`；首次分享或触发安全验证时，流程可能是 `App → 微信 → App → 微信 → App`。
+
+用户通过系统多任务界面或系统手势直接切回 App 时，iOS 只会产生 App 回到前台的生命周期事件，不会同时提供本次分享的结果。因此：
+
+- 在 uni-app x 中，页面 `onShow` 只表示页面重新显示（通常意味着 App 回到了前台），不能作为 `uni.share` 成功、取消或失败的依据；业务结果应以 `success` 或 `fail` 回调为准；
+- 仅手动切回 App 时，uni.share api 不保证触发 `success`、`fail` 或 `complete` 回调。
+
+安全验证流程中的中间返回可能只是校验流程的一部分，不能视为分享结束；最终结果仍以微信 SDK 回传的分享响应为准。
+
+**2. 当前 iOS api 行为说明**
+
+- 微信 SDK 的分享响应不携带分享请求的 `requestId` 或代次信息，无法仅凭响应确认它属于哪一次分享；
+- 分享已交给微信但没有收到结果时，不能推断为取消或失败；本地等待期限最多为 120 秒，超时后不会补发 `success`、`fail` 或 `complete`；
+- 分享已提交给微信且 App 已返回前台后，用户再次主动发起新的分享时，前一次未完成的请求会以 `4000511` 结束，新的分享请求可以继续执行。
+
+`4000511` 可能表示分享等待冲突、用户取消、分享被拒绝或其他本地等待错误，不能仅凭错误码将其解释为“用户取消分享”；应结合 `errMsg` 判断。`4000505` 表示微信 SDK 明确拒绝发起分享。
+
+**3. 业务调用建议**
+
+业务代码应遵循以下原则：
+
+- 不要在 `onShow` 中调用 `uni.share`，也不要把 `onShow` 当作分享结果回调；
+- 不要因为 `onShow` 或没有收到回调就自动重试分享，避免重复发送内容；
+- 不要将 iOS 微信分享回调作为严格的分享代次凭证，也不要仅凭回调确认某一条业务记录已经完成分享；
+- 不要依赖 `complete` 必然执行来关闭 loading。iOS 手动返回 App 且微信未回传结果时，业务回调可能不会执行；
+- 分享期间应避免连续调用 `uni.share`。如果用户明确再次点击分享，可以发起新的调用，但应处理前一次请求收到 `4000511` 的情况。
+
+例如，页面可以使用调用序号隔离旧请求的回调，并在页面重新显示时恢复 UI 状态：
+
+```ts
+const sharePending = ref(false)
+let shareSequence = 0
+let loadingRequestId : number | null = null
+let loadingPage : any | null = null
+
+const hideShareLoading = (requestId : number) => {
+  if (loadingRequestId != requestId) return
+  loadingRequestId = null
+  sharePending.value = false
+  if (loadingPage != null) {
+    uni.hideLoading({ loadingPage })
+    loadingPage = null
+  }
+}
+
+onShow(() => {
+  // 仅恢复 UI，不代表分享成功或失败。
+  if (loadingRequestId != null) hideShareLoading(loadingRequestId!)
+})
+
+const share = () => {
+  if (sharePending.value) return
+
+  shareSequence++
+  const requestId = shareSequence
+  loadingRequestId = requestId
+  sharePending.value = true
+  loadingPage = uni.showLoading({ title: '正在分享...' })
+
+  uni.share({
+    provider: 'weixin',
+    // ...其他分享参数
+    success: () => {
+      if (requestId != shareSequence) return
+      hideShareLoading(requestId)
+    },
+    fail: (error) => {
+      if (requestId != shareSequence) return
+      hideShareLoading(requestId)
+      // 根据 error.errCode 和 error.errMsg 展示具体结果
+    },
+    complete: () => {
+      hideShareLoading(requestId)
+    },
+  })
+}
+```
+
+上述代码中的 `onShow` 只负责恢复交互状态；分享结果仍以 `success` 和 `fail` 回调为准。业务不应根据 `onShow` 自行补发 `fail`，也不应将没有回调解释为用户取消。

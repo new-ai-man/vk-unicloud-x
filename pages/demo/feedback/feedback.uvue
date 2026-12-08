@@ -1,0 +1,573 @@
+<template>
+  <view class="feedback-page">
+    <scroll-view class="feedback-scroll" direction="vertical">
+      <view class="feedback-content">
+        <view class="feedback-head">
+          <text class="feedback-title">说说你的想法</text>
+          <text class="feedback-desc">反馈会直接进入后台，帮助我们改进体验。</text>
+        </view>
+
+        <view class="feedback-card">
+          <text class="feedback-label">昵称（选填）</text>
+          <input
+            v-model="nickname"
+            class="feedback-input"
+            :maxlength="20"
+            :disabled="state.submitting"
+            placeholder="不填则显示为匿名用户"
+            placeholder-class="feedback-placeholder"
+          />
+
+          <text class="feedback-label">评分</text>
+          <view class="feedback-stars">
+            <view
+              v-for="n in 5"
+              :key="n"
+              class="feedback-star-hit"
+              :class="{ 'feedback-star-hit-disabled': state.submitting }"
+              @click="setRating(n)"
+            >
+              <text class="feedback-star" :class="n <= rating ? 'feedback-star-on' : 'feedback-star-off'">{{ starText(n) }}</text>
+            </view>
+            <text class="feedback-rating-text">{{ rating }} 星</text>
+          </view>
+
+          <text class="feedback-label">反馈内容</text>
+          <textarea
+            v-model="content"
+            class="feedback-textarea"
+            :maxlength="500"
+            :disabled="state.submitting"
+            placeholder="写下你遇到的问题或建议（1-200 字）"
+            placeholder-class="feedback-placeholder"
+          />
+          <view class="feedback-counter-row">
+            <text class="feedback-counter" :class="{ 'feedback-counter-over': contentLength > 200 }">{{ contentLength }}/200</text>
+            <text v-if="contentLength > 200" class="feedback-counter-tip">超出部分不会被提交，请精简到 200 字内</text>
+          </view>
+
+          <text v-if="formError" class="feedback-error">{{ formError }}</text>
+
+          <button
+            class="feedback-submit"
+            :class="{ 'feedback-submit-disabled': state.submitting }"
+            :hover-class="state.submitting ? 'none' : 'feedback-submit-hover'"
+            :loading="state.submitting"
+            :disabled="state.submitting"
+            @click="submitFeedback"
+          >
+            {{ state.submitting ? '提交中…' : '提交反馈' }}
+          </button>
+        </view>
+
+        <view class="feedback-card">
+          <view class="feedback-list-head">
+            <text class="feedback-card-title">最近反馈</text>
+            <text class="feedback-list-hint">最新 5 条</text>
+          </view>
+
+          <text v-if="!listLoaded" class="feedback-muted">正在加载…</text>
+          <view v-if="listError" class="feedback-list-error">
+            <text class="feedback-error">{{ listError }}</text>
+            <button class="feedback-retry" hover-class="feedback-retry-hover" @click="loadList">重新加载</button>
+          </view>
+          <text v-else-if="listLoaded && list.length === 0" class="feedback-empty">还没有反馈，来写下第一条吧。</text>
+
+          <view v-if="list.length > 0">
+            <view v-for="item in list" :key="item.id" class="feedback-item">
+              <view class="feedback-item-head">
+                <text class="feedback-item-name">{{ item.nickname }}</text>
+                <text class="feedback-item-stars">{{ item.starsText }}</text>
+              </view>
+              <text class="feedback-item-content">{{ item.content }}</text>
+              <text class="feedback-item-time">{{ item.timeText }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { ref, reactive, computed } from 'vue';
+  import { onLoad, onUnload } from '@dcloudio/uni-app';
+  import vk from '@/uni_modules/vk-unicloud';
+
+  const CONTENT_MAX = 200;
+  const LIST_LIMIT = 5;
+
+  const nickname = ref('');
+  const content = ref('');
+  const rating = ref(5);
+  const formError = ref('');
+  const list = ref([]);
+  const listError = ref('');
+  const listLoaded = ref(false);
+
+  const state = reactive({
+    submitting: false,
+    listLoading: false,
+  });
+
+  // 内容长度按提交口径（trim 后、按 Unicode 码点）实时展示
+  const contentLength = computed(() => {
+    return [...content.value.trim()].length;
+  });
+
+  let disposed = false;
+  let listRequestId = 0;
+
+  onLoad(() => {
+    loadList();
+  });
+
+  onUnload(() => {
+    disposed = true;
+    // 让在途的列表请求结果失效，避免回写已卸载页面
+    listRequestId++;
+  });
+
+  function starText(n) {
+    return n <= rating.value ? '★' : '☆';
+  }
+
+  function setRating(n) {
+    if (state.submitting) return;
+    rating.value = n;
+    formError.value = '';
+  }
+
+  function errorText(err, fallback) {
+    if (typeof err === 'string' && err !== '') return err;
+    if (err && vk.pubfn.isNotNull(err.msg)) return String(err.msg);
+    if (err && vk.pubfn.isNotNull(err.message)) return String(err.message);
+    return fallback;
+  }
+
+  async function submitFeedback() {
+    if (state.submitting) return;
+    formError.value = '';
+
+    const text = content.value.trim();
+    const textLength = [...text].length;
+    const name = nickname.value.trim();
+    const score = Number(rating.value);
+
+    if (textLength === 0) {
+      formError.value = '请先填写反馈内容';
+      return;
+    }
+    if (textLength > CONTENT_MAX) {
+      formError.value = '反馈内容最多 ' + CONTENT_MAX + ' 字，请精简后再提交';
+      return;
+    }
+    if ([...name].length > 20) {
+      formError.value = '昵称最多 20 字';
+      return;
+    }
+    if (score < 1 || score > 5 || Math.floor(score) !== score) {
+      formError.value = '请选择 1-5 星评分';
+      return;
+    }
+
+    let failed = false;
+    let failure = '';
+    try {
+      await vk.callFunction({
+        url: 'client/feedback.pub_submit',
+        data: {
+          nickname: name,
+          content: text,
+          rating: score,
+        },
+        loading: { that: state, name: 'submitting' },
+        needAlert: false,
+        fail: (err) => {
+          failed = true;
+          failure = errorText(err, '提交失败，请稍后重试');
+        },
+      });
+    } catch (err) {
+      if (!failed) {
+        failed = true;
+        failure = errorText(err, '提交失败，请稍后重试');
+      }
+    } finally {
+      if (state.submitting) {
+        vk.setLoading(false, { that: state, name: 'submitting' });
+      }
+    }
+
+    if (disposed) return;
+
+    if (failed) {
+      formError.value = failure;
+      return;
+    }
+
+    formError.value = '';
+    content.value = '';
+    vk.toast('提交成功', 'success');
+    loadList();
+  }
+
+  async function loadList() {
+    if (state.listLoading) return;
+
+    const requestId = ++listRequestId;
+    listError.value = '';
+    state.listLoading = true;
+    try {
+      const res = await vk.callFunction({
+        url: 'client/feedback.pub_list',
+        data: { limit: LIST_LIMIT },
+        loading: false,
+        needAlert: false,
+      });
+      if (disposed || requestId !== listRequestId) return;
+      list.value = normalizeRows(res);
+      listLoaded.value = true;
+    } catch (err) {
+      if (disposed || requestId !== listRequestId) return;
+      // 刷新失败时保留已展示的数据，只提示错误
+      listError.value = errorText(err, '反馈列表加载失败，请重试');
+      listLoaded.value = true;
+    } finally {
+      if (requestId === listRequestId) {
+        state.listLoading = false;
+      }
+    }
+  }
+
+  function normalizeRows(res) {
+    if (!res) return [];
+    let source = [];
+    if (Array.isArray(res.rows)) {
+      source = res.rows;
+    } else if (Array.isArray(res.list)) {
+      source = res.list;
+    } else if (res.data && Array.isArray(res.data.rows)) {
+      source = res.data.rows;
+    }
+    return source.slice(0, LIST_LIMIT).map((row, index) => normalizeItem(row, index));
+  }
+
+  function normalizeItem(row, index) {
+    const raw = row || {};
+    let score = Number(raw.rating);
+    if (!Number.isFinite(score) || score < 1 || score > 5) {
+      score = Math.min(5, Math.max(1, Math.round(score)));
+    }
+    if (!Number.isFinite(score)) {
+      score = 1;
+    }
+    return {
+      id: vk.pubfn.isNotNull(raw._id) ? String(raw._id) : 'feedback-' + index,
+      nickname: vk.pubfn.isNotNull(raw.nickname) && String(raw.nickname).trim() !== ''
+        ? String(raw.nickname)
+        : '匿名用户',
+      content: vk.pubfn.isNotNull(raw.content) ? String(raw.content) : '',
+      starsText: scoreToStars(score),
+      timeText: formatTime(raw),
+    };
+  }
+
+  function scoreToStars(score) {
+    let text = '';
+    for (let i = 1; i <= 5; i++) {
+      text += i <= score ? '★' : '☆';
+    }
+    return text;
+  }
+
+  function formatTime(raw) {
+    let value = vk.pubfn.isNotNull(raw._add_time)
+      ? raw._add_time
+      : vk.pubfn.isNotNull(raw.add_time)
+        ? raw.add_time
+        : raw.create_time;
+    if (vk.pubfn.isNull(value)) return '';
+
+    let stamp = value;
+    if (typeof stamp === 'string') {
+      const numeric = Number(stamp);
+      stamp = Number.isFinite(numeric) && stamp.trim() !== '' ? numeric : Date.parse(stamp.replace(/-/g, '/'));
+    }
+    if (typeof stamp === 'number' && stamp > 0 && stamp < 100000000000) {
+      stamp = stamp * 1000;
+    }
+    if (!Number.isFinite(stamp)) return String(value);
+    return vk.pubfn.timeFormat(stamp, 'yyyy-MM-dd hh:mm:ss');
+  }
+</script>
+
+<style>
+  .feedback-page {
+    flex: 1;
+    height: 100%;
+    background-color: #ffffff;
+  }
+
+  .feedback-scroll {
+    flex: 1;
+  }
+
+  .feedback-content {
+    width: 100%;
+    box-sizing: border-box;
+    padding-top: 24px;
+    padding-right: 16px;
+    padding-bottom: calc(32px + var(--uni-safe-area-inset-bottom, 0px));
+    padding-left: 16px;
+  }
+
+  .feedback-head {
+    margin-bottom: 16px;
+  }
+
+  .feedback-title {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 30px;
+    color: #111111;
+  }
+
+  .feedback-desc {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 20px;
+    color: #8a8a8a;
+  }
+
+  .feedback-card {
+    margin-bottom: 16px;
+    padding: 20px;
+    border-radius: 16px;
+    background-color: #f7f7f7;
+  }
+
+  .feedback-label {
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #8a8a8a;
+  }
+
+  .feedback-input {
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    margin-bottom: 18px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e3e3e3;
+    border-radius: 10px;
+    background-color: #ffffff;
+    font-size: 14px;
+    color: #111111;
+  }
+
+  .feedback-placeholder {
+    color: #b0b0b0;
+    font-size: 13px;
+  }
+
+  .feedback-stars {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .feedback-star-hit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .feedback-star-hit-disabled {
+    opacity: 0.55;
+  }
+
+  .feedback-star {
+    font-size: 28px;
+    line-height: 32px;
+  }
+
+  .feedback-star-on {
+    color: #f5a623;
+  }
+
+  .feedback-star-off {
+    color: #d0d0d0;
+  }
+
+  .feedback-rating-text {
+    margin-left: 8px;
+    font-size: 13px;
+    color: #666666;
+  }
+
+  .feedback-textarea {
+    width: 100%;
+    height: 132px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e3e3e3;
+    border-radius: 10px;
+    background-color: #ffffff;
+    font-size: 14px;
+    line-height: 20px;
+    color: #111111;
+  }
+
+  .feedback-counter-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    margin-bottom: 14px;
+  }
+
+  .feedback-counter {
+    font-size: 12px;
+    color: #a0a0a0;
+  }
+
+  .feedback-counter-over {
+    color: #d93025;
+  }
+
+  .feedback-counter-tip {
+    font-size: 12px;
+    color: #d93025;
+  }
+
+  .feedback-error {
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 19px;
+    color: #d93025;
+  }
+
+  .feedback-submit {
+    width: 100%;
+    height: 46px;
+    border-radius: 12px;
+    background-color: var(--main-color, #111111) !important;
+    color: #ffffff !important;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .feedback-submit-hover {
+    opacity: 0.85;
+  }
+
+  .feedback-submit-disabled {
+    opacity: 0.55;
+  }
+
+  .feedback-list-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .feedback-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111111;
+  }
+
+  .feedback-list-hint {
+    font-size: 12px;
+    color: #a0a0a0;
+  }
+
+  .feedback-muted {
+    font-size: 13px;
+    color: #a0a0a0;
+  }
+
+  .feedback-empty {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    font-size: 13px;
+    line-height: 20px;
+    color: #8a8a8a;
+  }
+
+  .feedback-list-error {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .feedback-retry {
+    width: 120px;
+    height: 34px;
+    margin-top: 2px;
+    border-radius: 8px;
+    background-color: #ffffff !important;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #d8d8d8;
+    color: #444444 !important;
+    font-size: 13px;
+  }
+
+  .feedback-retry-hover {
+    background-color: #ededed !important;
+  }
+
+  .feedback-item {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: #ececec;
+  }
+
+  .feedback-item-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .feedback-item-name {
+    flex: 1;
+    margin-right: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #222222;
+  }
+
+  .feedback-item-stars {
+    font-size: 13px;
+    color: #f5a623;
+  }
+
+  .feedback-item-content {
+    font-size: 13px;
+    line-height: 20px;
+    color: #444444;
+  }
+
+  .feedback-item-time {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #b0b0b0;
+  }
+</style>

@@ -1,0 +1,28 @@
+{
+  "bsonType": "object",
+  "required": ["content"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID，系统自动生成"
+    },
+    "content": {
+      "bsonType": "string",
+      "title": "内容",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "_add_time": {
+      "bsonType": "timestamp",
+      "title": "创建时间",
+      "defaultValue": {
+        "$env": "now"
+      }
+    }
+  }
+}

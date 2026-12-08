@@ -1,0 +1,44 @@
+{
+  "bsonType": "object",
+  "required": ["content", "rating"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "title": "ID"
+    },
+    "_add_time": {
+      "title": "添加时间",
+      "bsonType": "timestamp",
+      "forceDefaultValue": {
+        "$env": "now"
+      }
+    },
+    "user_id": {
+      "title": "用户ID",
+      "bsonType": "string",
+      "description": "未登录时为空字符串"
+    },
+    "nickname": {
+      "title": "昵称",
+      "bsonType": "string",
+      "maxLength": 20
+    },
+    "content": {
+      "title": "反馈内容",
+      "bsonType": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "rating": {
+      "title": "评分",
+      "bsonType": "int",
+      "minimum": 1,
+      "maximum": 5
+    }
+  }
+}

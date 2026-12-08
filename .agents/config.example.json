@@ -1,0 +1,17 @@
+{
+  "project": {
+    "name": ""
+  },
+  "uniCloud": {
+    "dir": "",
+    "provider": "",
+    "router": "",
+    "functionName": ""
+  },
+  "hbuilderx": {
+    "cli": ""
+  },
+  "docs": {
+    "cache": ""
+  }
+}

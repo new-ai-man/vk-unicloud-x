@@ -1,0 +1,12 @@
+{
+  "id": "unicloud",
+  "repo": "https://gitcode.com/dcloud/unidocs-unicloud-zh.git",
+  "branch": "master",
+  "commit": "2d38211b6039f4c67fe8ef37934396fa09722133",
+  "commit_date": "2026-12-01T17:53:31+08:00",
+  "subject": "docs: 补充 uni-pay-x 微信虚拟支付文档",
+  "synced_at": "2026-12-08T09:20:47+00:00",
+  "file_count": 178,
+  "bundled": true,
+  "bundled_at": "2026-12-08"
+}

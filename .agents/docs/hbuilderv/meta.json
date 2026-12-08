@@ -1,0 +1,12 @@
+{
+  "id": "hbuilderv",
+  "repo": "https://gitcode.com/dcloud/unidocs-hbuilderv-zh.git",
+  "branch": "master",
+  "commit": "d26af665a68490a3e61cfcbeb433f0472c2d2104",
+  "commit_date": "2026-12-08T12:30:38+08:00",
+  "subject": "docs: 常见问题补充 Windows 11 智能应用控制导致无法安装的说明",
+  "synced_at": "2026-12-08T09:20:48+00:00",
+  "file_count": 51,
+  "bundled": true,
+  "bundled_at": "2026-12-08"
+}

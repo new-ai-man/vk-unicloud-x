@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "cache_env": "UNI_DOCS_CACHE",
+  "products": {
+    "uni-app": {
+      "label": "uni-app（Vue 版）",
+      "aliases": ["uniapp", "uni-app", "vue", "旧版", "uni-app vue"],
+      "human": "https://uniapp.dcloud.net.cn/",
+      "repo": "https://github.com/dcloudio/unidocs-zh.git",
+      "canonical_repo": "https://gitcode.com/dcloud/unidocs-zh",
+      "branch": "master",
+      "docs_root": "docs",
+      "raw_base": "https://raw.githubusercontent.com/dcloudio/unidocs-zh/master/docs/",
+      "raw_note": "GitCode 是站点编辑入口，但 raw 对 docs 目录返回 403；GitHub 镜像与 GitCode 同一提交，raw 可用。",
+      "authority": "DCloud 官方",
+      "use_for": [
+        "Vue 版 uni-app 的页面、组件、API、生命周期",
+        "H5 / App / 小程序 / 鸿蒙的旧版跨端能力",
+        "uni-app 与 uni-app x 的差异对照"
+      ],
+      "not_for": [
+        "uvue 页面",
+        "UTS 语言",
+        "uni-app x 的组件/API/CSS"
+      ],
+      "notes": "先确认项目不是 uni-app x，再使用本产品线。"
+    },
+    "uni-app-x": {
+      "label": "uni-app x",
+      "aliases": ["uniappx", "uni-app x", "uvue", "uts", "蒸汽模式", "vapor"],
+      "human": "https://doc.dcloud.net.cn/uni-app-x/",
+      "repo": "https://gitcode.com/dcloud/unidocs-uni-app-x-zh.git",
+      "branch": "master",
+      "docs_root": "docs",
+      "raw_base": "https://raw.gitcode.com/dcloud/unidocs-uni-app-x-zh/raw/master/docs/",
+      "raw_mirror": "https://raw.githubusercontent.com/dcloudio/uni-app/uni-app-x/docs/",
+      "authority": "DCloud 官方",
+      "use_for": [
+        "uvue 页面与组件",
+        "UTS 语言、UTS 插件",
+        "uni-app x 的 API、CSS、pages.json、manifest",
+        "蒸汽模式、Android/iOS/鸿蒙/Web 平台差异"
+      ],
+      "not_for": [
+        "Vue 版 uni-app 的旧 API",
+        "uniCloud 云函数/数据库细节"
+      ],
+      "notes": "GitCode 是主仓库；GitHub dcloudio/uni-app 的 uni-app-x 分支是当前镜像，raw 可用但仓库很大，不要默认整仓克隆。"
+    },
+    "unicloud": {
+      "label": "uniCloud",
+      "aliases": ["uniCloud", "unicloud", "云函数", "云对象", "云数据库", "uni-id", "uni-pay", "uni-push"],
+      "human": "https://doc.dcloud.net.cn/uniCloud/",
+      "repo": "https://gitcode.com/dcloud/unidocs-unicloud-zh.git",
+      "branch": "master",
+      "docs_root": "docs",
+      "raw_base": "https://raw.gitcode.com/dcloud/unidocs-unicloud-zh/raw/master/docs/",
+      "authority": "DCloud 官方",
+      "use_for": [
+        "云函数、云对象、数据库、JQL、存储、CDN",
+        "定时触发器、URL 化、安全网络",
+        "uni-id、uni-pay、uni-push、uni-captcha 等云服务"
+      ],
+      "not_for": [
+        "uvue 页面语法",
+        "HBuilderX IDE 操作"
+      ],
+      "notes": "GitHub 上的 dcloudio/unidocs-unicloud-zh 镜像停留在 2026-01，不要作为最新依据。"
+    },
+    "hbuilderv": {
+      "label": "HBuilderV",
+      "aliases": ["HBuilderV", "hbuilderv", "HV", "VS Code 版 HBuilder"],
+      "human": "https://doc.dcloud.net.cn/hbuilderv/",
+      "repo": "https://gitcode.com/dcloud/unidocs-hbuilderv-zh.git",
+      "branch": "master",
+      "docs_root": "docs",
+      "raw_base": "https://raw.gitcode.com/dcloud/unidocs-hbuilderv-zh/raw/master/docs/",
+      "authority": "DCloud 官方",
+      "use_for": [
+        "HBuilderV 安装、界面、设置",
+        "HBuilderV 的 CLI、调试、打包、AI 集成",
+        "HBuilderV 与 HBuilderX 的差异"
+      ],
+      "not_for": [
+        "HBuilderX 的菜单和 CLI（两者不是同一个 IDE）"
+      ],
+      "notes": "部分 raw 文件可能返回 403 暂不支持预览；以本地克隆检索为准。"
+    },
+    "hbuilderx": {
+      "label": "HBuilderX",
+      "aliases": ["HBuilderX", "hbuilderx", "HX", "CLI", "uni-app cli"],
+      "human": "https://hx.dcloud.net.cn/",
+      "repo": "https://github.com/dcloudio/hbuilderx-extension-docs.git",
+      "branch": "master",
+      "docs_root": "zh-cn",
+      "raw_base": "https://raw.githubusercontent.com/dcloudio/hbuilderx-extension-docs/master/zh-cn/",
+      "authority": "DCloud 官方",
+      "use_for": [
+        "HBuilderX 安装、运行、调试、打包、发行",
+        "HBuilderX CLI（launch / cloud functions / publish）",
+        "HBuilderX 插件开发与扩展"
+      ],
+      "not_for": [
+        "HBuilderV 专属功能",
+        "uni-app x 运行时 API"
+      ],
+      "notes": "仓库含 zh-cn / zh-hant / en，默认只检索 zh-cn；CLI 行为最终以本机 `cli --help` 为准。"
+    },
+    "vk-unicloud": {
+      "label": "vk-unicloud（客户端 + admin）",
+      "aliases": ["vk", "vk-unicloud", "vkdoc", "vk admin", "vk client", "vk-uni-pay", "vk router"],
+      "human": "https://vkdoc.fsq.pub/client/",
+      "human_admin": "https://vkdoc.fsq.pub/admin/",
+      "repo": "https://gitee.com/vk-uni/vk-unicloud-docs.git",
+      "branch": "master",
+      "docs_root": "docs",
+      "raw_base": "https://gitee.com/vk-uni/vk-unicloud-docs/raw/master/docs/",
+      "authority": "vk 框架官方（非 DCloud）",
+      "use_for": [
+        "vk-router、taskConfig、定时任务、云对象",
+        "vk-unicloud 客户端页面与 admin 后台",
+        "vk-uni-pay、vk-redis、vk-lucky-draw 等 vk 生态"
+      ],
+      "not_for": [
+        "DCloud 平台本身的 API/组件行为"
+      ],
+      "scopes": {
+        "client": "client",
+        "admin": "admin"
+      },
+      "notes": "文档可能滞后于代码；vk 3.x 的行为以项目内 uni_modules/vk-unicloud 源码为准。"
+    }
+  }
+}

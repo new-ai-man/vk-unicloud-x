@@ -1,0 +1,91 @@
+---
+name: vk-dev
+description: 在 vk-unicloud-x 项目里新建页面、云函数、页面组件，或修改 vk 业务代码时使用。先读项目 service 目录说明、vk 云对象模板和 dao 基类，再按单 router、cloudObject、pub_/kh 权限约定实现，最后跑云函数门禁和全流程验收。
+---
+
+# vk-dev：vk 项目开发流程
+
+## 从模板新建项目
+
+在模板根目录执行：
+
+```bash
+./create.sh ../my-vk-app --name my-vk-app
+```
+
+新项目自带 `.agents/docs/` 文档快照，不依赖同级 `vk-unicloud-docs` 或 VK 插件初始化。复制后先绑定云服务空间，再按下面的页面/云函数/组件流程开发。
+
+## 先读什么
+
+按顺序读，不要凭记忆直接写：
+
+1. `uniCloud-alipay/cloudfunctions/router/service/逻辑层目录说明.md`
+2. `uniCloud-alipay/cloudfunctions/router/service/client/小程序、h5、APP客户端.md`
+3. `uniCloud-alipay/cloudfunctions/router/service/muban_object.js`
+4. `uniCloud-alipay/cloudfunctions/router/service/template/pub.db.js`
+5. `uniCloud-alipay/cloudfunctions/router/dao/base.js`
+
+> 下面的 `uniCloud-alipay` 是当前项目示例；脚本默认自动探测 `uniCloud-*` 目录、router 与 HBuilderX CLI，只有需要覆盖时才用 `.agents/config.local.json`。
+
+平台 API 和版本限制先查 `uni-docs` skill，不要拿旧版 uni-app 文档套 uni-app x。
+
+## 新建页面
+
+1. 页面放 `pages/<模块>/<页面>/<页面>.uvue`，使用 `<script setup lang="ts">` 或项目现有 JS 风格，不引第三方 UI 依赖。
+2. 需要登录的页面，手动在 `app.config.js` 的 `checkTokenPages.list` 加 `/pages/...`；不要自动改全局配置。
+3. 在 `pages.json` 的 `pages` 或对应 `subPackages` 注册；并发任务只产出片段，由主代理合并。
+4. 云函数调用统一用 `vk.callFunction`，域名相关配置从 `config.js` 读，不写死。
+5. 页面要有 loading、错误、空状态；`onUnload` 清理定时器和监听。
+
+## 新建云函数接口
+
+1. 本项目是**单 `router` 云函数**，不要新建独立云函数。
+2. 生成骨架：
+
+   ```bash
+   ./.agents/tools/cloud/new.sh client/article vk-article
+   ```
+
+3. 手动在 `uniCloud-alipay/cloudfunctions/router/dao/config.js` 加表名；脚本会打印片段。
+4. 方法名决定权限：
+   - `pub_`：免登录；
+   - `kh_`：必须登录；
+   - `sys_`：后台人员。
+5. 客户端 service 只做参数校验和业务编排，数据库操作放 `dao/modules/*Dao.js`。
+6. 新表先写 `database/<table>.schema.json` 和 `.index.json`，再：
+
+   ```bash
+   ./.agents/tools/cloud/db.sh vk-article
+   ```
+
+7. 本地运行：
+
+   ```bash
+   ./.agents/tools/cloud/run.sh client/article.pub_list '{"pageIndex":1,"pageSize":10}'
+   ./.agents/tools/cloud/run.sh client/article.pub_submit '{"content":"本地联调"}'
+   ```
+
+## 新建页面组件
+
+1. 共享组件放根 `components/`（需要 easycom 时）；页面局部组件放页面目录下的 `components/`。
+2. 使用 `defineProps` / `defineEmits`，`v-model` 事件名用 `update:modelValue`。
+3. 组件不直接调云函数；数据和副作用由页面负责。
+4. 至少验证 `readonly`、`disabled`、快捷操作三种状态。
+
+## 完成前
+
+```bash
+./.agents/tools/cloud/check-cloud.sh
+bash .agents/evals/scripts/run.sh
+```
+
+- 云函数门禁通过不等于真实数据库写入成功；`run.sh` 才是真运行。
+- 没有部署云函数、没有切生产环境时，明确写“未验证”。
+- 不提交密钥、Token、生产地址；`.agents/config.local.json` 只放本机路径。
+
+## 常见坑
+
+- `not found collection`：先 `db.sh <table>`。
+- 页面被重定向登录：方法名改成 `pub_`，并检查 `app.config.js` 的 `checkTokenPages`。
+- `router.param.json` 不是合法 JSON：用 `python3 -m json.tool ...` 检查。
+- vk 升级后模板漂移：以 `service/muban_object.js` 为准，不要复制整套 demo 到 `.agents`。

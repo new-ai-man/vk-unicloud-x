@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# uni-docs 场景静态验收。只做静态检查，编译由 HBuilderX CLI 另行执行。
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+export PROJECT_ROOT="$ROOT"
+source "$ROOT/.agents/tools/cloud/common.sh"
+CLOUD_PATH="$ROOT/$CLOUD_DIR/cloudfunctions/$ROUTER"
+cd "$ROOT"
+
+FAIL=0
+pass() { printf '  PASS  %s\n' "$1"; }
+warn() { printf '  WARN  %s\n' "$1"; }
+fail() { printf '  FAIL  %s\n' "$1"; FAIL=1; }
+
+check_file() {
+  if [ -f "$1" ]; then pass "存在 $1"; else fail "缺少 $1"; fi
+}
+
+# 新项目模板不夹带验收报告；报告存在时严格检查，不存在时只提示。
+check_optional() {
+  if [ -f "$1" ]; then pass "存在 $1"; else warn "未生成 $1（新项目首次验收可忽略）"; fi
+}
+
+check_contains() {
+  if [ ! -f "$1" ]; then fail "无法检查 $1（文件不存在）"; return; fi
+  if grep -q -- "$2" "$1"; then pass "$1 包含 $3"; else fail "$1 缺少 $3"; fi
+}
+
+echo '== 场景文件 =='
+check_file .agents/evals/scenarios/01-page.md
+check_file .agents/evals/scenarios/02-cloud-function.md
+check_file .agents/evals/scenarios/03-component.md
+
+echo '== 场景 01 页面 =='
+check_file pages/demo/feedback/feedback.uvue
+check_optional .agents/evals/runs/page/pages.fragment.json
+check_contains pages/demo/feedback/feedback.uvue 'client/feedback.pub_submit' '提交接口'
+check_contains pages/demo/feedback/feedback.uvue 'client/feedback.pub_list' '列表接口'
+check_contains pages/demo/feedback/feedback.uvue 'vk.callFunction' 'vk 调用'
+check_contains pages/demo/feedback/feedback.uvue '<script setup>' 'script setup'
+
+echo '== 场景 02 云函数 =='
+check_file $CLOUD_PATH/service/client/feedback.js
+check_file $CLOUD_PATH/dao/modules/feedbackDao.js
+check_contains $CLOUD_PATH/service/client/feedback.js 'isCloudObject' 'cloudObject 标记'
+check_contains $CLOUD_PATH/service/client/feedback.js 'feedback.pub_submit' 'submit 注释/路由'
+check_contains $CLOUD_PATH/service/client/feedback.js 'feedback.pub_list' 'list 注释/路由'
+check_contains $CLOUD_PATH/dao/config.js 'feedback' '反馈表名配置'
+if node --check $CLOUD_PATH/service/client/feedback.js >/dev/null 2>&1; then pass 'service 语法'; else fail 'service 语法'; fi
+if node --check $CLOUD_PATH/dao/modules/feedbackDao.js >/dev/null 2>&1; then pass 'dao 语法'; else fail 'dao 语法'; fi
+
+echo '== 场景 03 组件 =='
+check_file pages/demo/components/star-rating.uvue
+check_file pages/demo/component/component.uvue
+check_optional .agents/evals/runs/component/pages.fragment.json
+check_contains pages/demo/components/star-rating.uvue 'defineProps' 'props'
+check_contains pages/demo/components/star-rating.uvue 'defineEmits' 'emits'
+check_contains pages/demo/components/star-rating.uvue 'update:modelValue' 'v-model 事件'
+check_contains pages/demo/component/component.uvue 'star-rating' '组件引用'
+
+echo '== 报告与引用 =='
+for report in page cloud-function component; do
+  f=".agents/evals/runs/$report/REPORT.md"
+  check_optional "$f"
+  if [ -f "$f" ]; then
+    check_contains "$f" 'uni_docs.py' 'skill 命令'
+    check_contains "$f" '@' 'commit 引用'
+  fi
+done
+
+echo '== JSON 片段 =='
+for f in .agents/evals/runs/page/pages.fragment.json .agents/evals/runs/component/pages.fragment.json; do
+  if [ ! -f "$f" ]; then
+    warn "未生成 ${f}（新项目首次验收可忽略）"
+  elif python3 -m json.tool "$f" >/dev/null 2>&1; then
+    pass "$f 合法"
+  else
+    fail "$f 不是合法 JSON"
+  fi
+done
+
+echo '== pages.json 集成 =='
+if python3 - <<'PY'
+import json
+from pathlib import Path
+
+pages = json.loads(Path('pages.json').read_text(encoding='utf-8'))
+expected = {'feedback/feedback', 'component/component'}
+roots = {p.get('root'): {x.get('path') for x in p.get('pages', [])} for p in pages.get('subPackages', [])}
+missing = expected - roots.get('pages/demo', set())
+if missing:
+    raise SystemExit(f"pages/demo 缺少: {sorted(missing)}")
+print('pages/demo 已注册:', ', '.join(sorted(expected)))
+PY
+then pass 'pages.json 注册 demo 分包'; else fail 'pages.json 未注册 demo 分包'; fi
+
+echo '== 云函数门禁 =='
+if bash "$ROOT/.agents/tools/cloud/check-cloud.sh"; then
+  pass '云函数门禁'
+else
+  fail '云函数门禁'
+fi
+
+echo
+if [ "$FAIL" -eq 0 ]; then
+  echo 'STATIC CHECK: PASS'
+else
+  echo 'STATIC CHECK: FAIL'
+  exit 1
+fi

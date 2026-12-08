@@ -1,0 +1,374 @@
+<template>
+  <view class="welcome-page">
+    <view class="welcome-bg"></view>
+
+    <view class="welcome-orb welcome-orb-blue"></view>
+    <view class="welcome-orb welcome-orb-purple"></view>
+    <view class="welcome-orb welcome-orb-cyan"></view>
+
+    <view class="welcome-star welcome-star-1"></view>
+    <view class="welcome-star welcome-star-2"></view>
+    <view class="welcome-star welcome-star-3"></view>
+    <view class="welcome-star welcome-star-4"></view>
+    <view class="welcome-star welcome-star-5"></view>
+    <view class="welcome-star welcome-star-6"></view>
+
+    <view class="welcome-content">
+      <view class="welcome-stage">
+        <view class="welcome-ring welcome-ring-1"></view>
+        <view class="welcome-ring welcome-ring-2"></view>
+        <view class="welcome-ring welcome-ring-3"></view>
+        <view class="welcome-card">
+          <image class="welcome-logo" src="@/static/logo.png" mode="aspectFit"></image>
+          <view class="welcome-card-shine"></view>
+        </view>
+      </view>
+
+      <text class="welcome-title">WELCOME</text>
+      <text class="welcome-subtitle">uni-app x · 全栈开发框架</text>
+
+      <view class="welcome-cta" hover-class="welcome-cta-hover" @click="start">
+        <text class="welcome-cta-text">开始体验</text>
+      </view>
+
+      <text class="welcome-hint">云函数 · uni-id · Pinia 状态管理</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import vk from '@/uni_modules/vk-unicloud';
+
+  function start() {
+    vk.redirectTo('/pages/index/index');
+  }
+</script>
+
+<style>
+  .welcome-page {
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background-color: #05070f;
+  }
+
+  /* 背景渐变 */
+  .welcome-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: linear-gradient(to bottom right, #0a1230, #1b1033);
+  }
+
+  /* 光斑 */
+  .welcome-orb {
+    position: absolute;
+    border-radius: 999px;
+  }
+  .welcome-orb-blue {
+    width: 220px;
+    height: 220px;
+    top: -50px;
+    left: -70px;
+    background-color: rgba(56, 132, 255, 0.28);
+    box-shadow: 0 0 120px 70px rgba(56, 132, 255, 0.22);
+    animation: orb-float-a 9s ease-in-out infinite;
+  }
+  .welcome-orb-purple {
+    width: 260px;
+    height: 260px;
+    right: -90px;
+    bottom: 40px;
+    background-color: rgba(147, 112, 255, 0.24);
+    box-shadow: 0 0 130px 80px rgba(147, 112, 255, 0.20);
+    animation: orb-float-b 11s ease-in-out infinite;
+  }
+  .welcome-orb-cyan {
+    width: 150px;
+    height: 150px;
+    right: 40px;
+    top: 120px;
+    background-color: rgba(56, 214, 255, 0.22);
+    box-shadow: 0 0 90px 50px rgba(56, 214, 255, 0.18);
+    animation: orb-float-a 13s ease-in-out infinite;
+  }
+
+  /* 粒子 */
+  .welcome-star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: #ffffff;
+    animation: star-twinkle 4s ease-in-out infinite;
+  }
+  .welcome-star-1 {
+    top: 16%;
+    left: 22%;
+    animation-delay: 0s;
+  }
+  .welcome-star-2 {
+    top: 26%;
+    right: 18%;
+    width: 3px;
+    height: 3px;
+    animation-delay: 1.2s;
+  }
+  .welcome-star-3 {
+    top: 62%;
+    left: 14%;
+    width: 3px;
+    height: 3px;
+    animation-delay: 0.6s;
+  }
+  .welcome-star-4 {
+    bottom: 22%;
+    right: 24%;
+    animation-delay: 1.8s;
+  }
+  .welcome-star-5 {
+    bottom: 34%;
+    left: 30%;
+    width: 3px;
+    height: 3px;
+    animation-delay: 2.4s;
+  }
+  .welcome-star-6 {
+    top: 12%;
+    right: 40%;
+    animation-delay: 3s;
+  }
+
+  /* 内容区 */
+  .welcome-content {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 32px;
+  }
+
+  /* 3D 舞台 */
+  .welcome-stage {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .welcome-ring {
+    position: absolute;
+    border-radius: 999px;
+  }
+  .welcome-ring-1 {
+    width: 300px;
+    height: 168px;
+    border: 2px solid rgba(96, 165, 250, 0.55);
+    box-shadow: 0 0 30px 0 rgba(96, 165, 250, 0.35);
+    animation: ring-spin-a 12s linear infinite;
+  }
+  .welcome-ring-2 {
+    width: 250px;
+    height: 250px;
+    border: 2px solid rgba(147, 112, 255, 0.42);
+    box-shadow: 0 0 26px 0 rgba(147, 112, 255, 0.30);
+    animation: ring-spin-b 18s linear infinite;
+  }
+  .welcome-ring-3 {
+    width: 320px;
+    height: 130px;
+    border: 1px solid rgba(56, 214, 255, 0.38);
+    box-shadow: 0 0 22px 0 rgba(56, 214, 255, 0.28);
+    animation: ring-spin-a 22s linear infinite;
+  }
+
+  /* 中心 3D 卡片 */
+  .welcome-card {
+    width: 150px;
+    height: 150px;
+    border-radius: 30px;
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-image: linear-gradient(to bottom right, rgba(124, 186, 255, 0.95), rgba(147, 112, 255, 0.95));
+    box-shadow: 0 22px 60px 0 rgba(64, 120, 255, 0.55);
+    animation: card-tilt 6s ease-in-out infinite;
+  }
+  .welcome-logo {
+    width: 84px;
+    height: 84px;
+    border-radius: 18px;
+  }
+  .welcome-card-shine {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    width: 70px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.30);
+    animation: card-shine 6s ease-in-out infinite;
+  }
+
+  /* 文案 */
+  .welcome-title {
+    font-size: 42px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 8px;
+    margin-top: 12px;
+    animation: fade-in-up 0.9s ease-out forwards;
+  }
+  .welcome-subtitle {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.62);
+    letter-spacing: 3px;
+    margin-top: 14px;
+    animation: fade-in-up 0.9s 0.15s ease-out forwards;
+  }
+
+  /* CTA 按钮 */
+  .welcome-cta {
+    margin-top: 44px;
+    padding: 16px 54px;
+    border-radius: 999px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-image: linear-gradient(to right, #3b82f6, #8b5cf6);
+    box-shadow: 0 12px 40px 0 rgba(88, 120, 255, 0.60);
+    animation: cta-glow 2.6s ease-in-out infinite;
+  }
+  .welcome-cta-hover {
+    opacity: 0.82;
+  }
+  .welcome-cta-text {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 3px;
+  }
+
+  .welcome-hint {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.40);
+    letter-spacing: 1px;
+    margin-top: 22px;
+    animation: fade-in-up 0.9s 0.3s ease-out forwards;
+  }
+
+  @keyframes orb-float-a {
+    0% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0.85;
+    }
+    50% {
+      transform: translate(20px, -26px) scale(1.12);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0.85;
+    }
+  }
+  @keyframes orb-float-b {
+    0% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0.8;
+    }
+    50% {
+      transform: translate(-24px, 30px) scale(1.15);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0.8;
+    }
+  }
+
+  @keyframes star-twinkle {
+    0%,
+    100% {
+      opacity: 0.15;
+      transform: translateY(0) scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-8px) scale(1.3);
+    }
+  }
+
+  @keyframes ring-spin-a {
+    0% {
+      transform: rotate(-18deg);
+    }
+    50% {
+      transform: rotate(18deg);
+    }
+    100% {
+      transform: rotate(-18deg);
+    }
+  }
+  @keyframes ring-spin-b {
+    0% {
+      transform: rotate(24deg);
+    }
+    50% {
+      transform: rotate(-24deg);
+    }
+    100% {
+      transform: rotate(24deg);
+    }
+  }
+
+  @keyframes card-tilt {
+    0% {
+      transform: translateY(0) rotateY(-20deg);
+    }
+    50% {
+      transform: translateY(-16px) rotateY(20deg);
+    }
+    100% {
+      transform: translateY(0) rotateY(-20deg);
+    }
+  }
+  @keyframes card-shine {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: translateX(0);
+    }
+    50% {
+      opacity: 0.55;
+      transform: translateX(46px);
+    }
+  }
+
+  @keyframes fade-in-up {
+    0% {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes cta-glow {
+    0%,
+    100% {
+      box-shadow: 0 12px 40px 0 rgba(88, 120, 255, 0.55);
+    }
+    50% {
+      box-shadow: 0 16px 56px 6px rgba(120, 96, 255, 0.80);
+    }
+  }
+</style>

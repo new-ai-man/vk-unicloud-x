@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+
+# Vim
+*.swp
+
+# Dependencies
+node_modules/
+
+# Build output
+unpackage/
+
+# Tool caches
+.vite/
+.eslintcache
+
+# Editor settings
+.vscode/
+.hbuilderx/
+
+# AI agents
+.agents/config.local.json
+.agents/evals/runs/
+.tmp/
+__pycache__/
+*.pyc
+**/common/scripts/
+**/rules/env.md
+**/rules/vk-*
+**/skills/vk-*
+# 本项目维护的 vk-dev 技能需要入库，只忽略 VK 插件生成的同类目录
+!.agents/skills/vk-dev/
+!.agents/skills/vk-dev/**
+**/settings.json
+**/settings.local.json
+AGENTS.md
+CLAUDE.md

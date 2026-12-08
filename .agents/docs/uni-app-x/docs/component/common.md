@@ -1,0 +1,352 @@
+# 组件的全局属性和事件
+
+每个组件都有属性和事件。有些属性和事件，是所有组件都支持的。
+
+## 组件全局属性 <Help>
+
+<!-- CUSTOMTYPEJSON.general-attribute.attribute -->
+
+<!-- CUSTOMTYPEJSON.general-attribute.compatibility -->
+
+### data-*@dataset
+
+从 5.21 起全平台 dataset 调整为 UniDOMStringMap 类型。
+
+支持能力：
+
+- 支持 Map 相关 API 操作，如 get、set、has 等。
+- 支持索引访问，如 dataset['foo']。
+- 支持点操作符访问，如 dataset.foo。
+
+注意：
+
+- dataset 赋值、修改操作仅影响 dataset 自身，不会写入 attribute 或底层原生节点属性。
+- 如果定义了 get、set、has 等与 Map 标准 API 冲突的 key，需要通过 Map API 获取数据值。例如 data-get 使用 dataset.get('get')，data-set 使用 dataset.get('set')；不支持通过索引或点操作符读取这些冲突 key 的数据值。
+- App 蒸汽模式不支持通过 UniElement.getAttribute 获取 data-*，仅支持通过 dataset 获取。
+- App 蒸汽模式目前仅支持在 uvue 中使用 dataset；uts插件的utssdk中暂不支持获取 uvue/JS 层设置的 dataset。
+- 小程序平台仅支持通过事件 target/currentTarget 以及 createSelectorQuery、createIntersectionObserver 获取实际 dataset；通过 getElementById 无法获取到实际 dataset。
+
+### flatten@flatten
+蒸汽（vapor）模式新增的拍平属性，仅view、text、image 组件支持，此属性为初始化属性，不支持动态修改。
+
+拍平即不创建独立元素，而是绘制在父上。在审查元素边界时无法看到红框。
+
+`<view flatten></view>`
+
+被拍平的元素存在一些限制，因为本质上是把这拍平元素画在了它的父级上。限制具体如下：
+* 拍平的元素无法支持事件（如click、touch）
+* 拍平的元素不支持截图API：takeSnapshot
+* 拍平时如下css不支持：
+  + 不支持 [z-index](../css/z-index.md)
+  + 不支持 [background-image](../css/background-image.md)、[background-clip](../css/background-clip.md)
+  + 不支持 [pointer-events](../css/pointer-events.md)
+  + [box-shadow](../css/box-shadow.md) 不支持设置 inset 及 spreadRadius
+  + [position](../css/position.md) 为 fixed 时显示存在缺陷，无法覆盖其它非 fixed 的元素
+  + [transition](../css/transition.md) 动画不支持渲染相关（如background-color）的样式
+* 拍平时css样式[visibility](../css/visibility.md)存在差异
+  + app-android平台visibility支持拍平。view组件visibility设置为hidden时拍平存在缺陷，view的子元素默认仍然会显示，子元素的显示状态由其自身的visibility决定
+  + app-ios平台visibility支持拍平。view组件visibility设置为hidden时拍平存在缺陷，view的非拍平子元素默认仍然会显示，非拍平子元素的显示状态由其自身的visibility决定，而拍平子元素会跟随此view不可见
+  + app-harmony 平台自 HBuilderX 5.36 起 visibility 支持拍平，其表现与 app-ios 一致：拍平子元素会跟随设置为 hidden 的父元素隐藏；非拍平子元素默认仍会显示，其显示状态由自身的 visibility 决定。
+* view组件拍平后存在以下缺陷：
+  + css样式transform、overflow、display、opacity，如果view存在子元素，这些样式不会对非拍平的子元素产生效果
+  + hover-class、hover-stop-propagation、hover-start-time、hover-stay-time属性在拍平时无效
+* image组件拍平后存在以下缺：
+  + 无法播放动画，gif、webp动画仅显示第一帧
+* text组件拍平后存在以下缺陷：
+  + hover-class、hover-stop-propagation、hover-start-time、hover-stay-time属性在拍平时无效
+  + user-select、selectable属性在拍平时无效
+
+注意：当自定义组件的单根节点是（view、text、image）时，该自定义组件会自动支持flatten属性，并将其传递给它的单根节点，如果在不符合要求的自定义组件上使用flatten属性，则会被自动忽略。
+
+#### 拍平（flatten）在鸿蒙平台注意事项
+支持 flatten属性的组件（如 View、Text、Image）在逻辑上均可设置为 true 以进行“拍平”，但实际性能优化效果需满足以下条件：
+`仅当存在至少两个相邻元素同时设置为拍平时，才能提升性能，否则可能导致性能下降。`
+
+相邻元素包括：
+- 兄弟节点
+  不要求直接紧挨，例如父元素 P 下有 C1、C2、C3 三个子元素，只要其中任意两个或以上设置为拍平，即可带来性能提升。
+- 父子节点
+  要求直接紧邻，例如 P → C → G 三层结构中：
+  + 对 P 和 C、C 和 G，或 P、C、G 同时拍平，可优化性能。
+  + 若仅对 P 和 G 拍平（中间隔了 C），则无法优化。
+- 混合情况
+  只要存在至少两个相邻节点（父子或兄弟）同时拍平，即可获得性能优化。
+
+
+### App-Android平台专有属性@attribute-android
+
+> android-开头的属性名称为App-Android平台专有属性
+
+#### android-layer-type <Badge text="HBuilderX 4.01"/>
+
+> 不支持动态修改此属性
+>
+> 更多信息可参考Android官方文档[硬件加速](https://developer.android.google.cn/topic/performance/hardware-accel?hl=zh-cn)。
+
+App-Android平台设置组件视图渲染模型，字符串类型，可取值：
+- "hardware": 视图在硬件中渲染为硬件纹理
+- "software": 视图在软件中渲染为位图
+- "none": 视图正常渲染，不使用缓冲区
+默认值为"none"。
+
+::: tip Tips
+- 不建议对所有的组件设置`hardware`，大量的视图在硬件中渲染会占用巨大的显存开销、增加Android原生渲染的复杂度。
+- 不建议对频繁修改的组件设置`hardware`，频繁修改的会增加硬件的缓存更新。
+- 通过[DrawableContext](../dom/drawablecontext.md)或其他方式绘制复杂图形时，建议设置为`hardware`。
+- 执行复杂动画或大量动画时，建议设置为`hardware`。
+- 由于安卓原生限制，当设置`android-layer-type`为`hardware`或`software`时，`overflow: visible`不生效。
+:::
+
+<!-- CUSTOMTYPEJSON.global-properties.example -->
+
+### 参见
+
+- [相关 Bug](https://issues.dcloud.net.cn/?mid=component.global-properties-events.global-properties)
+
+## 组件全局事件 <Help>
+
+<!-- CUSTOMTYPEJSON.general-event.attribute -->
+
+<!-- CUSTOMTYPEJSON.general-event.compatibility -->
+
+<!-- CUSTOMTYPEJSON.general-event.example -->
+
+### touch 事件@touch
+触摸事件包括：touchstart、touchmove、touchcancel、touchend 等。
+
+在多点触摸的屏幕上，touch事件返回数组，包含了每个touch点对应的x、y坐标。
+
+双指缩放，可以参考uni.preview的源码，这是一个uvue页面，监听双指来缩放图片。[详见](https://gitcode.com/dcloud/uni-api/tree/alpha/uni_modules/uni-previewImage)
+
+<!-- CUSTOMTYPEJSON.touch-events.example -->
+
+### tap/click 事件@tap
+
+- App端
+App端手指按下后在组件区域内移动不会取消tap/click事件的触发，移动到组件区域外才会取消tap/click事件的触发。
+
+- Web端
+手指按下后移动会取消tap/click事件的触发，即手指移动后抬起不会响应tap/click事件
+
+
+### transition 事件 <Badge text="Android 3.93"/>
+
+- @transitionend
+
+	transition 效果结束时触发
+
+<!-- CUSTOMTYPEJSON.transition-events.example -->
+
+### 冒泡事件系统
+
+DOM事件主要有三个阶段：`捕获阶段`、`目标阶段`和`冒泡阶段`。
+
+> App平台目前暂不支持事件的捕获阶段编程。
+
+以点击事件为例，当触发点击时，
+1. 首先从根节点逐级向下分发，直到监听点击事件的节点为止（捕获阶段）；
+2. 然后事件到达当前节点并触发点击事件（目标阶段）；
+3. 接着继续向上逐级触发父节点的点击事件，直到根节点为止（冒泡阶段）。
+
+::: warning 注意
+虽然有3个阶段，但第2个阶段（“目标阶段”：事件到达了元素）并没有单独处理：捕获和冒泡阶段的处理程序都会在该阶段触发。
+
+我们一般使用默认的事件注册机制，将事件注册到冒泡阶段，相对来说，大多数处理情况都在冒泡阶段。
+:::
+
+#### 阻止冒泡
+
+在事件回调中，可以通过调用`event.stopPropagation`方法阻止事件冒泡。
+
+<!-- CUSTOMTYPEJSON.touch-events-case.example -->
+
+#### 阻止默认行为
+
+在事件回调中，可以通过调用`event.preventDefault`方法阻止默认行为。`event.preventDefault`仅处理默认行为，事件冒泡不会被阻止。
+
+<!-- CUSTOMTYPEJSON.touch-events-preventDefault-click.example -->
+
+### Bug & Tips
+
+- uni-app x 4.0以前，连续触发`click`或`tap`事件，可能会出现事件丢失的情况。请升级新版
+- 支付宝小程序的触摸事件参数不提供 `stopPropagation` 和 `preventDefault` 方法。
+- 支付宝小程序的 `longpress` 事件参数不提供 `touches` 信息。
+
+::: info 调整
+
+1. uni-app x 4.0+ ，组件事件类型的名称增加 Uni 前缀，避免与浏览器全局事件冲突
+2. 非 Uni 开头的事件类型名称被标记为废弃，功能不受影响。
+3. 如您使用uni-app x 4.0以下版本，仍需去掉 Uni 前缀
+
+变更示例
+```html
+<template>
+  <slider @change="sliderChange" />
+</template>
+<script setup lang="uts">
+  // 变更之前类型为 SliderChangeEvent
+  //function  sliderChange(e : SliderChangeEvent) {
+  // }
+
+  // 变更之后类型为 UniSliderChangeEvent
+  function sliderChange(e : UniSliderChangeEvent) {
+  }
+</script>
+```
+:::
+
+### 参见
+
+- [相关 Bug](https://issues.dcloud.net.cn/?mid=component.global-properties-events.global-events)
+
+## UniEvent
+
+> 在小程序端各种Event事件名称只能作为类型是用，不能作为值使用。比如：`let xx: UniTouchEvent = e`是支持的，`xx instanceof UniTouchEvent`是不支持的
+
+<!-- CUSTOMTYPEJSON.UniEvent.description -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.extends -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.param -->
+
+
+
+### UniEvent 方法 @event-methods
+<!-- CUSTOMTYPEJSON.UniEvent.methods.stopPropagation.name -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.stopPropagation.description -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.stopPropagation.param -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.stopPropagation.returnValue -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.stopPropagation.compatibility -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.stopPropagation.tutorial -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.preventDefault.name -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.preventDefault.description -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.preventDefault.param -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.preventDefault.returnValue -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.preventDefault.compatibility -->
+
+<!-- CUSTOMTYPEJSON.UniEvent.methods.preventDefault.tutorial -->
+
+## UniCustomEvent\<T> @unicustomevent
+
+<!-- CUSTOMTYPEJSON.UniCustomEvent.description -->
+
+<!-- CUSTOMTYPEJSON.UniCustomEvent.extends -->
+
+<!-- CUSTOMTYPEJSON.UniCustomEvent.param -->
+
+
+## UniPointerEvent
+
+<!-- CUSTOMTYPEJSON.UniPointerEvent.description -->
+
+<!-- CUSTOMTYPEJSON.UniPointerEvent.extends -->
+
+<!-- CUSTOMTYPEJSON.UniPointerEvent.param -->
+
+<!-- CUSTOMTYPEJSON.UniPointerEvent.example -->
+
+## UniTouchEvent
+
+<!-- CUSTOMTYPEJSON.UniTouchEvent.description -->
+
+<!-- CUSTOMTYPEJSON.UniTouchEvent.extends -->
+
+<!-- CUSTOMTYPEJSON.UniTouchEvent.param -->
+
+UniTouchEvent 的 type 类型包括：touchstart、touchmove、touchend、touchcancel、longpress。
+
+## UniTouch
+
+<!-- CUSTOMTYPEJSON.UniTouch.description -->
+
+<!-- CUSTOMTYPEJSON.UniTouch.extends -->
+
+<!-- CUSTOMTYPEJSON.UniTouch.param -->
+
+<!-- CUSTOMTYPEJSON.Unigeneral-event.example -->
+
+## UniMouseEvent
+
+<!-- CUSTOMTYPEJSON.UniMouseEvent.description -->
+
+<!-- CUSTOMTYPEJSON.UniMouseEvent.extends -->
+
+<!-- CUSTOMTYPEJSON.UniMouseEvent.param -->
+
+<!-- CUSTOMTYPEJSON.UniMouseEvent.example -->
+
+## UniKeyEvent
+
+<!-- CUSTOMTYPEJSON.UniKeyEvent.description -->
+
+<!-- CUSTOMTYPEJSON.UniKeyEvent.extends -->
+
+<!-- CUSTOMTYPEJSON.UniKeyEvent.param -->
+
+<!-- CUSTOMTYPEJSON.UniKeyEvent.compatibility -->
+
+<!-- CUSTOMTYPEJSON.UniKeyEvent.example -->
+
+## UniNativeViewEvent
+
+<!-- CUSTOMTYPEJSON.UniNativeViewEvent.description -->
+
+<!-- CUSTOMTYPEJSON.UniNativeViewEvent.extends -->
+
+<!-- CUSTOMTYPEJSON.UniNativeViewEvent.param -->
+
+<!-- CUSTOMTYPEJSON.UniNativeViewEvent.compatibility -->
+
+<!-- CUSTOMTYPEJSON.UniNativeViewEvent.example -->
+
+## UniVideoEvent
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.description -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.extends -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.param -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.compatibility -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.example -->
+
+### UniVideoEvent 的方法 @univideoevent-methods
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.stopPropagation.name -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.stopPropagation.description -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.stopPropagation.compatibility -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.stopPropagation.param -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.stopPropagation.returnValue -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.stopPropagation.tutorial -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.preventDefault.name -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.preventDefault.description -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.preventDefault.compatibility -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.preventDefault.param -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.preventDefault.returnValue -->
+
+<!-- CUSTOMTYPEJSON.UniVideoEvent.methods.preventDefault.tutorial -->
+
+
+## 参见
+
+- [相关 Bug](https://issues.dcloud.net.cn/?mid=component.global-properties-events)

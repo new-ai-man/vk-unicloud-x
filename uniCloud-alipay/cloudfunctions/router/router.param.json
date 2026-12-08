@@ -1,0 +1,17 @@
+{
+  "$url": "client/feedback.pub_list",
+  "data": {
+    "limit": 5
+  },
+  "uniIdToken": "",
+  "vk_context": {
+    "appId": "",
+    "platform": "web",
+    "uniPlatform": "web",
+    "os": "ios",
+    "osName": "ios",
+    "locale": "zh-Hans",
+    "clientIP": "127.0.0.1",
+    "source": "client"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "uni-app",
+  "repo": "https://github.com/dcloudio/unidocs-zh.git",
+  "branch": "master",
+  "commit": "89e9672a5e99828cfc412ffa1b27469377619ada",
+  "commit_date": "2026-12-07T17:25:20+08:00",
+  "subject": "docs(ios): 修正模拟器架构说明",
+  "synced_at": "2026-12-08T09:23:42+00:00",
+  "file_count": 521,
+  "bundled": true,
+  "bundled_at": "2026-12-08"
+}

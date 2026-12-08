@@ -1,0 +1,154 @@
+<template>
+  <view class="page">
+    <view class="card">
+      <text class="title">{{TITLE}}</text>
+      <text class="desc">演示页面：默认公开列表 + 公开提交；真实业务把 pub_submit 改成需要登录的 submit。</text>
+
+      <view class="row">
+        <input v-model="form.content" class="input" placeholder="输入内容" />
+        <button class="btn" :disabled="submitting" @click="submit">
+          {{ submitting ? '提交中...' : '提交' }}
+        </button>
+      </view>
+
+      <view v-if="error" class="error">{{ error }}</view>
+      <view v-if="rows.length === 0" class="empty">暂无数据</view>
+      <view v-for="row in rows" :key="row._id" class="item">
+        <text class="content">{{ row.content }}</text>
+        <text class="time">{{ formatTime(row._add_time) }}</text>
+      </view>
+
+      <button class="refresh" @click="load">刷新</button>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { onMounted, ref } from 'vue'
+
+const rows = ref([])
+const form = ref({ content: '' })
+const error = ref('')
+const submitting = ref(false)
+
+async function load() {
+  error.value = ''
+  try {
+    const res = await uni.vk.callFunction({
+      url: '__SERVICE__.pub_list',
+      data: { pageIndex: 1, pageSize: 20 },
+    })
+    rows.value = res.rows || []
+  } catch (e) {
+    error.value = e?.message || String(e)
+  }
+}
+
+async function submit() {
+  const content = form.value.content.trim()
+  if (!content) {
+    error.value = '内容不能为空'
+    return
+  }
+  submitting.value = true
+  error.value = ''
+  try {
+    await uni.vk.callFunction({
+      url: '__SERVICE__.pub_submit',
+      data: { content },
+    })
+    form.value.content = ''
+    await load()
+  } catch (e) {
+    error.value = e?.message || String(e)
+  } finally {
+    submitting.value = false
+  }
+}
+
+function formatTime(value) {
+  if (!value) return ''
+  const d = new Date(value)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+onMounted(load)
+</script>
+
+<style>
+.page {
+  min-height: 100vh;
+  padding: 24rpx;
+  background: #f5f7fb;
+  box-sizing: border-box;
+}
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+.title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111827;
+}
+.desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #6b7280;
+  line-height: 1.6;
+}
+.row {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 24rpx;
+}
+.input {
+  flex: 1;
+  height: 72rpx;
+  padding: 0 16rpx;
+  border: 1rpx solid #e5e7eb;
+  border-radius: 10rpx;
+}
+.btn {
+  width: 160rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  color: #fff;
+  background: #2563eb;
+  border-radius: 10rpx;
+}
+.error {
+  margin-top: 16rpx;
+  color: #dc2626;
+  font-size: 24rpx;
+}
+.empty {
+  margin-top: 24rpx;
+  color: #9ca3af;
+  text-align: center;
+}
+.item {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  border: 1rpx solid #eef2f7;
+  border-radius: 10rpx;
+}
+.content {
+  display: block;
+  color: #111827;
+}
+.time {
+  display: block;
+  margin-top: 6rpx;
+  color: #9ca3af;
+  font-size: 22rpx;
+}
+.refresh {
+  margin-top: 24rpx;
+  color: #2563eb;
+  background: #eff6ff;
+}
+</style>

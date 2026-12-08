@@ -1,0 +1,100 @@
+<template>
+  <view
+    class="star-rating"
+    :class="{ 'star-rating-readonly': readonly, 'star-rating-disabled': disabled }"
+  >
+    <view
+      v-for="n in stars"
+      :key="n"
+      class="star-rating-item"
+      :class="{ 'star-rating-item-active': n <= currentValue }"
+      :hover-class="readonly || disabled ? 'none' : 'star-rating-item-hover'"
+      @click="handleSelect(n)"
+    >
+      <text class="star-rating-glyph">{{ n <= currentValue ? '★' : '☆' }}</text>
+      <text class="star-rating-index">{{ n }}</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { computed } from 'vue';
+
+  const props = defineProps({
+    modelValue: { type: Number, default: 5 },
+    max: { type: Number, default: 5 },
+    readonly: { type: Boolean, default: false },
+    disabled: { type: Boolean, default: false },
+  });
+  const emit = defineEmits(['update:modelValue']);
+
+  // max 允许小数或负数时归一化，避免生成无效星标。
+  const maxCount = computed(() => {
+    const value = Math.floor(props.max);
+    return value > 0 ? value : 0;
+  });
+
+  const stars = computed(() => {
+    const list = [];
+    for (let i = 1; i <= maxCount.value; i++) {
+      list.push(i);
+    }
+    return list;
+  });
+
+  // 不实现半星，显示时向下取整；超出 max 的值按满分显示。
+  const currentValue = computed(() => {
+    const value = Math.floor(props.modelValue);
+    if (!(value > 0)) return 0;
+    if (value > maxCount.value) return maxCount.value;
+    return value;
+  });
+
+  function handleSelect(n) {
+    if (props.readonly || props.disabled) return;
+    emit('update:modelValue', n);
+  }
+</script>
+
+<style>
+  .star-rating {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+  }
+  .star-rating-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    padding: 4px 0;
+    margin-right: 6px;
+    border-radius: 8px;
+  }
+  .star-rating-item-hover {
+    background-color: #f4f4f4;
+  }
+  .star-rating-glyph {
+    font-size: 28px;
+    line-height: 32px;
+    color: #c9c9c9;
+  }
+  .star-rating-item-active .star-rating-glyph {
+    color: var(--main-color, #111111);
+  }
+  .star-rating-index {
+    font-size: 11px;
+    line-height: 16px;
+    color: #858585;
+  }
+  .star-rating-item-active .star-rating-index {
+    color: var(--main-color, #111111);
+  }
+  .star-rating-readonly {
+    opacity: 0.8;
+  }
+  .star-rating-disabled {
+    opacity: 0.45;
+  }
+</style>
