@@ -197,7 +197,7 @@ async function main(argv) {
   const packageRoot = path.resolve(__dirname, '..');
   const archive = path.join(packageRoot, 'template.tar.gz');
   if (!(await pathExists(archive))) {
-    throw new Error('缺少 template.tar.gz，请先在 cli/ 目录执行 npm run build-template');
+    throw new Error('缺少 template.tar.gz，请先在 .agents/cli 目录执行 npm run build-template');
   }
 
   const target = path.resolve(process.cwd(), opts.target);
@@ -248,8 +248,8 @@ async function main(argv) {
     if (!(await pathExists(path.join(target, '.agents', 'docs')))) {
       throw new Error('模板解压后缺少 .agents/docs');
     }
-    if (await pathExists(path.join(target, 'cli'))) {
-      throw new Error('模板里意外包含 cli/，请重新构建 template.tar.gz');
+    if (await pathExists(path.join(target, '.agents', 'cli'))) {
+      throw new Error('模板里意外包含 .agents/cli/，请重新构建 template.tar.gz');
     }
 
     process.stdout.write(`

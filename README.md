@@ -26,7 +26,7 @@ bash .agents/evals/scripts/run.sh
 npx create-vk-unicloud-x@latest my-vk-app
 ```
 
-CLI 会把模板（含 `.agents/docs`）打包进 npm 包，在任意电脑用 Node 18+ 直接解压创建，不依赖 bash、Python 或 HBuilderX CLI。发布与维护说明见 `cli/README.md`。
+CLI 会把模板（含 `.agents/docs`）打包进 npm 包，在任意电脑用 Node 18+ 直接解压创建，不依赖 bash、Python 或 HBuilderX CLI。发布与维护说明见 `.agents/cli/README.md`。
 
 ## 版本选择
 

@@ -13,6 +13,7 @@
 ├── tools/
 │   ├── cloud/                # 云函数可执行脚本
 │   └── project/create.sh     # 从模板创建新项目
+├── cli/                      # npm create-vk-unicloud-x 发布包（不进入模板）
 ├── templates/cloud/          # 新建云函数/页面骨架
 └── evals/                    # 项目级验收场景与报告
 ```
@@ -28,7 +29,7 @@
 
 ## 新项目
 
-`create.sh` 复制当前模板（排除 `.git`、`unpackage`、`node_modules`、`.tmp`、本地配置和验收报告），然后：
+`create.sh` 复制当前模板（排除 `.git`、`unpackage`、`node_modules`、`.tmp`、`.agents/cli`、本地配置和验收报告），然后：
 
 1. 用新项目绝对路径重写 `AGENTS.md` 的 VK 环境块；
 2. 确保 `CLAUDE.md` 引用 `AGENTS.md`；

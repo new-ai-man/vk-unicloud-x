@@ -66,7 +66,7 @@ my-vk-app/
 ## 发布（维护者）
 
 ```bash
-cd cli
+cd .agents/cli
 npm install
 npm run build-template     # 生成 template.tar.gz
 npm pack                   # 本地验证包内容
@@ -80,7 +80,7 @@ npm publish --access public
 
 - `npm whoami --registry=https://registry.npmjs.org` 已登录
 - `npm view create-vk-unicloud-x version --registry=https://registry.npmjs.org` 返回 404 或低于当前版本
-- `template.tar.gz` 已重新生成，不包含 `cli/`、`node_modules/`、`.git/`
+- `template.tar.gz` 已重新生成，不包含 `.agents/cli/`、`node_modules/`、`.git/`
 
 ## 设计边界
 

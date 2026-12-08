@@ -5,7 +5,7 @@ const path = require('node:path');
 const tar = require('tar');
 
 const cliRoot = path.resolve(__dirname, '..');
-const projectRoot = path.resolve(cliRoot, '..');
+const projectRoot = path.resolve(cliRoot, '..', '..');
 const archive = path.join(cliRoot, 'template.tar.gz');
 
 const ignoredTopLevel = new Set([
@@ -23,6 +23,7 @@ function filter(entry) {
 
   const parts = normalized.split('/');
   if (ignoredTopLevel.has(parts[0])) return false;
+  if (normalized === '.agents/cli' || normalized.startsWith('.agents/cli/')) return false;
 
   if (normalized === '.agents/config.local.json') return false;
   if (normalized.startsWith('.agents/evals/runs/')) return false;
@@ -30,7 +31,6 @@ function filter(entry) {
   if (normalized.endsWith('.pyc')) return false;
   if (normalized.endsWith('.DS_Store')) return false;
   if (normalized.endsWith('.tgz')) return false;
-  if (normalized === 'cli/template.tar.gz') return false;
 
   return true;
 }
