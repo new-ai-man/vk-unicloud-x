@@ -92,5 +92,10 @@
 
 <style>
   /* 每个页面公共 css */
+  @import './common/css/tokens.css';
   @import './common/css/app.css';
+</style>
+
+<style lang="scss">
+@import '@/uni_modules/uvx-ui/index.scss';
 </style>

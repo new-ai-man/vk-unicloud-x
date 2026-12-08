@@ -25,7 +25,7 @@ bash .agents/tools/project/create.sh ../my-app
 ```text
 .agents/tools/cloud/
 ├── init.sh           # 当前项目一次性初始化（AGENTS/CLAUDE + 门禁）
-├── new.sh            # 新建 service + schema + index + 演示页面
+├── new.sh            # 新建 service + schema + index + 业务页面
 ├── db.sh             # 校验并上传数据表 schema
 ├── run.sh            # 临时改写 router.param.json，本地运行后自动恢复
 ├── check-cloud.sh    # 云函数静态门禁
@@ -69,7 +69,7 @@ bash .agents/evals/scripts/run.sh
 
 | 脚本 | 行为 | 失败方式 |
 |---|---|---|
-| `new.sh` | 生成 `service/client/<name>.js`、`dao/modules/<key>Dao.js`、`database/<table>.schema.json`、`.index.json`、`pages/demo/<name>/<name>.uvue`；打印 `dao/config.js` 与 `pages.json` 片段 | 文件已存在且未加 `--force`、service/table 名不合法时退出 2/1 |
+| `new.sh` | 生成 `service/client/<name>.js`、`dao/modules/<key>Dao.js`、`database/<table>.schema.json`、`.index.json`、`pages/<name>/<name>.uvue`；打印 `dao/config.js` 与 `pages.json` 片段 | 文件已存在且未加 `--force`、service/table 名不合法时退出 2/1 |
 | `db.sh` | 校验 schema/index JSON 与 `bsonType=object`，调用 HBuilderX CLI 上传 schema；已存在按幂等成功 | 缺文件、JSON 非法、CLI 失败、无成功标记时退出 1 |
 | `run.sh` | 校验 URL/data/service 方法；加锁、备份并改写 `router.param.json`；CLI 运行；检查 `code:0`；trap 恢复参数 | URL/data 非法、方法不存在、CLI 非 0、输出含异常、没有 `code:0` 时退出 1 |
 | `check-cloud.sh` | 全量 `node --check`（service + dao）、参数可解析、service 方法存在、schema/index 合法、client service 调试残留 | 任意检查失败时退出 1，并打印项名 |

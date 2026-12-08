@@ -2,7 +2,7 @@
   <view class="page">
     <view class="card">
       <text class="title">{{TITLE}}</text>
-      <text class="desc">演示页面：默认公开列表 + 公开提交；真实业务把 pub_submit 改成需要登录的 submit。</text>
+      <text class="desc">业务页面：公开列表 + 公开提交；正式业务把 pub_submit 改成需要登录的 submit。</text>
 
       <view class="row">
         <input v-model="form.content" class="input" placeholder="输入内容" />
@@ -25,6 +25,7 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
+import vk from '@/uni_modules/vk-unicloud'
 
 const rows = ref([])
 const form = ref({ content: '' })
@@ -34,7 +35,7 @@ const submitting = ref(false)
 async function load() {
   error.value = ''
   try {
-    const res = await uni.vk.callFunction({
+    const res = await vk.callFunction({
       url: '__SERVICE__.pub_list',
       data: { pageIndex: 1, pageSize: 20 },
     })
@@ -53,7 +54,7 @@ async function submit() {
   submitting.value = true
   error.value = ''
   try {
-    await uni.vk.callFunction({
+    await vk.callFunction({
       url: '__SERVICE__.pub_submit',
       data: { content },
     })

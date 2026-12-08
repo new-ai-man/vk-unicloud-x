@@ -35,9 +35,19 @@ CHROME_CANDIDATES = [
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
 ]
 LOG_PATH = ROOT / ".agents/evals/runs/full/browser.log"
+
+if not (ROOT / 'pages/demo').is_dir():
+    print('BROWSER SMOKE: SKIP（没有 pages/demo）')
+    raise SystemExit(0)
 BASE_URL = "http://localhost:5173"
+HUB_URL = BASE_URL + "/#/pages/demo/index/index"
+REQUEST_URL = BASE_URL + "/#/pages/demo/request/request"
 FEEDBACK_URL = BASE_URL + "/#/pages/demo/feedback/feedback"
 COMPONENT_URL = BASE_URL + "/#/pages/demo/component/component"
+UVX_URL = BASE_URL + "/#/pages/demo/uvx/uvx"
+PINIA_URL = BASE_URL + "/#/pages/demo/pinia/pinia"
+LOGIN_URL = BASE_URL + "/#/pages/login/index/index"
+WELCOME_URL = BASE_URL + "/#/pages/welcome/welcome"
 
 
 def chrome_path() -> str:
@@ -125,6 +135,43 @@ def assert_true(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
+def set_viewport(cdp: CDP, width: int, height: int = 900) -> None:
+    cdp.send("Emulation.setDeviceMetricsOverride", {
+        "width": width,
+        "height": height,
+        "deviceScaleFactor": 1,
+        "mobile": width < 768,
+    })
+    time.sleep(0.35)
+
+
+def rect(cdp: CDP, selector: str):
+    return cdp.eval(
+        "(() => { const el = document.querySelector(" + json.dumps(selector) + ");"
+        " if (!el) return null; const r = el.getBoundingClientRect();"
+        " return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }; })()"
+    )
+
+
+def assert_no_horizontal_overflow(cdp: CDP, label: str) -> None:
+    values = cdp.eval(
+        "({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth,"
+        " body: document.body.scrollWidth })"
+    )
+    assert_true(
+        values["scroll"] <= values["inner"] + 1 and values["body"] <= values["inner"] + 1,
+        f"{label} 出现横向溢出: {values}",
+    )
+
+
+def assert_side_by_side(cdp: CDP, main: str, side: str, label: str) -> None:
+    left = rect(cdp, main)
+    right = rect(cdp, side)
+    assert_true(left is not None, f"{label}: 找不到 {main}")
+    assert_true(right is not None, f"{label}: 找不到 {side}")
+    assert_true(right["left"] >= left["right"] - 1, f"{label} 未分栏: {left} / {right}")
+
+
 def run() -> int:
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     log_lines: list[str] = []
@@ -185,6 +232,19 @@ def run() -> int:
         cdp.send("Page.enable")
         cdp.send("Runtime.enable")
 
+        # 演示区：入口、说明与请求页结果区
+        cdp.navigate(HUB_URL)
+        cdp.wait_text("先看懂，再开始")
+        cdp.wait_text("请求调用")
+        cdp.wait_text("退出演示")
+        log("PASS 演示区渲染")
+
+        cdp.navigate(REQUEST_URL)
+        cdp.wait_text("本次请求")
+        cdp.wait_text("发送请求")
+        cdp.wait_text("更多写法")
+        log("PASS 请求页结果区/折叠区渲染")
+
         # 场景 01：反馈页 + 空内容校验 + 列表错误/空态
         cdp.navigate(FEEDBACK_URL)
         cdp.wait_text("说说你的想法")
@@ -233,6 +293,70 @@ def run() -> int:
         disabled_after = cdp.eval("[...document.querySelectorAll('.star-rating')][2].innerText.replace(/\\s+/g, ' ').trim()")
         assert disabled_before == disabled_after, "disabled 组件被点击后发生了变化"
         log("PASS 组件页 disabled 不响应点击")
+
+        # uvx-ui 组件：主题作用域、开关、按钮事件
+        cdp.navigate(UVX_URL)
+        cdp.wait_text("组件库兼容性")
+        cdp.wait_text("点击次数：0")
+        log("PASS uvx 页面渲染")
+        cdp.eval("document.querySelector('.uvx-demo-row-between .uvx-switch').click(); 'ok'")
+        time.sleep(0.4)
+        cdp.wait_text("开关：关闭")
+        log("PASS uvx-switch 状态切换")
+        cdp.eval("document.querySelector('.uvx-demo-button .uvx-button__native').click(); 'ok'")
+        time.sleep(0.4)
+        cdp.wait_text("点击次数：1")
+        log("PASS uvx-button 点击事件")
+
+        # 桌面宽屏：页面容器限宽 + 关键区域分栏 + 无横向溢出
+        set_viewport(cdp, 1440, 900)
+        wide_pages = [
+            (HUB_URL, "先看懂，再开始", ".demo-content", 1081),
+            (REQUEST_URL, "本次请求", ".demo-content", 1121),
+            (COMPONENT_URL, "星级评分组件", ".demo-content", 1081),
+            (FEEDBACK_URL, "说说你的想法", ".feedback-content", 1081),
+            (UVX_URL, "组件库兼容性", ".uvx-demo-content", 1081),
+            (PINIA_URL, "Pinia", ".demo-content", 921),
+            (LOGIN_URL, "登录", ".auth-content", 461),
+            (WELCOME_URL, "WELCOME", ".welcome-copy", 1081),
+        ]
+        for url, text, selector, max_width in wide_pages:
+            cdp.navigate(url)
+            cdp.wait_text(text)
+            assert_no_horizontal_overflow(cdp, url)
+            box = rect(cdp, selector)
+            assert_true(box is not None, f"宽屏缺少容器 {selector}")
+            assert_true(box["width"] <= max_width, f"{url} 宽屏容器过宽: {box}")
+        log("PASS 1440 宽屏页面限宽/无横向溢出")
+
+        cdp.navigate(REQUEST_URL)
+        cdp.wait_text("本次请求")
+        assert_side_by_side(cdp, ".request-main", ".request-side", "请求页")
+        log("PASS 请求页桌面分栏")
+        cdp.navigate(COMPONENT_URL)
+        cdp.wait_text("星级评分组件")
+        assert_side_by_side(cdp, ".component-main", ".component-side", "组件页")
+        log("PASS 组件页桌面分栏")
+        cdp.navigate(FEEDBACK_URL)
+        cdp.wait_text("说说你的想法")
+        assert_side_by_side(cdp, ".feedback-main", ".feedback-side", "反馈页")
+        log("PASS 反馈页桌面分栏")
+
+        set_viewport(cdp, 375, 812)
+        for url, text in [
+            (HUB_URL, "先看懂，再开始"),
+            (REQUEST_URL, "本次请求"),
+            (COMPONENT_URL, "星级评分组件"),
+            (FEEDBACK_URL, "说说你的想法"),
+            (UVX_URL, "组件库兼容性"),
+            (PINIA_URL, "Pinia"),
+            (LOGIN_URL, "登录"),
+            (WELCOME_URL, "WELCOME"),
+        ]:
+            cdp.navigate(url)
+            cdp.wait_text(text)
+            assert_no_horizontal_overflow(cdp, f"375 {url}")
+        log("PASS 375 移动端无横向溢出")
 
         known = ("应用未关联服务空间",)
         unknown = [e for e in cdp.exceptions if not any(k in e for k in known)]

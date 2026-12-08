@@ -22,7 +22,7 @@
 - 不要修改 `pages.json`、`app.config.js`、`package.json`、其他页面。
 - 不要新建独立云函数；接口由场景 02 提供，按上面的 URL 调用即可。
 - 样式用普通 CSS，适配窄屏和安全区；不要引入 UI 库。
-- 先调用 `uni-docs` skill，检索 uni-app x 页面生命周期、`vk.callFunction` 用法，并核对项目 `pages_template/request/request.uvue` 的现有写法。
+- 先调用 `uni-docs` skill，检索 uni-app x 页面生命周期、`vk.callFunction` 用法，并核对项目 `pages/demo/request/request.uvue` 的现有写法。
 
 ## 交付
 

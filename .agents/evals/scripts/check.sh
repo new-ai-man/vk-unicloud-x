@@ -9,6 +9,8 @@ CLOUD_PATH="$ROOT/$CLOUD_DIR/cloudfunctions/$ROUTER"
 cd "$ROOT"
 
 FAIL=0
+DEMO_PRESENT=0
+[ -d pages/demo ] && DEMO_PRESENT=1
 pass() { printf '  PASS  %s\n' "$1"; }
 warn() { printf '  WARN  %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; FAIL=1; }
@@ -32,13 +34,37 @@ check_file .agents/evals/scenarios/01-page.md
 check_file .agents/evals/scenarios/02-cloud-function.md
 check_file .agents/evals/scenarios/03-component.md
 
-echo '== 场景 01 页面 =='
-check_file pages/demo/feedback/feedback.uvue
-check_optional .agents/evals/runs/page/pages.fragment.json
-check_contains pages/demo/feedback/feedback.uvue 'client/feedback.pub_submit' '提交接口'
-check_contains pages/demo/feedback/feedback.uvue 'client/feedback.pub_list' '列表接口'
-check_contains pages/demo/feedback/feedback.uvue 'vk.callFunction' 'vk 调用'
-check_contains pages/demo/feedback/feedback.uvue '<script setup>' 'script setup'
+if [ "$DEMO_PRESENT" = 1 ]; then
+  echo '== 场景 01 页面 =='
+  check_file pages/demo/index/index.uvue
+  check_file pages/demo/request/request.uvue
+  check_file pages/demo/pinia/pinia.uvue
+  check_file pages/demo/pinia/sync.uvue
+  check_file pages/demo/feedback/feedback.uvue
+  check_file pages/demo/uvx/uvx.uvue
+  check_contains pages/demo/uvx/uvx.uvue 'uvx-page' 'uvx 页面根'
+  check_contains pages/demo/uvx/uvx.uvue 'uvx-button' 'uvx 按钮'
+  check_contains pages/demo/uvx/uvx.uvue 'uvx-switch' 'uvx 开关'
+  if python3 - <<'PY'
+import json
+from pathlib import Path
+pkg = json.loads(Path('package.json').read_text(encoding='utf-8'))
+deps = {item.get('id'): item.get('version') for item in pkg.get('uni_modules', {}).get('dependencies', [])}
+assert deps.get('uvx-ui') == '1.0.2', deps
+assert deps.get('uvx-tools') == '1.0.0', deps
+print('uvx 版本已锁定')
+PY
+  then pass 'uvx 版本锁定'; else fail 'uvx 版本未锁定'; fi
+  check_optional .agents/evals/runs/page/pages.fragment.json
+  check_contains pages/demo/feedback/feedback.uvue 'client/feedback.pub_submit' '提交接口'
+  check_contains pages/demo/feedback/feedback.uvue 'client/feedback.pub_list' '列表接口'
+  check_contains pages/demo/feedback/feedback.uvue 'vk.callFunction' 'vk 调用'
+  check_contains pages/demo/feedback/feedback.uvue '<script setup>' 'script setup'
+  check_contains pages/demo/index/index.uvue '退出演示' '演示退出入口'
+  check_contains pages/demo/request/request.uvue '本次请求' '请求结果区'
+else
+  warn 'pages/demo 不存在（--no-demo），跳过页面场景'
+fi
 
 echo '== 场景 02 云函数 =='
 check_file $CLOUD_PATH/service/client/feedback.js
@@ -50,14 +76,18 @@ check_contains $CLOUD_PATH/dao/config.js 'feedback' '反馈表名配置'
 if node --check $CLOUD_PATH/service/client/feedback.js >/dev/null 2>&1; then pass 'service 语法'; else fail 'service 语法'; fi
 if node --check $CLOUD_PATH/dao/modules/feedbackDao.js >/dev/null 2>&1; then pass 'dao 语法'; else fail 'dao 语法'; fi
 
-echo '== 场景 03 组件 =='
-check_file pages/demo/components/star-rating.uvue
-check_file pages/demo/component/component.uvue
-check_optional .agents/evals/runs/component/pages.fragment.json
-check_contains pages/demo/components/star-rating.uvue 'defineProps' 'props'
-check_contains pages/demo/components/star-rating.uvue 'defineEmits' 'emits'
-check_contains pages/demo/components/star-rating.uvue 'update:modelValue' 'v-model 事件'
-check_contains pages/demo/component/component.uvue 'star-rating' '组件引用'
+if [ "$DEMO_PRESENT" = 1 ]; then
+  echo '== 场景 03 组件 =='
+  check_file pages/demo/components/star-rating.uvue
+  check_file pages/demo/component/component.uvue
+  check_optional .agents/evals/runs/component/pages.fragment.json
+  check_contains pages/demo/components/star-rating.uvue 'defineProps' 'props'
+  check_contains pages/demo/components/star-rating.uvue 'defineEmits' 'emits'
+  check_contains pages/demo/components/star-rating.uvue 'update:modelValue' 'v-model 事件'
+  check_contains pages/demo/component/component.uvue 'star-rating' '组件引用'
+else
+  warn 'pages/demo 不存在（--no-demo），跳过组件场景'
+fi
 
 echo '== 报告与引用 =='
 for report in page cloud-function component; do
@@ -80,20 +110,22 @@ for f in .agents/evals/runs/page/pages.fragment.json .agents/evals/runs/componen
   fi
 done
 
-echo '== pages.json 集成 =='
-if python3 - <<'PY'
+if [ "$DEMO_PRESENT" = 1 ]; then
+  echo '== pages.json 集成 =='
+  if python3 - <<'PY'
 import json
 from pathlib import Path
 
 pages = json.loads(Path('pages.json').read_text(encoding='utf-8'))
-expected = {'feedback/feedback', 'component/component'}
+expected = {'index/index', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'uvx/uvx'}
 roots = {p.get('root'): {x.get('path') for x in p.get('pages', [])} for p in pages.get('subPackages', [])}
 missing = expected - roots.get('pages/demo', set())
 if missing:
     raise SystemExit(f"pages/demo 缺少: {sorted(missing)}")
 print('pages/demo 已注册:', ', '.join(sorted(expected)))
 PY
-then pass 'pages.json 注册 demo 分包'; else fail 'pages.json 未注册 demo 分包'; fi
+  then pass 'pages.json 注册 demo 分包'; else fail 'pages.json 未注册 demo 分包'; fi
+fi
 
 echo '== 云函数门禁 =='
 if bash "$ROOT/.agents/tools/cloud/check-cloud.sh"; then

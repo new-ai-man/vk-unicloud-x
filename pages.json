@@ -1,4 +1,10 @@
 {
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^uvx-(.*)": "@/uni_modules/uvx-ui/components/uvx-$1/uvx-$1.uvue"
+    }
+  },
   "pages": [
     {
       "path": "pages/welcome/welcome",
@@ -73,47 +79,48 @@
       ]
     },
     {
-      "root": "pages_template",
+      "root": "pages/demo",
       "pages": [
         {
           "path": "index/index",
           "style": {
-            "navigationBarTitleText": "框架演示"
+            "navigationBarTitleText": "演示 · 演示区"
           }
         },
         {
           "path": "request/request",
           "style": {
-            "navigationBarTitleText": "请求调用"
+            "navigationBarTitleText": "演示 · 请求调用"
           }
         },
         {
           "path": "pinia/pinia",
           "style": {
-            "navigationBarTitleText": "Pinia 状态管理"
+            "navigationBarTitleText": "演示 · Pinia"
           }
         },
         {
           "path": "pinia/sync",
           "style": {
-            "navigationBarTitleText": "跨页状态同步"
+            "navigationBarTitleText": "演示 · 跨页同步"
           }
-        }
-      ]
-    },
-    {
-      "root": "pages/demo",
-      "pages": [
+        },
         {
           "path": "component/component",
           "style": {
-            "navigationBarTitleText": "星级评分组件"
+            "navigationBarTitleText": "演示 · 星级组件"
           }
         },
         {
           "path": "feedback/feedback",
           "style": {
-            "navigationBarTitleText": "意见反馈"
+            "navigationBarTitleText": "演示 · 意见反馈"
+          }
+        },
+        {
+          "path": "uvx/uvx",
+          "style": {
+            "navigationBarTitleText": "演示 · uvx 组件"
           }
         }
       ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 新建一整套 vk 业务骨架：service + dao + schema + index + 演示页面。
+# 新建一整套 vk 业务骨架：service + dao + schema + index + 业务页面。
 # 用法：./.agents/tools/cloud/new.sh <service> [table] [--force]
 # 示例：./.agents/tools/cloud/new.sh client/article vk-article
 set -euo pipefail
@@ -31,7 +31,7 @@ usage() {
   $CLOUD_DIR/cloudfunctions/$ROUTER/dao/modules/<key>Dao.js
   $CLOUD_DIR/database/<table>.schema.json
   $CLOUD_DIR/database/<table>.index.json
-  pages/demo/<name>/<name>.uvue
+  pages/<name>/<name>.uvue
 
 脚本不会自动改 pages.json / app.config.js / dao/config.js，只打印需要粘贴的片段。
 USAGE
@@ -61,7 +61,7 @@ SERVICE_FILE="$ROOT/$CLOUD_DIR/cloudfunctions/$ROUTER/service/$SERVICE.js"
 DAO_FILE="$ROOT/$CLOUD_DIR/cloudfunctions/$ROUTER/dao/modules/${SERVICE_KEY}Dao.js"
 SCHEMA_FILE="$ROOT/$CLOUD_DIR/database/$TABLE.schema.json"
 INDEX_FILE="$ROOT/$CLOUD_DIR/database/$TABLE.index.json"
-PAGE_DIR="$ROOT/pages/demo/$SERVICE_NAME"
+PAGE_DIR="$ROOT/pages/$SERVICE_NAME"
 PAGE_FILE="$PAGE_DIR/$SERVICE_NAME.uvue"
 
 FILES=("$SERVICE_FILE" "$DAO_FILE" "$SCHEMA_FILE" "$INDEX_FILE" "$PAGE_FILE")
@@ -134,7 +134,7 @@ printf '  %s: "%s", // %s表\n' "$SERVICE_KEY" "$TABLE" "$TITLE"
 printf '  并在文件头 @property 增加: @property {string} %s - %s表\n' "$SERVICE_KEY" "$TITLE"
 printf '\n下一步 2/2：在 pages.json 注册页面（脚本不自动改全局配置）:\n'
 printf '  {\n'
-printf '    "path": "pages/demo/%s/%s",\n' "$SERVICE_NAME" "$SERVICE_NAME"
+printf '    "path": "pages/%s/%s",\n' "$SERVICE_NAME" "$SERVICE_NAME"
 printf '    "style": { "navigationBarTitleText": "%s" }\n' "$TITLE"
 printf '  }\n'
 printf '\n本地联调（确认上面两处已配置后）:\n'

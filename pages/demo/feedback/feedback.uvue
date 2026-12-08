@@ -7,80 +7,86 @@
           <text class="feedback-desc">反馈会直接进入后台，帮助我们改进体验。</text>
         </view>
 
-        <view class="feedback-card">
-          <text class="feedback-label">昵称（选填）</text>
-          <input
-            v-model="nickname"
-            class="feedback-input"
-            :maxlength="20"
-            :disabled="state.submitting"
-            placeholder="不填则显示为匿名用户"
-            placeholder-class="feedback-placeholder"
-          />
+        <view class="feedback-columns">
+          <view class="feedback-main">
+            <view class="feedback-card">
+              <text class="feedback-label">昵称（选填）</text>
+              <input
+                v-model="nickname"
+                class="feedback-input"
+                :maxlength="20"
+                :disabled="state.submitting"
+                placeholder="不填则显示为匿名用户"
+                placeholder-class="feedback-placeholder"
+              />
 
-          <text class="feedback-label">评分</text>
-          <view class="feedback-stars">
-            <view
-              v-for="n in 5"
-              :key="n"
-              class="feedback-star-hit"
-              :class="{ 'feedback-star-hit-disabled': state.submitting }"
-              @click="setRating(n)"
-            >
-              <text class="feedback-star" :class="n <= rating ? 'feedback-star-on' : 'feedback-star-off'">{{ starText(n) }}</text>
-            </view>
-            <text class="feedback-rating-text">{{ rating }} 星</text>
-          </view>
-
-          <text class="feedback-label">反馈内容</text>
-          <textarea
-            v-model="content"
-            class="feedback-textarea"
-            :maxlength="500"
-            :disabled="state.submitting"
-            placeholder="写下你遇到的问题或建议（1-200 字）"
-            placeholder-class="feedback-placeholder"
-          />
-          <view class="feedback-counter-row">
-            <text class="feedback-counter" :class="{ 'feedback-counter-over': contentLength > 200 }">{{ contentLength }}/200</text>
-            <text v-if="contentLength > 200" class="feedback-counter-tip">超出部分不会被提交，请精简到 200 字内</text>
-          </view>
-
-          <text v-if="formError" class="feedback-error">{{ formError }}</text>
-
-          <button
-            class="feedback-submit"
-            :class="{ 'feedback-submit-disabled': state.submitting }"
-            :hover-class="state.submitting ? 'none' : 'feedback-submit-hover'"
-            :loading="state.submitting"
-            :disabled="state.submitting"
-            @click="submitFeedback"
-          >
-            {{ state.submitting ? '提交中…' : '提交反馈' }}
-          </button>
-        </view>
-
-        <view class="feedback-card">
-          <view class="feedback-list-head">
-            <text class="feedback-card-title">最近反馈</text>
-            <text class="feedback-list-hint">最新 5 条</text>
-          </view>
-
-          <text v-if="!listLoaded" class="feedback-muted">正在加载…</text>
-          <view v-if="listError" class="feedback-list-error">
-            <text class="feedback-error">{{ listError }}</text>
-            <button class="feedback-retry" hover-class="feedback-retry-hover" @click="loadList">重新加载</button>
-          </view>
-          <text v-else-if="listLoaded && list.length === 0" class="feedback-empty">还没有反馈，来写下第一条吧。</text>
-
-          <view v-if="list.length > 0">
-            <view v-for="item in list" :key="item.id" class="feedback-item">
-              <view class="feedback-item-head">
-                <text class="feedback-item-name">{{ item.nickname }}</text>
-                <text class="feedback-item-stars">{{ item.starsText }}</text>
+              <text class="feedback-label">评分</text>
+              <view class="feedback-stars">
+                <view
+                  v-for="n in 5"
+                  :key="n"
+                  class="feedback-star-hit"
+                  :class="{ 'feedback-star-hit-disabled': state.submitting }"
+                  @click="setRating(n)"
+                >
+                  <text class="feedback-star" :class="n <= rating ? 'feedback-star-on' : 'feedback-star-off'">{{ starText(n) }}</text>
+                </view>
+                <text class="feedback-rating-text">{{ rating }} 星</text>
               </view>
-              <text class="feedback-item-content">{{ item.content }}</text>
-              <text class="feedback-item-time">{{ item.timeText }}</text>
+
+              <text class="feedback-label">反馈内容</text>
+              <textarea
+                v-model="content"
+                class="feedback-textarea"
+                :maxlength="500"
+                :disabled="state.submitting"
+                placeholder="写下你遇到的问题或建议（1-200 字）"
+                placeholder-class="feedback-placeholder"
+              />
+              <view class="feedback-counter-row">
+                <text class="feedback-counter" :class="{ 'feedback-counter-over': contentLength > 200 }">{{ contentLength }}/200</text>
+                <text v-if="contentLength > 200" class="feedback-counter-tip">超出部分不会被提交，请精简到 200 字内</text>
+              </view>
+
+              <text v-if="formError" class="feedback-error">{{ formError }}</text>
+
+              <button
+                class="feedback-submit"
+                :class="{ 'feedback-submit-disabled': state.submitting }"
+                :hover-class="state.submitting ? 'none' : 'feedback-submit-hover'"
+                :loading="state.submitting"
+                :disabled="state.submitting"
+                @click="submitFeedback"
+              >
+                {{ state.submitting ? '提交中…' : '提交反馈' }}
+              </button>
+            </view>
+          </view>
+
+          <view class="feedback-side">
+            <view class="feedback-card">
+              <view class="feedback-list-head">
+                <text class="feedback-card-title">最近反馈</text>
+                <text class="feedback-list-hint">最新 5 条</text>
+              </view>
+
+              <text v-if="!listLoaded" class="feedback-muted">正在加载…</text>
+              <view v-if="listError" class="feedback-list-error">
+                <text class="feedback-error">{{ listError }}</text>
+                <button class="feedback-retry" hover-class="feedback-retry-hover" @click="loadList">重新加载</button>
+              </view>
+              <text v-else-if="listLoaded && list.length === 0" class="feedback-empty">还没有反馈，来写下第一条吧。</text>
+
+              <view v-if="list.length > 0">
+                <view v-for="item in list" :key="item.id" class="feedback-item">
+                  <view class="feedback-item-head">
+                    <text class="feedback-item-name">{{ item.nickname }}</text>
+                    <text class="feedback-item-stars">{{ item.starsText }}</text>
+                  </view>
+                  <text class="feedback-item-content">{{ item.content }}</text>
+                  <text class="feedback-item-time">{{ item.timeText }}</text>
+                </view>
+              </view>
             </view>
           </view>
         </view>
@@ -569,5 +575,35 @@
     margin-top: 4px;
     font-size: 11px;
     color: #b0b0b0;
+  }
+
+  @media (min-width: 1000px) {
+    .feedback-content {
+      max-width: 1080px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 40px 32px 56px;
+    }
+    .feedback-title {
+      font-size: 32px;
+      line-height: 42px;
+    }
+    .feedback-columns {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    .feedback-main {
+      flex: 1.1;
+      min-width: 0;
+    }
+    .feedback-side {
+      flex: 0.9;
+      min-width: 0;
+      margin-left: 20px;
+    }
+    .feedback-side .feedback-card {
+      margin-bottom: 0;
+    }
   }
 </style>

@@ -49,6 +49,12 @@ print(f"exit={proc.returncode} 日志: {log}")
 raise SystemExit(proc.returncode)
 PY
 
+if [ ! -d pages/demo ]; then
+  echo '== 4/4 浏览器冒烟（跳过：没有 pages/demo）=='
+  echo 'FULL CHECK: PASS'
+  exit 0
+fi
+
 echo '== 4/4 浏览器冒烟 =='
 python3 .agents/evals/scripts/browser_smoke.py
 

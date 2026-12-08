@@ -8,8 +8,11 @@
 - `hbuilderv/`：HBuilderV
 - `hbuilderx/`：HBuilderX（只保留 `zh-cn`）
 - `vk-unicloud/`：vk-unicloud 客户端与 admin
+- `uvx-ui/`：uvx-ui 组件库文档快照（第三方；**文档停在 1.0.0 前后，先读 `AUDIT.md`**）
 
 只保留 Markdown，省略了图片、静态资源与 `.git`，因此可以随模板复制。检索脚本会优先使用本目录，不再依赖 `~/.cache/uni-docs` 或同级的 `vk-unicloud-docs`。
+
+`uvx-ui/` 是唯一非 DCloud/VK 官方的产品线。它的文档仓库明显滞后于代码：安装依赖、组件数量、支付宝支持和 1.0.1+ 新组件都以 `uvx-ui/AUDIT.md` 与项目内 `uni_modules/uvx-ui` 源码为准。
 
 ## 判断是否最新
 

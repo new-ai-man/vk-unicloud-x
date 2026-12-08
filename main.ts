@@ -3,6 +3,8 @@ import { createPinia } from 'pinia';
 import App from './App';
 import createStores from './store';
 import config from './app.config';
+// 引入 uvx-ui 组件库
+import uvxui from '@/uni_modules/uvx-ui';
 // 引入 vk框架前端
 import vk from '@/uni_modules/vk-unicloud';
 
@@ -11,6 +13,7 @@ export function createApp() {
   // 引入 pinia
   const pinia = createPinia();
   app.use(pinia);
+  app.use(uvxui);
 
   // 引入 vk框架前端
   app.use(vk, config, {

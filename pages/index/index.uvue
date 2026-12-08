@@ -1,61 +1,163 @@
 <template>
   <view class="home-page">
-    <image class="logo" src="@/static/logo.png" mode="aspectFit"></image>
-    <text class="title">vk-unicloud-x</text>
-    <text class="description">个人维护的 uni-app x + vk-unicloud 模板</text>
-    <button class="entry-button" hover-class="entry-button-hover" @click="openDemo">查看示例页面</button>
-    <text class="caption">单 router · uni-id · Pinia · Agent 工作流</text>
+    <view class="home-content">
+      <view class="home-hero">
+        <text class="home-eyebrow">START / 模板首页</text>
+        <image class="logo" src="@/static/logo.png" mode="aspectFit"></image>
+        <text class="title">vk-unicloud-x</text>
+        <text class="description">个人维护的 uni-app x + vk-unicloud 模板。真实业务从这里开始，演示统一放在 pages/demo。</text>
+      </view>
+
+      <view class="home-panel">
+        <button v-if="demoEnabled" class="entry-button" hover-class="entry-button-hover" @click="openDemo">
+          打开演示区
+        </button>
+        <button class="entry-button entry-button-secondary" hover-class="entry-button-hover" @click="openLogin">
+          登录 / 注册
+        </button>
+
+        <view class="home-note">
+          <text class="home-note-title">演示与真实项目分开</text>
+          <text class="home-note-body">演示代码只在 pages/demo；删除时执行 npm run demo:remove，不会动登录、注销和业务页面。</text>
+        </view>
+
+        <text class="caption">单 router · uni-id · Pinia · Agent 工作流</text>
+      </view>
+    </view>
   </view>
 </template>
 
 <script setup>
   import vk from '@/uni_modules/vk-unicloud';
+  import { DEMO_ENABLED } from '@/config/demo.js';
 
-  const openDemo = () => vk.navigateTo('/pages_template/index/index');
+  const demoEnabled = DEMO_ENABLED;
+
+  const openDemo = () => vk.navigateTo('/pages/demo/index/index');
+  const openLogin = () => vk.navigateTo('/pages/login/index/index');
 </script>
 
 <style>
   .home-page {
     flex: 1;
-    align-items: center;
-    padding: 64px 24px 32px;
-    background-color: #ffffff;
+    height: 100%;
+    background-color: var(--color-surface);
+  }
+  .home-content {
+    box-sizing: border-box;
+    padding: 56px 24px 40px;
+  }
+  .home-eyebrow {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #777777;
+    margin-bottom: 28px;
   }
   .logo {
-    width: 100px;
-    height: 100px;
-    margin-bottom: 28px;
-    border-radius: 10px;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 22px;
+    border-radius: 8px;
   }
   .title {
-    font-size: 28px;
+    font-size: 30px;
     font-weight: bold;
     color: #111111;
-    text-align: center;
+    margin-bottom: 10px;
   }
   .description {
     font-size: 15px;
-    color: #858585;
-    margin-top: 12px;
-    text-align: center;
+    line-height: 24px;
+    color: #666666;
+    margin-bottom: 30px;
   }
   .entry-button {
     width: 100%;
-    max-width: 320px;
-    margin-top: 42px;
-    border-radius: 12px;
-    background-color: var(--main-color) !important;
+    margin: 0 0 10px;
+    border-radius: 10px;
+    background-color: var(--main-color, #111111) !important;
     color: #ffffff !important;
-    font-size: 16px;
+    font-size: 15px;
+  }
+  .entry-button-secondary {
+    background-color: #ffffff !important;
+    color: #111111 !important;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #d9d9d9 !important;
+  }
+  .entry-button-hover {
+    opacity: 0.78;
+  }
+  .home-note {
+    margin-top: 28px;
+    padding: 14px 16px;
+    border-left-width: 3px;
+    border-left-style: solid;
+    border-left-color: #111111;
+    background-color: #f7f7f7;
+  }
+  .home-note-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #111111;
+    margin-bottom: 5px;
+  }
+  .home-note-body {
+    font-size: 12px;
+    line-height: 20px;
+    color: #666666;
   }
   .caption {
     font-size: 12px;
     line-height: 20px;
-    color: #858585;
-    margin-top: 20px;
-    text-align: center;
+    color: #999999;
+    margin-top: 26px;
   }
-  .entry-button-hover {
-    opacity: 0.75;
+
+  @media (min-width: 900px) {
+    .home-page {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-content {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      width: 100%;
+      max-width: 1120px;
+      padding: 64px 32px;
+    }
+    .home-hero {
+      flex: 1.1;
+      min-width: 0;
+    }
+    .home-panel {
+      flex: 0.9;
+      min-width: 0;
+      margin-left: 56px;
+      padding: 24px;
+      border-radius: 18px;
+      background-color: var(--color-soft);
+    }
+    .title {
+      font-size: 46px;
+      line-height: 56px;
+    }
+    .description {
+      max-width: 560px;
+      font-size: 17px;
+      line-height: 28px;
+    }
+    .logo {
+      width: 88px;
+      height: 88px;
+    }
+    .caption {
+      margin-top: 18px;
+    }
   }
 </style>

@@ -1,6 +1,6 @@
 page {
-  --main-color: #111111;
-  background-color: #ffffff;
+  --main-color: var(--color-ink);
+  background-color: var(--color-surface);
 }
 
 .auth-page {
@@ -8,7 +8,7 @@ page {
   flex-direction: column;
   flex: 1;
   height: 100%;
-  background-color: #ffffff;
+  background-color: var(--color-surface);
 }
 
 .auth-scroll {
@@ -51,14 +51,14 @@ page {
   font-size: 30px;
   font-weight: 700;
   line-height: 44px;
-  color: #111111;
+  color: var(--color-ink);
 }
 
 .auth-subtitle {
   margin-top: 6px;
   font-size: 16px;
   line-height: 26px;
-  color: #858585;
+  color: var(--color-muted);
 }
 
 .auth-form {
@@ -78,7 +78,7 @@ page {
 }
 
 .auth-label {
-  color: #111111;
+  color: var(--color-ink);
   font-size: 15px;
   line-height: 24px;
 }
@@ -90,8 +90,8 @@ page {
   height: 46px;
   border-bottom-width: 1px;
   border-bottom-style: solid;
-  border-bottom-color: #e5e5e5;
-  background-color: #ffffff;
+  border-bottom-color: var(--color-border);
+  background-color: var(--color-surface);
 }
 
 .auth-input {
@@ -100,17 +100,17 @@ page {
   min-width: 0;
   height: 46px;
   padding: 0;
-  color: var(--main-color, #111111);
+  color: var(--main-color, var(--color-ink));
   font-size: 17px;
 }
 
 .auth-placeholder {
-  color: #767676;
+  color: var(--color-muted-strong);
   font-size: 16px;
 }
 
 .auth-country-code {
-  color: #111111;
+  color: var(--color-ink);
   font-size: 18px;
   line-height: 26px;
   flex-shrink: 0;
@@ -121,7 +121,7 @@ page {
   height: 17px;
   margin-left: 18px;
   margin-right: 18px;
-  background-color: #b9b9b9;
+  background-color: var(--color-divider);
   flex-shrink: 0;
 }
 
@@ -147,15 +147,15 @@ page {
   padding-left: 12px;
   border-left-width: 1px;
   border-left-style: solid;
-  border-left-color: #b9b9b9;
+  border-left-color: var(--color-divider);
   flex-shrink: 0;
 }
 
 .auth-code-disabled {
   padding: 5px 12px;
   border-radius: 18px;
-  background-color: #f4f4f4;
-  color: #999999;
+  background-color: var(--color-subtle);
+  color: var(--color-placeholder);
   font-size: 13px;
 }
 
@@ -188,8 +188,8 @@ page {
   border-width: 0;
   border-radius: 28px;
   /* 保留主题色，避免平台 loading / disabled 默认颜色覆盖。 */
-  background-color: var(--main-color, #111111) !important;
-  color: #ffffff !important;
+  background-color: var(--main-color, var(--color-ink)) !important;
+  color: var(--color-surface) !important;
   font-size: 20px;
   font-weight: 500;
   line-height: 54px;
@@ -206,7 +206,7 @@ page {
 
 .auth-error {
   margin-bottom: 16px;
-  color: #c43838;
+  color: var(--color-danger);
   font-size: 13px;
   line-height: 21px;
 }
@@ -227,14 +227,14 @@ page {
 }
 
 .auth-muted {
-  color: #858585;
+  color: var(--color-muted);
   font-size: 16px;
   line-height: 28px;
   margin-right: 4px;
 }
 
 .auth-link {
-  color: var(--main-color, #111111);
+  color: var(--main-color, var(--color-ink));
   font-size: 16px;
   line-height: 28px;
 }
@@ -259,13 +259,13 @@ page {
 .auth-other-line {
   flex: 1;
   height: 1px;
-  background-color: #e5e5e7;
+  background-color: var(--color-track);
 }
 
 .auth-other-label {
   margin-left: 26px;
   margin-right: 26px;
-  color: #858585;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 24px;
 }
@@ -288,19 +288,19 @@ page {
   width: 48px;
   height: 48px;
   border-radius: 24px;
-  background-color: #f4f4f4;
+  background-color: var(--color-subtle);
 }
 
 .auth-wechat-label {
   margin-left: 14px;
-  color: var(--main-color, #111111);
+  color: var(--main-color, var(--color-ink));
   font-size: 17px;
   line-height: 26px;
 }
 
 .auth-note {
   margin-top: 24px;
-  color: #858585;
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 20px;
   text-align: center;
@@ -334,3 +334,22 @@ page {
   }
 }
 /* #endif */
+
+@media (min-width: 900px) {
+  .auth-content {
+    width: 100%;
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 48px 36px 36px;
+  }
+  .auth-title {
+    font-size: 36px;
+    line-height: 46px;
+  }
+  .auth-submit {
+    height: 52px;
+    line-height: 52px;
+    font-size: 18px;
+  }
+}

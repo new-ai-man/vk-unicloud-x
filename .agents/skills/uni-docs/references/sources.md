@@ -13,6 +13,7 @@
 | `hbuilderv` | HBuilderV | https://doc.dcloud.net.cn/hbuilderv/ | https://gitcode.com/dcloud/unidocs-hbuilderv-zh | `master` | `docs/` | DCloud 官方 GitCode 源，当前 |
 | `hbuilderx` | HBuilderX | https://hx.dcloud.net.cn/ | https://github.com/dcloudio/hbuilderx-extension-docs | `master` | `zh-cn/` | DCloud 官方 GitHub 源，当前 |
 | `vk-unicloud` | vk-unicloud（client + admin） | https://vkdoc.fsq.pub/client/ | https://gitee.com/vk-uni/vk-unicloud-docs | `master` | `docs/` | vk 官方 Gitee 源；可能滞后于源码 |
+| `uvx-ui` | uvx-ui（uni-app x 组件库） | https://www.uvxui.cn/ | https://gitee.com/toothdy/uvx-ui-doc | `master` | `docs/` | 第三方（toothdy，MIT）；文档停在 1.0.0 前后，先读 `AUDIT.md` |
 
 ## 快照 commit
 
@@ -24,6 +25,7 @@
 | `hbuilderv` | `d26af665...`（以 `status` 为准） | 2026-12-08 | 51 | docs: 常见问题补充 Windows 11 智能应用控制导致无法安装的说明 |
 | `hbuilderx` | `092e49a6...`（以 `status` 为准） | 2026-12-02 | 235 | Update Linux download URL for v5.38 正式版 release |
 | `vk-unicloud` | `232af930...`（以 `status` 为准） | 2026-12-08 | 199 | docs: 补充内置数据库迁移到扩展数据库的说明 |
+| `uvx-ui` | `431981c9...`（以 `status` 为准） | 2026-10-08 | 86 | docs: 更新 changelog 文档的版本信息和内容 |
 
 > 完整 hash 以 `python3 scripts/uni_docs.py status` 为准；上表后五条为便于阅读做了截断。
 
@@ -35,6 +37,7 @@
 - **HBuilderV**：从站点 `edit` 链接反查到 GitCode `dcloud/unidocs-hbuilderv-zh`（2026-12-08）；README raw 可用，部分页面/`_sidebar.md` 返回 403，clone 可用。
 - **HBuilderX**：GitHub `dcloudio/hbuilderx-extension-docs` 是当前源（2026-12-02）；中文文档根为 `zh-cn/`，仓库 `AGENTS.md` 说明 `zh-cn` 是源、`en`/`zh-hant` 是翻译。
 - **vk-unicloud**：Gitee `vk-uni/vk-unicloud-docs`（2026-12-08）；`docs/client` 与 `docs/admin` 在同一仓库，`--scope` 只是切换子目录。
+- **uvx-ui**：Gitee `toothdy/uvx-ui-doc`（2026-10-08）；它是第三方 uv-ui 体系移植，文档仓库和代码仓库分离。文档明显滞后（代码已到 1.0.3），安装依赖、组件数量、平台支持必须回项目源码核对；审计见 `.agents/docs/uvx-ui/AUDIT.md`。
 
 ## 源的使用边界
 

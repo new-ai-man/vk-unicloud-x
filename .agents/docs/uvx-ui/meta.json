@@ -1,0 +1,12 @@
+{
+  "id": "uvx-ui",
+  "repo": "https://gitee.com/toothdy/uvx-ui-doc.git",
+  "branch": "master",
+  "commit": "431981c90232dd7af1a56427f979a5dfad30afde",
+  "commit_date": "2026-10-08T16:20:32+08:00",
+  "subject": "docs: 更新 changelog 文档的版本信息和内容",
+  "synced_at": "2026-12-08T15:35:17+00:00",
+  "file_count": 86,
+  "bundled": true,
+  "bundled_at": "2026-12-08"
+}

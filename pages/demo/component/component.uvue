@@ -6,40 +6,48 @@
         <text class="demo-title">星级评分组件</text>
         <text class="demo-description">点击星星或使用快捷按钮修改分值，组件通过 v-model 与页面双向绑定。</text>
 
-        <view class="demo-card">
-          <view class="demo-card-head">
-            <text class="demo-card-title">可交互示例</text>
-            <text class="demo-value">max = 5</text>
-          </view>
-          <text class="demo-label">当前分值</text>
-          <text class="demo-score">{{ rating }} 星</text>
-          <star-rating v-model="rating" :max="5" />
-          <view class="demo-quick-row">
-            <view
-              v-for="n in quickValues"
-              :key="n"
-              class="demo-quick"
-              :class="{ 'demo-quick-active': n === rating }"
-              @click="setRating(n)"
-            >
-              <text class="demo-quick-text">{{ n }} 星</text>
+        <view class="component-columns">
+          <view class="component-main">
+            <view class="demo-card">
+              <view class="demo-card-head">
+                <text class="demo-card-title">可交互示例</text>
+                <text class="demo-value">max = 5</text>
+              </view>
+              <text class="demo-label">当前分值</text>
+              <text class="demo-score">{{ rating }} 星</text>
+              <text class="demo-last">最近操作：{{ lastAction }}</text>
+              <star-rating v-model="rating" :max="5" />
+              <view class="demo-quick-row">
+                <button
+                  v-for="n in quickValues"
+                  :key="n"
+                  class="demo-quick"
+                  :class="{ 'demo-quick-active': n === rating }"
+                  hover-class="demo-quick-hover"
+                  @click="setRating(n)"
+                >
+                  <text class="demo-quick-text">{{ n }} 星</text>
+                </button>
+              </view>
+              <button class="demo-button demo-button-secondary" hover-class="demo-button-hover" @click="resetRating">重置为 5 星</button>
             </view>
           </view>
-          <button class="demo-button demo-button-secondary" hover-class="demo-button-hover" @click="resetRating">重置为 5 星</button>
-        </view>
 
-        <view class="demo-card">
-          <text class="demo-card-title">只读示例（readonly）</text>
-          <text class="demo-body">只展示分值，点击星星不会触发 update:modelValue。</text>
-          <star-rating :model-value="3" :max="5" readonly />
-          <text class="demo-label">固定分值 3 星</text>
-        </view>
+          <view class="component-side">
+            <view class="demo-card">
+              <text class="demo-card-title">只读示例（readonly）</text>
+              <text class="demo-body">只展示分值，点击星星不会触发 update:modelValue。</text>
+              <star-rating :model-value="3" :max="5" readonly />
+              <text class="demo-label">固定分值 3 星</text>
+            </view>
 
-        <view class="demo-card">
-          <text class="demo-card-title">禁用示例（disabled）</text>
-          <text class="demo-body">在只读基础上降低透明度，表示当前不可操作。</text>
-          <star-rating :model-value="4" :max="5" disabled />
-          <text class="demo-label">固定分值 4 星</text>
+            <view class="demo-card">
+              <text class="demo-card-title">禁用示例（disabled）</text>
+              <text class="demo-body">在只读基础上降低透明度，表示当前不可操作。</text>
+              <star-rating :model-value="4" :max="5" disabled />
+              <text class="demo-label">固定分值 4 星</text>
+            </view>
+          </view>
         </view>
 
         <text class="demo-footer">组件 API：modelValue / max / readonly / disabled，事件 update:modelValue。页面无需请求接口。</text>
@@ -49,17 +57,32 @@
 </template>
 
 <script setup>
-  import { ref } from 'vue';
+  import { ref, watch } from 'vue';
+  import vk from '@/uni_modules/vk-unicloud';
   import StarRating from '../components/star-rating.uvue';
 
   const rating = ref(5);
+  const lastAction = ref('默认 5 星，点星星或下方分值试试');
   const quickValues = [1, 2, 3, 4, 5];
 
+  watch(rating, (value) => {
+    lastAction.value = `已改为 ${value} 星`;
+    vk.toast(`已选择 ${value} 星`);
+  });
+
   function setRating(value) {
+    if (value === rating.value) {
+      vk.toast(`当前已是 ${value} 星`);
+      return;
+    }
     rating.value = value;
   }
 
   function resetRating() {
+    if (rating.value === 5) {
+      vk.toast('当前已是 5 星');
+      return;
+    }
     rating.value = 5;
   }
 </script>
@@ -135,6 +158,12 @@
     font-weight: bold;
     line-height: 44px;
     color: var(--main-color, #111111);
+    margin-bottom: 4px;
+  }
+  .demo-last {
+    font-size: 12px;
+    line-height: 19px;
+    color: #777777;
     margin-bottom: 8px;
   }
   .demo-quick-row {
@@ -154,6 +183,11 @@
     border-style: solid;
     border-color: #e5e5e5;
     background-color: #ffffff;
+    padding: 0;
+    line-height: 40px;
+  }
+  .demo-quick-hover {
+    opacity: 0.72;
   }
   .demo-quick-active {
     background-color: var(--main-color, #111111);
@@ -194,6 +228,9 @@
     margin-top: 8px;
   }
   /* #ifdef WEB */
+  .demo-quick::after {
+    border-width: 0;
+  }
   .demo-content {
     max-width: 760px;
     margin: 0 auto;
@@ -203,4 +240,28 @@
     border-width: 0;
   }
   /* #endif */
+
+  @media (min-width: 1000px) {
+    .demo-content {
+      max-width: 1080px;
+      padding: 40px 32px 56px;
+    }
+    .component-columns {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    .component-main {
+      flex: 1.1;
+      min-width: 0;
+    }
+    .component-side {
+      flex: 0.9;
+      min-width: 0;
+      margin-left: 20px;
+    }
+    .demo-title {
+      font-size: 40px;
+    }
+  }
 </style>

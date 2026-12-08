@@ -19,13 +19,14 @@ function usage() {
 
 选项：
   --name <名称>   项目显示名（默认取目录名）
+  --no-demo       不包含 pages/demo 演示页面
   --force         目标目录已存在时删除后重建
   -h, --help      显示帮助
   -v, --version   显示版本
 
 示例：
   npx create-vk-unicloud-x my-vk-app
-  npx create-vk-unicloud-x ./apps/demo --name demo
+  npx create-vk-unicloud-x ./apps/demo --name demo --no-demo
 
 说明：
   - 模板内含 .agents/docs 文档快照、.agents/skills、云函数与演示页面。
@@ -35,7 +36,7 @@ function usage() {
 }
 
 function parseArgs(argv) {
-  const out = { force: false, help: false, version: false };
+  const out = { force: false, help: false, version: false, noDemo: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '-h' || arg === '--help') {
@@ -44,6 +45,8 @@ function parseArgs(argv) {
       out.version = true;
     } else if (arg === '--force') {
       out.force = true;
+    } else if (arg === '--no-demo') {
+      out.noDemo = true;
     } else if (arg === '--name') {
       i += 1;
       if (!argv[i] || argv[i].startsWith('-')) {
@@ -204,6 +207,23 @@ async function extractTemplate(target, archive) {
   await tar.x({ file: archive, cwd: target, strict: true });
 }
 
+async function removeDemo(target) {
+  const pagesPath = path.join(target, 'pages.json');
+  const pages = JSON.parse(await fs.readFile(pagesPath, 'utf8'));
+  if (Array.isArray(pages.subPackages)) {
+    pages.subPackages = pages.subPackages.filter((item) => !item || item.root !== 'pages/demo');
+  }
+  await fs.writeFile(pagesPath, `${JSON.stringify(pages, null, 2)}\n`, 'utf8');
+
+  const demoConfigPath = path.join(target, 'config', 'demo.js');
+  await fs.writeFile(
+    demoConfigPath,
+    "// 创建时使用了 --no-demo；保留这个开关，避免首页继续显示演示入口。\nexport const DEMO_ENABLED = false;\n",
+    'utf8',
+  );
+  await fs.rm(path.join(target, 'pages', 'demo'), { recursive: true, force: true });
+}
+
 async function main(argv) {
   const opts = parseArgs(argv);
   if (opts.help) {
@@ -277,6 +297,8 @@ async function main(argv) {
       delete data.repository;
       delete data.homepage;
     });
+
+    if (opts.noDemo) await removeDemo(target);
 
     if (!(await pathExists(path.join(target, '.agents', 'docs')))) {
       throw new Error('模板解压后缺少 .agents/docs');

@@ -24,14 +24,16 @@
         </view>
       </view>
 
-      <text class="welcome-title">WELCOME</text>
-      <text class="welcome-subtitle">uni-app x + vk-unicloud 模板</text>
+      <view class="welcome-copy">
+        <text class="welcome-title">WELCOME</text>
+        <text class="welcome-subtitle">uni-app x + vk-unicloud 模板</text>
 
-      <view class="welcome-cta" hover-class="welcome-cta-hover" @click="start">
-        <text class="welcome-cta-text">开始体验</text>
+        <view class="welcome-cta" hover-class="welcome-cta-hover" @click="start">
+          <text class="welcome-cta-text">开始体验</text>
+        </view>
+
+        <text class="welcome-hint">单 router · uni-id · Pinia · Agent 工作流</text>
       </view>
-
-      <text class="welcome-hint">单 router · uni-id · Pinia · Agent 工作流</text>
     </view>
   </view>
 </template>
@@ -150,6 +152,11 @@
     align-items: center;
     justify-content: center;
     padding: 0 32px;
+  }
+
+  .welcome-copy {
+    flex-direction: column;
+    align-items: center;
   }
 
   /* 3D 舞台 */
@@ -369,6 +376,37 @@
     }
     50% {
       box-shadow: 0 16px 56px 6px rgba(120, 96, 255, 0.80);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .welcome-content {
+      flex-direction: row;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1080px;
+      padding: 0 48px;
+      box-sizing: border-box;
+    }
+    .welcome-stage {
+      flex-shrink: 0;
+    }
+    .welcome-copy {
+      flex: 1;
+      align-items: flex-start;
+      margin-left: 72px;
+    }
+    .welcome-title {
+      font-size: 64px;
+      letter-spacing: 12px;
+      margin-top: 0;
+    }
+    .welcome-subtitle {
+      font-size: 17px;
+      letter-spacing: 4px;
+    }
+    .welcome-cta {
+      margin-top: 40px;
     }
   }
 </style>

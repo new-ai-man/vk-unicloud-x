@@ -1,6 +1,6 @@
 ---
 name: uni-docs
-description: 查 DCloud 官方文档（uni-app、uni-app x、uniCloud、HBuilderV、HBuilderX）和 vk-unicloud 文档时使用。先同步官方仓库镜像，再按产品线路由检索原文，交叉核对项目版本与实际代码，最后带 commit 和行号引用。适用于 API 用法、平台差异、云函数/定时任务/数据库、HBuilderX CLI、vk admin 等问题。
+description: 查 DCloud 官方文档（uni-app、uni-app x、uniCloud、HBuilderV、HBuilderX）、vk-unicloud 和 uvx-ui 组件库文档时使用。先同步官方仓库镜像，再按产品线路由检索原文，交叉核对项目版本与实际代码，最后带 commit 和行号引用。适用于 API 用法、平台差异、云函数/定时任务/数据库、HBuilderX CLI、vk admin、uvx-ui 组件等问题。
 ---
 
 # uni-docs：官方文档检索与核对
@@ -76,6 +76,7 @@ python3 "$S" verify --strict
 | HBuilderV（基于 VS Code、面向 uni-app x 蒸汽模式的新一代 IDE） | `hbuilderv` | https://doc.dcloud.net.cn/hbuilderv/ | https://gitcode.com/dcloud/unidocs-hbuilderv-zh |
 | HBuilderX IDE、CLI、运行/发行、插件 | `hbuilderx` | https://hx.dcloud.net.cn/ | https://github.com/dcloudio/hbuilderx-extension-docs |
 | vk-unicloud 客户端 / admin 框架 | `vk-unicloud` | https://vkdoc.fsq.pub/client/ | https://gitee.com/vk-uni/vk-unicloud-docs |
+| uvx-ui 组件库（第三方） | `uvx-ui` | https://www.uvxui.cn/ | https://gitee.com/toothdy/uvx-ui-doc |
 
 判断规则：
 
@@ -146,6 +147,23 @@ python3 "$S" verify --strict
 2. 读对应 `client/` 或 `admin/` 下的原文。
 3. 再看项目里的 `uni_modules/vk-unicloud`、`uniCloud-alipay/cloudfunctions/router`、`pages.json` 实际配置。
 4. vk 文档没有写到的，明确说“文档未覆盖”，不要用通用 uniCloud 文档替它下结论。
+
+### E. uvx-ui 组件库（第三方）
+
+1. 先读 `.agents/docs/uvx-ui/AUDIT.md`，确认文档/代码版本差和已知缺口。
+2. 文档只做概念入口：
+   ```bash
+   python3 "$S" search uvx-ui "button" --limit 5
+   python3 "$S" read uvx-ui components/button.md --lines 1:80
+   ```
+3. 具体 Props/事件/默认值回到项目内代码：
+   ```bash
+   grep -n "@property" uni_modules/uvx-ui/components/uvx-<name>/uvx-<name>.uvue
+   sed -n '1,160p' uni_modules/uvx-ui/components/uvx-<name>/types/index.uts
+   ```
+4. 页面根节点必须能拿到主题作用域：优先用 `<uvx-page>` 包裹；只引 `index.scss` 而不用 `uvx-page` 时，`--uvx-*` 变量可能不存在，按钮/文字会异常。
+5. 平台结论必须按目标平台实测：1.0.2 不支持支付宝小程序；1.0.3 才补适配，但 package 平台矩阵仍标 alipay `-`。
+6. 宽屏不是它的能力：`dcloudext.widescreen: "x"`。桌面端要么加应用壳和响应式分栏，要么另做布局，不要直接把移动端页面拉宽。
 
 ## 检索技巧
 

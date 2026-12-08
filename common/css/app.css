@@ -1,7 +1,7 @@
 page {
   /* 可根据应用风格设置合适的主颜色 */
-  --main-color: #111111;
-  background-color: #ffffff;
+  --main-color: var(--color-ink);
+  background-color: var(--color-surface);
 }
 
 /* #ifdef WEB */

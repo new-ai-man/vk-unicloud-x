@@ -129,6 +129,27 @@
         "admin": "admin"
       },
       "notes": "文档可能滞后于代码；vk 3.x 的行为以项目内 uni_modules/vk-unicloud 源码为准。"
+    },
+    "uvx-ui": {
+      "label": "uvx-ui（uni-app x 组件库）",
+      "aliases": ["uvx", "uvx-ui", "uvxui", "uvx ui", "uvx组件库"],
+      "human": "https://www.uvxui.cn/",
+      "repo": "https://gitee.com/toothdy/uvx-ui-doc.git",
+      "code_repo": "https://gitee.com/toothdy/uvx-ui.git",
+      "branch": "master",
+      "docs_root": "docs",
+      "raw_base": "https://gitee.com/toothdy/uvx-ui-doc/raw/master/docs/",
+      "authority": "uvx-ui 第三方（toothdy，MIT）",
+      "use_for": [
+        "uvx-ui 组件用途、示例与设计约定",
+        "安装、主题、i18n、easycom 接入",
+        "组件平台差异和使用注意事项"
+      ],
+      "not_for": [
+        "DCloud 官方 uni-app x 平台行为（查 uni-app-x / unicloud）",
+        "项目实际安装版本的 Props/事件（以 uni_modules/uvx-ui 源码为准）"
+      ],
+      "notes": "文档仓库停在 2026-10-08（1.0.0 前后），上游代码已到 1.0.3（2026-12-07）；安装依赖、组件数量、1.0.1+ 新组件和支付宝支持等以 AUDIT.md 和项目源码为准。"
     }
   }
 }

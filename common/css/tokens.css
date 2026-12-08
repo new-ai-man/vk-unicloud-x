@@ -1,0 +1,13 @@
+page {
+  --color-ink: #111111;
+  --color-surface: #ffffff;
+  --color-muted: #858585;
+  --color-muted-strong: #767676;
+  --color-soft: #f7f7f7;
+  --color-subtle: #f4f4f4;
+  --color-border: #e5e5e5;
+  --color-divider: #b9b9b9;
+  --color-track: #e5e5e7;
+  --color-placeholder: #999999;
+  --color-danger: #c43838;
+}

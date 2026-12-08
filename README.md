@@ -8,6 +8,7 @@
 - 官方文档离线快照：uni-app、uni-app x、uniCloud、HBuilderX、HBuilderV、vk-unicloud
 - `create-vk-unicloud-x`：跨机器创建项目的 Node CLI
 - `.agents/evals/`：页面、云函数、页面组件三类场景的验收脚本
+- `uvx-ui`：已接入的 uni-app x 组件库（easycom、主题、i18n 已配置）
 - 反馈表单、星级评分等示例页面与云函数
 
 > 上游代码、演示页面和文档的版权归各自作者所有。本项目只对新增和修改部分负责，详见 [NOTICE.md](NOTICE.md) 和 [LICENSE.md](LICENSE.md)。
@@ -43,13 +44,31 @@ CLI 会把模板（含 `.agents/docs`）打包进 npm 包，在任意电脑用 N
 bash .agents/evals/scripts/run.sh
 ```
 
+## UI 组件库
+
+已接入 [uvx-ui](https://www.uvxui.cn/)，`uvx-*` 组件可直接在页面中使用，无需逐个 import。easycom、全局主题和 i18n 入口已配置完成。
+
+当前 `uni_modules/uvx-ui` 为 1.0.2，`package.json` 已锁定 `uvx-ui@1.0.2` 与 `uvx-tools@1.0.0`。如需支付宝小程序支持，请升级到 1.0.3 或更高版本；1.0.3 的 package 平台矩阵仍把 alipay 标为 `-`，上线前要按目标平台实测。
+
+### 宽屏与兼容性
+
+模板的 Web 版不是把移动端页面直接拉宽：首页、演示区、请求、组件、反馈、Pinia、登录和欢迎页都做了页面级断点。桌面端使用内容最大宽度 + 两/三栏布局，移动端保持单列；没有引入独立桌面应用壳，也没有依赖 uvx 的 `widescreen` 标记（该字段为 `"x"`）。
+
+`pages/demo/uvx/uvx.uvue` 是组件兼容性实测页，覆盖主题作用域、开关、按钮事件和组件渲染。运行：
+
+```bash
+npm test                      # 静态 + 云函数 + pages.json 门禁
+npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与交互
+```
+
 ## 目录
 
 ```text
 .
 ├── .agents/                  # Agent 规范、技能、文档快照、脚本、验收
-├── pages/                    # 欢迎页、首页、登录、示例页面
-├── pages_template/           # 上游 vk 演示页面（可删除）
+├── pages/                    # 欢迎页、首页、登录、注销等真实页面
+├── pages/demo/               # 演示区：请求、Pinia、组件、反馈、uvx（可一键删除）
+├── config/                   # 演示开关等项目配置
 ├── common/                   # 公共样式与工具
 ├── store/                    # Pinia 状态
 ├── static/                   # 静态资源
@@ -61,12 +80,28 @@ bash .agents/evals/scripts/run.sh
 └── package.json
 ```
 
+## 演示区
+
+演示集中在一个子包 `pages/demo`，入口在首页。删除时执行：
+
+```bash
+npm run demo:remove
+```
+
+脚本会删除 `pages/demo`、从 `pages.json` 移除子包，并把 `config/demo.js` 的 `DEMO_ENABLED` 设为 `false`；登录、注册、注销等真实页面不受影响。
+
+新建项目时也可以直接不要演示：
+
+```bash
+npx create-vk-unicloud-x my-app --no-demo
+```
+
 ## 与上游的关系
 
 - 上游项目：[vk-unicloud-router-x](https://gitee.com/vk-uni/vk-unicloud-router-x)
 - 上游文档：[vkdoc.fsq.pub](https://vkdoc.fsq.pub/client/)
 - 本项目不是 VK 官方发行版，也不代表 VK 的插件市场版本。
-- `uni_modules/vk-unicloud/`、`pages_template/` 以及部分 vk 业务代码来自上游，保留原版权与 MIT 许可。
+- `uni_modules/vk-unicloud/` 以及部分 vk 业务代码来自上游，保留原版权与 MIT 许可。
 - `.agents/docs/` 是 DCloud 官方文档的离线快照，版权归 DCloud，仅用于检索，不表示本项目对文档享有版权。
 
 ## 许可
