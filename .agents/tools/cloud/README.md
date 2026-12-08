@@ -9,7 +9,7 @@
 在模板根目录执行：
 
 ```bash
-./create.sh ../my-app
+bash .agents/tools/project/create.sh ../my-app
 ```
 
 它会复制模板、用新项目绝对路径重写 `AGENTS.md` 环境块、补齐 `CLAUDE.md`，然后跑云函数门禁。文档随模板位于 `.agents/docs/`，不再依赖 VK 插件或同级 `vk-unicloud-docs`。

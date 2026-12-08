@@ -7,11 +7,11 @@ TEMPLATE_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 usage() {
   cat <<'EOF'
-用法：./create.sh <目标目录> [--name 项目名] [--force]
+用法：bash .agents/tools/project/create.sh <目标目录> [--name 项目名] [--force]
 
 示例：
-  ./create.sh ../my-vk-app
-  ./create.sh /Users/me/HBuilderProjects/my-vk-app --name my-vk-app
+  bash .agents/tools/project/create.sh ../my-vk-app
+  bash .agents/tools/project/create.sh /Users/me/HBuilderProjects/my-vk-app --name my-vk-app
 
 行为：
   - 复制模板（排除 .git、unpackage、node_modules、.tmp、本地配置和验收报告）

@@ -9,7 +9,7 @@
 本仓库同时是一套调教好的 Agent 模板，包含 `.agents/` 开发规范、官方文档快照、云函数脚本和验收场景。在模板根目录执行：
 
 ```bash
-./create.sh ../my-vk-app --name my-vk-app
+bash .agents/tools/project/create.sh ../my-vk-app --name my-vk-app
 ```
 
 脚本会复制模板（排除 `.git`、`unpackage`、`node_modules` 等）、把 `AGENTS.md` 环境块改写成新项目的绝对路径、补齐 `CLAUDE.md`，并运行云函数静态门禁。新项目首次打开后，在 HBuilderX 里绑定服务空间，再执行：

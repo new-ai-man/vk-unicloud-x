@@ -17,7 +17,7 @@
 在模板根目录执行：
 
 ```bash
-./create.sh ../my-vk-app
+bash .agents/tools/project/create.sh ../my-vk-app
 ```
 
 新项目会带上 `.agents/`、`.agents/docs/` 和全部场景文件；首次验收没有 `runs/*/REPORT.md`、`pages.fragment.json` 时会显示 `WARN`，不阻塞静态检查。云服务空间绑定后再跑完整流程。

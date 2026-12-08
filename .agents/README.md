@@ -23,7 +23,7 @@
 - 项目规范：`.agents/skills/vk-dev/SKILL.md`
 - 官方文档：`.agents/skills/uni-docs/SKILL.md`
 - 云函数工具：`.agents/tools/cloud/README.md`
-- 新项目：`./create.sh <目标目录> [--name 项目名]`
+- 新项目：`bash .agents/tools/project/create.sh <目标目录> [--name 项目名]`
 - 初始化当前项目：`bash .agents/tools/cloud/init.sh`
 - 验收：`bash .agents/evals/scripts/run.sh`
 

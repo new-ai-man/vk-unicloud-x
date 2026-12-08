@@ -10,7 +10,7 @@ description: 在 vk-unicloud-x 项目里新建页面、云函数、页面组件�
 在模板根目录执行：
 
 ```bash
-./create.sh ../my-vk-app --name my-vk-app
+bash .agents/tools/project/create.sh ../my-vk-app --name my-vk-app
 ```
 
 新项目自带 `.agents/docs/` 文档快照，不依赖同级 `vk-unicloud-docs` 或 VK 插件初始化。复制后先绑定云服务空间，再按下面的页面/云函数/组件流程开发。
