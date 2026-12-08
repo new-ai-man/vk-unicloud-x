@@ -1,10 +1,10 @@
 <template>
   <view class="home-page">
     <image class="logo" src="@/static/logo.png" mode="aspectFit"></image>
-    <text class="title">vk-unicloud</text>
-    <text class="description">uni-app x 蒸汽模式 · 全栈开发框架</text>
-    <button class="entry-button" hover-class="entry-button-hover" @click="openDemo">查看框架演示</button>
-    <text class="caption">云函数 · uni-id · Pinia 状态管理</text>
+    <text class="title">vk-unicloud-x</text>
+    <text class="description">个人维护的 uni-app x + vk-unicloud 模板</text>
+    <button class="entry-button" hover-class="entry-button-hover" @click="openDemo">查看示例页面</button>
+    <text class="caption">单 router · uni-id · Pinia · Agent 工作流</text>
   </view>
 </template>
 

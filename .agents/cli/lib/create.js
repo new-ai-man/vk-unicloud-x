@@ -131,6 +131,32 @@ function buildAgentsBlock(cloudDir, routerName, docsRoot) {
 ${BLOCK_END}`;
 }
 
+async function rewriteReadme(target, displayName) {
+  const readme = `# ${displayName}
+
+由 \`create-vk-unicloud-x\` 基于 **uni-app x + vk-unicloud** 模板创建，**不是 VK 官方项目**。
+
+## 开始
+
+1. 用支持 **uni-app x 蒸汽模式** 的 HBuilderX 打开本目录。
+2. 在 \`manifest.json\` 填写应用信息；\`appid\` 已留空，HBuilderX 首次打开会提示生成/选择。
+3. 右键 \`uniCloud-alipay\`，选择「云服务空间初始化向导」，绑定自己的服务空间。
+4. 运行项目；需要完整验收时执行 \`bash .agents/evals/scripts/run.sh\`。
+
+## 文档与 Agent
+
+- 开发规范：\`AGENTS.md\`
+- 工作流与代码模板：\`.agents/skills/vk-dev/\`
+- 官方文档快照：\`.agents/docs/\`
+- 文档检索：\`python3 .agents/skills/uni-docs/scripts/uni_docs.py search "关键词"\`
+
+## 许可
+
+上游 vk 代码的版权与 MIT 声明确见 \`LICENSE.md\`；DCloud 文档和第三方依赖的归属见 \`NOTICE.md\`。
+`;
+  await fs.writeFile(path.join(target, 'README.md'), readme, 'utf8');
+}
+
 async function rewriteAgents(target, displayName, cloudDir, routerName, docsRoot) {
   const agentsPath = path.join(target, 'AGENTS.md');
   const block = buildAgentsBlock(cloudDir, routerName, docsRoot);
@@ -236,13 +262,20 @@ async function main(argv) {
     const docsRoot = await findDocsRoot(target);
 
     await rewriteAgents(target, displayName, cloudDir, routerName, docsRoot);
+    await rewriteReadme(target, displayName);
     await rewriteJson(path.join(target, 'manifest.json'), (data) => {
       data.name = displayName;
       data.appid = '';
+      data.description = `${displayName}（uni-app x + vk-unicloud）`;
     });
     await rewriteJson(path.join(target, 'package.json'), (data) => {
       data.name = packageName;
       data.id = packageName;
+      data.displayName = displayName;
+      data.description = `${displayName}（uni-app x + vk-unicloud）`;
+      data.author = '';
+      delete data.repository;
+      delete data.homepage;
     });
 
     if (!(await pathExists(path.join(target, '.agents', 'docs')))) {

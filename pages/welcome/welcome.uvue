@@ -25,13 +25,13 @@
       </view>
 
       <text class="welcome-title">WELCOME</text>
-      <text class="welcome-subtitle">uni-app x · 全栈开发框架</text>
+      <text class="welcome-subtitle">uni-app x + vk-unicloud 模板</text>
 
       <view class="welcome-cta" hover-class="welcome-cta-hover" @click="start">
         <text class="welcome-cta-text">开始体验</text>
       </view>
 
-      <text class="welcome-hint">云函数 · uni-id · Pinia 状态管理</text>
+      <text class="welcome-hint">单 router · uni-id · Pinia · Agent 工作流</text>
     </view>
   </view>
 </template>

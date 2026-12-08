@@ -1,46 +1,23 @@
 {
-  "id": "vk-cloud-router-x",
-  "name": "vk-cloud-router-x",
-  "displayName": "【开箱即用】vk-unicloud 全栈开发框架 uni-app x 蒸汽模式版本 - 一个函数搞定整套系统",
+  "id": "vk-unicloud-x",
+  "name": "vk-unicloud-x",
+  "displayName": "vk-unicloud-x：uni-app x + vk-unicloud 个人模板",
   "version": "1.0.0",
-  "description": "vk-unicloud 全栈开发框架的 uni-app x 蒸汽模式版本，集成常用业务 API，简化数据库操作，助你快速构建云开发应用",
+  "description": "基于 vk-unicloud 的 uni-app x 模板，内置 Agent 工作流、官方文档快照、云函数脚本与 npm 创建 CLI；非 VK 官方项目。",
   "main": "main.ts",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "bash .agents/evals/scripts/check.sh"
   },
   "keywords": [
-    "vk-cloud-router-x",
-    "uni-app-x蒸汽模式",
-    "vk云开发",
-    "一个函数搞定整套系统",
-    "企业级云开发框架"
-],
-  "author": "VK",
+    "uni-app-x",
+    "uniCloud",
+    "vk-unicloud",
+    "template",
+    "agent",
+    "cloud-function"
+  ],
+  "author": "LawyerCH",
   "license": "MIT",
-  "dcloudext": {
-    "type": "unicloud-template-project",
-    "sale": {
-      "regular": {
-        "price": "0.00"
-      },
-      "sourcecode": {
-        "price": "0.00"
-      }
-    },
-    "contact": {
-      "qq": "370725567"
-    },
-    "declaration": {
-      "ads": "无",
-      "data": "插件不采集任何数据",
-      "permissions": "无"
-    },
-    "npmurl": "",
-    "vapor": "√",
-    "darkmode": "√",
-    "i18n": "√",
-    "widescreen": "√"
-  },
   "engines": {
     "HBuilderX": "^3.1.0",
     "uni-app": "",
@@ -106,5 +83,8 @@
       }
     }
   },
-  "repository": "https://gitee.com/vk-uni/vk-unicloud-router-x.git"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LawyerCH/vk-unicloud-x.git"
+  }
 }

@@ -1,9 +1,9 @@
 {
   "name": "create-vk-unicloud-x",
   "version": "0.1.0",
-  "description": "创建一套已配置好的 vk-unicloud + uni-app x 项目模板",
+  "description": "创建一套个人维护的 vk-unicloud + uni-app x 项目模板（基于 VK 上游，非官方）",
   "license": "MIT",
-  "author": "vk-unicloud",
+  "author": "LawyerCH",
   "bin": {
     "create-vk-unicloud-x": "bin/create-vk-unicloud-x.js"
   },
@@ -34,14 +34,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://gitee.com/vk-uni/vk-unicloud-router-x.git"
+    "url": "https://github.com/LawyerCH/vk-unicloud-x.git"
   },
   "keywords": [
-    "uni-app",
     "uni-app-x",
     "unicloud",
     "vk-unicloud",
     "template",
-    "cli"
-  ]
+    "cli",
+    "agent"
+  ],
+  "homepage": "https://github.com/LawyerCH/vk-unicloud-x#readme"
 }

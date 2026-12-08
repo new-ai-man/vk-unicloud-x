@@ -2,6 +2,8 @@
 
 一条命令创建已配置好的 **vk-unicloud + uni-app x** 项目。
 
+> 个人维护模板，基于 VK 的 vk-unicloud-router-x，不是 VK 官方 CLI。上游版权与许可见仓库根目录 `NOTICE.md`。
+
 模板自带：
 
 - `.agents/`：AI 工作规范、`vk-dev` 技能、文档快照、云函数工具、代码模板

@@ -1,6 +1,12 @@
 MIT License
 
-Copyright (c) 2020 VK
+Copyright (c) 2020 VK (original vk-unicloud-router-x)
+Copyright (c) 2026 LawyerCH (modifications and original additions)
+
+This project is a derivative work based on vk-unicloud-router-x. The original
+copyright notice above is retained as required by the MIT License. This license
+applies to project code only; third-party components and documentation retain
+their own copyright and license terms. See NOTICE.md.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
