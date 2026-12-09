@@ -34,8 +34,8 @@
 			<view class="uvx-page__item">
 				<view class="uvx-page__item__title"><uvx-text type="main" text="跳转页面"></uvx-text></view>
 				<uvx-cell-group>
-					<uvx-cell title="打开标签页" :is-link="true" url="/pages/componentsD/tag/tag"></uvx-cell>
-					<uvx-cell title="打开徽标页" :is-link="true" url="/pages/componentsB/badge/badge"></uvx-cell>
+					<uvx-cell title="打开标签页" :is-link="true" url="/pages/data/tags/tags"></uvx-cell>
+					<uvx-cell title="打开徽标页" :is-link="true" url="/pages/data/badge/badge"></uvx-cell>
 				</uvx-cell-group>
 			</view>
 			<view class="uvx-page__item">

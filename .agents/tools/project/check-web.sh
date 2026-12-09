@@ -69,15 +69,22 @@ for path in sorted(set(files)):
         stripped = line.strip()
         directive = stripped[3:].strip() if stripped.startswith('//') else stripped
         if directive.startswith('#ifdef'):
-            h5_stack.append(h5_active)
-            h5_active = h5_active or ('H5' in directive or 'WEB' in directive)
+            condition = ('H5' in directive or 'WEB' in directive)
+            h5_stack.append((h5_active, condition))
+            h5_active = h5_active or condition
             continue
         if directive.startswith('#ifndef'):
-            h5_stack.append(h5_active)
-            h5_active = False
+            condition = not ('H5' in directive or 'WEB' in directive)
+            h5_stack.append((h5_active, condition))
+            h5_active = h5_active or condition
+            continue
+        if directive.startswith('#else'):
+            if h5_stack:
+                parent, condition = h5_stack[-1]
+                h5_active = parent and not condition
             continue
         if directive.startswith('#endif'):
-            h5_active = h5_stack.pop() if h5_stack else False
+            h5_active = h5_stack.pop()[0] if h5_stack else False
             continue
         if stripped.startswith(('//', '*', '<!--')):
             continue

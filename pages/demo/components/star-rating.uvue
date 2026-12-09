@@ -70,26 +70,26 @@
     width: 44px;
     padding: 4px 0;
     margin-right: 6px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
   }
   .star-rating-item-hover {
-    background-color: #f4f4f4;
+    background-color: var(--color-subtle);
   }
   .star-rating-glyph {
     font-size: 28px;
     line-height: 32px;
-    color: #c9c9c9;
+    color: var(--color-divider);
   }
   .star-rating-item-active .star-rating-glyph {
-    color: var(--main-color, #111111);
+    color: var(--main-color);
   }
   .star-rating-index {
     font-size: 12px;
     line-height: 16px;
-    color: #5f6368;
+    color: var(--color-muted);
   }
   .star-rating-item-active .star-rating-index {
-    color: var(--main-color, #111111);
+    color: var(--main-color);
   }
   .star-rating-readonly {
     opacity: 0.8;

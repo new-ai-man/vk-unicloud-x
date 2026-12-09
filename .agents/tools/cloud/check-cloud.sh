@@ -55,6 +55,55 @@ while IFS= read -r service; do
   done <<< "$daos"
 done < <(find "$CLOUD/service/client" -maxdepth 1 -type f -name '*.js' | sort)
 
+echo '== 权限前缀 =='
+if python3 - "$CLOUD" "$SCRIPT_DIR/prefix-allowlist.txt" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+cloud = Path(sys.argv[1])
+allow_file = Path(sys.argv[2])
+allowed_legacy = set()
+if allow_file.is_file():
+    for line in allow_file.read_text(encoding='utf-8').splitlines():
+        line = line.strip()
+        if line and not line.startswith('#'):
+            allowed_legacy.add(line)
+roots = [cloud / 'service' / 'client', cloud / 'service' / 'admin']
+errors = []
+checked = 0
+method_re = re.compile(r'^  ([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?:async\s+)?function\b', re.M)
+for base in roots:
+    if not base.is_dir():
+        continue
+    for path in sorted(base.rglob('*.js')):
+        rel = path.relative_to(cloud).as_posix()
+        text = path.read_text(encoding='utf-8')
+        for name in method_re.findall(text):
+            if name.startswith('_'):
+                continue
+            checked += 1
+            if f'{rel}:{name}' in allowed_legacy:
+                continue
+            if base.name == 'admin':
+                allowed = name.startswith('sys_')
+            else:
+                allowed = name.startswith(('pub_', 'kh_', 'sys_'))
+            if not allowed:
+                errors.append(f'{rel}: {name} 缺少 pub_/kh_/sys_ 前缀')
+if errors:
+    print('  FAIL  方法权限前缀')
+    for item in errors[:20]:
+        print(f'    {item}')
+    raise SystemExit(1)
+print(f'  PASS  方法权限前缀（{checked} 个，历史白名单 {len(allowed_legacy)} 个）')
+PY
+then
+  pass '方法权限前缀'
+else
+  fail '方法权限前缀'
+fi
+
 echo '== 本地运行参数 =='
 if [ ! -f "$PARAM" ]; then
   fail "缺少 $PARAM"

@@ -42,6 +42,24 @@ else
   fail 'Web/样式隔离门禁'
 fi
 
+if bash "$ROOT/.agents/tools/project/check-pages.sh"; then
+  pass '页面注册与路由门禁'
+else
+  fail '页面注册与路由门禁'
+fi
+
+if bash "$ROOT/.agents/tools/project/check-deps.sh"; then
+  pass '依赖白名单'
+else
+  fail '依赖白名单'
+fi
+
+if bash "$ROOT/.agents/tools/project/check-secrets.sh"; then
+  pass '密钥扫描'
+else
+  fail '密钥扫描'
+fi
+
 if [ "$DEMO_PRESENT" = 1 ]; then
   echo '== 场景 01 页面 =='
   check_file pages/demo/index/index.uvue
@@ -189,12 +207,10 @@ if [ -f common/design/current.js ] && [ -f common/css/design-system.css ]; then
 else
   fail '缺少 common/design/current.js 或 common/css/design-system.css'
 fi
-if [ "$DEMO_PRESENT" = 1 ] && [ -f pages/demo/design/design.uvue ]; then
-  if bash "$ROOT/.agents/tools/project/check-design.sh" --files pages/demo/design/design.uvue; then
-    pass '设计页 token 门禁'
-  else
-    fail '设计页 token 门禁'
-  fi
+if bash "$ROOT/.agents/tools/project/check-design.sh" --all-app; then
+  pass '应用页面 token 门禁'
+else
+  fail '应用页面 token 门禁'
 fi
 
 echo '== 云函数门禁 =='

@@ -5,15 +5,11 @@
       <view class="demo-content">
         <text class="demo-eyebrow">COMPONENT / STAR RATING</text>
         <text class="demo-title">星级评分组件</text>
-        <text class="demo-description">点击星星或使用快捷按钮修改分值，组件通过 v-model 与页面双向绑定。</text>
+        <text class="demo-description">点星星或快捷分值，看 v-model 双向绑定。</text>
 
         <view class="component-columns">
           <view class="component-main">
             <view class="demo-card">
-              <view class="demo-card-head">
-                <text class="demo-card-title">可交互示例</text>
-                <text class="demo-value">max = 5</text>
-              </view>
               <text class="demo-label">当前分值</text>
               <text class="demo-score">{{ rating }} 星</text>
               <text class="demo-last">最近操作：{{ lastAction }}</text>
@@ -36,22 +32,20 @@
 
           <view class="component-side">
             <view class="demo-card">
-              <text class="demo-card-title">只读示例（readonly）</text>
-              <text class="demo-body">只展示分值，点击星星不会触发 update:modelValue。</text>
+              <text class="demo-card-title">只读（readonly）</text>
               <star-rating :model-value="3" :max="5" readonly />
-              <text class="demo-label">固定分值 3 星</text>
+              <text class="demo-label">固定 3 星，点击无响应</text>
             </view>
 
             <view class="demo-card">
-              <text class="demo-card-title">禁用示例（disabled）</text>
-              <text class="demo-body">在只读基础上降低透明度，表示当前不可操作。</text>
+              <text class="demo-card-title">禁用（disabled）</text>
               <star-rating :model-value="4" :max="5" disabled />
-              <text class="demo-label">固定分值 4 星</text>
+              <text class="demo-label">固定 4 星，显示为不可操作</text>
             </view>
           </view>
         </view>
 
-        <text class="demo-footer">组件 API：modelValue / max / readonly / disabled，事件 update:modelValue。页面无需请求接口。</text>
+        <text class="demo-footer">API：modelValue / max / readonly / disabled；事件 update:modelValue。</text>
       </view>
     </scroll-view>
   </view>
@@ -96,7 +90,7 @@
   .demo-page {
     flex: 1;
     height: 100%;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
   }
   .demo-scroll {
     flex: 1;
@@ -107,54 +101,37 @@
   .demo-eyebrow {
     font-size: 13px;
     font-weight: bold;
-    color: #111111;
+    color: var(--main-color);
     margin-bottom: 10px;
   }
   .demo-title {
     font-size: 28px;
     font-weight: bold;
-    color: #111111;
+    color: var(--main-color);
     margin-bottom: 12px;
   }
   .demo-description {
     font-size: 15px;
     line-height: 23px;
-    color: #5f6368;
+    color: var(--color-muted);
     margin-bottom: 24px;
   }
   .demo-card {
     padding: 20px;
     margin-bottom: 16px;
-    border-radius: 16px;
-    background-color: #f7f7f7;
-  }
-  .demo-card-head {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-soft);
   }
   .demo-card-title {
     font-size: 17px;
     font-weight: bold;
-    color: #111111;
+    color: var(--main-color);
     margin-bottom: 10px;
-  }
-  .demo-value {
-    font-size: 13px;
-    line-height: 20px;
-    color: #5f6368;
-    margin-bottom: 10px;
-  }
-  .demo-body {
-    font-size: 15px;
-    line-height: 22px;
-    color: #5f6368;
   }
   .demo-label {
     font-size: 13px;
     line-height: 20px;
-    color: #5f6368;
+    color: var(--color-muted);
     margin-top: 14px;
     margin-bottom: 6px;
   }
@@ -162,13 +139,13 @@
     font-size: 34px;
     font-weight: bold;
     line-height: 44px;
-    color: var(--main-color, #111111);
+    color: var(--main-color);
     margin-bottom: 4px;
   }
   .demo-last {
     font-size: 13px;
     line-height: 19px;
-    color: #5f6368;
+    color: var(--color-muted);
     margin-bottom: 8px;
   }
   .demo-quick-row {
@@ -183,11 +160,11 @@
     justify-content: center;
     width: 52px;
     height: 40px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border-width: 1px;
     border-style: solid;
-    border-color: #e5e5e5;
-    background-color: #ffffff;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
     padding: 0;
     line-height: 40px;
   }
@@ -195,15 +172,15 @@
     opacity: 0.72;
   }
   .demo-quick-active {
-    background-color: var(--main-color, #111111);
-    border-color: var(--main-color, #111111);
+    background-color: var(--main-color);
+    border-color: var(--main-color);
   }
   .demo-quick-text {
     font-size: 14px;
-    color: #111111;
+    color: var(--main-color);
   }
   .demo-quick-active .demo-quick-text {
-    color: #ffffff;
+    color: var(--color-surface);
   }
   .demo-button {
     display: flex;
@@ -211,23 +188,23 @@
     align-items: center;
     justify-content: center;
     margin: 16px 0 0;
-    border-radius: 10px;
-    background-color: var(--main-color, #111111) !important;
-    color: #ffffff !important;
+    border-radius: var(--radius-md);
+    background-color: var(--main-color) !important;
+    color: var(--color-surface) !important;
     font-size: 15px;
   }
   .demo-button-secondary {
-    background-color: #ffffff !important;
-    color: var(--main-color, #111111) !important;
+    background-color: var(--color-surface) !important;
+    color: var(--main-color) !important;
     border-width: 1px;
     border-style: solid;
-    border-color: var(--main-color, #111111) !important;
+    border-color: var(--main-color) !important;
   }
   .demo-button-hover {
     opacity: 0.85;
   }
   .demo-footer {
-    color: #5f6368;
+    color: var(--color-muted);
     font-size: 13px;
     line-height: 20px;
     margin-top: 8px;

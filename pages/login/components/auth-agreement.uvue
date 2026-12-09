@@ -1,7 +1,7 @@
 <template>
   <view class="auth-agreement">
     <view class="auth-agreement-check" @click="toggleAgreement">
-      <auth-icon :name="modelValue ? 'check-circle' : 'circle'" :size="18" :color="modelValue ? 'var(--main-color, #111111)' : '#5f6368'" />
+      <auth-icon :name="modelValue ? 'check-circle' : 'circle'" :size="18" :color="modelValue ? 'var(--main-color)' : 'var(--color-muted)'" />
     </view>
     <text class="auth-agreement-copy">
       <text class="auth-agreement-text" @click="toggleAgreement">我已阅读并同意</text>
@@ -50,17 +50,17 @@
   }
   .auth-agreement-copy {
     flex-shrink: 1;
-    color: #5f6368;
+    color: var(--color-muted);
     font-size: 13px;
     line-height: 22px;
   }
   .auth-agreement-text {
-    color: #5f6368;
+    color: var(--color-muted);
     font-size: 13px;
     line-height: 22px;
   }
   .auth-agreement-link {
-    color: var(--main-color, #111111);
+    color: var(--main-color);
     font-size: 13px;
     line-height: 22px;
   }

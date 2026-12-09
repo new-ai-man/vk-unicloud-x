@@ -5,34 +5,29 @@
       <view class="demo-content">
         <text class="demo-eyebrow">01 / REQUEST</text>
         <text class="demo-title">点一次，马上看到结果</text>
-        <text class="demo-description">先点“发送请求”，结果会出现在按钮下方。更多写法放在折叠区，不影响第一次体验。</text>
+        <text class="demo-description">点“发送请求”，右侧会出现真实返回。</text>
 
         <view class="request-columns">
           <view class="request-main">
             <view class="demo-card">
-              <text class="demo-card-title">准备参数</text>
-              <input placeholder-class="demo-placeholder" v-model="message" class="demo-input" :maxlength="100" placeholder="输入要发送的文字" :disabled="state.busy" />
-              <text class="demo-label">成功接口：template/pub.db.sleep</text>
-              <text class="demo-body">复用项目已有测试接口，不读写数据库。接口只返回 code 和 msg，不回显输入的文字。</text>
-            </view>
-
-            <view class="demo-section-head">
-              <text class="demo-section-title">发送请求</text>
-              <text class="demo-section-note">选一种写法即可</text>
-            </view>
-
-            <view v-for="item in primaryCases" :key="item.id" class="demo-card">
-              <text class="demo-card-title">{{ item.title }}</text>
-              <text class="demo-body">{{ item.description }}</text>
+              <text class="demo-card-title">发送一次请求</text>
+              <input
+                placeholder-class="demo-placeholder"
+                v-model="message"
+                class="demo-input"
+                :maxlength="100"
+                placeholder="输入要发送的文字"
+                :disabled="state.busy"
+              />
               <button
                 class="demo-button"
                 :class="{ 'demo-button-disabled': state.busy }"
                 type="primary"
                 :hover-class="state.busy ? 'none' : 'demo-button-hover'"
-                :loading="state.requestLoading && activeCase === item.id"
-                @click="runRequest(item.id)"
+                :loading="state.requestLoading && activeCase === 'callback'"
+                @click="runRequest('callback')"
               >
-                {{ item.button }}
+                发送请求
               </button>
             </view>
           </view>
@@ -45,11 +40,6 @@
               </view>
               <template v-if="hasResult">
                 <text class="demo-label">{{ requestTime }} · 耗时 {{ elapsed }} ms</text>
-                <text class="demo-label">发送参数</text>
-                <view class="demo-code-box">
-                  <text class="demo-code" :selectable="true">{{ paramsText }}</text>
-                </view>
-                <text class="demo-label">返回结果</text>
                 <view class="demo-code-box">
                   <text class="demo-code" :selectable="true">{{ resultText }}</text>
                 </view>
@@ -62,14 +52,14 @@
                   清空结果
                 </button>
               </template>
-              <text v-else class="demo-empty">点上面的“发送请求”，这里会出现发送参数和真实返回。</text>
+              <text v-else class="demo-empty">点“发送请求”，这里会出现真实返回。</text>
             </view>
           </view>
         </view>
 
-        <view class="demo-section-head demo-section-head-spaced" @click="toggleAdvanced">
-          <text class="demo-section-title">更多写法</text>
-          <text class="demo-section-note">{{ advancedOpen ? '收起' : '展开：加载遮罩、错误处理' }}</text>
+        <view class="request-toggle" @click="toggleAdvanced">
+          <text class="request-toggle-title">更多写法</text>
+          <text class="request-toggle-note">{{ advancedOpen ? '收起' : 'async / await、加载遮罩、错误处理' }}</text>
         </view>
 
         <view v-if="advancedOpen">
@@ -89,15 +79,18 @@
           </view>
         </view>
 
-        <view class="demo-card">
-          <text class="demo-card-title">调用代码</text>
-          <text class="demo-body">最近一次选择的写法，核心代码在这里。</text>
-          <text class="demo-label">{{ selectedTitle }}</text>
+        <view class="request-toggle" @click="toggleCode">
+          <text class="request-toggle-title">调用代码</text>
+          <text class="request-toggle-note">{{ codeOpen ? '收起' : selectedTitle }}</text>
+        </view>
+
+        <view v-if="codeOpen" class="demo-card">
           <view class="demo-code-box">
             <text class="demo-code" :selectable="true">{{ codeText }}</text>
           </view>
         </view>
-        <text class="demo-footer">失败示例有意调用不存在的方法，展示路由错误的处理。需要先关联服务空间，并运行或部署已有 router。</text>
+
+        <text class="demo-footer">失败示例会调用不存在的方法，用来展示路由错误。需要先关联服务空间并部署 router。</text>
       </view>
     </scroll-view>
   </view>
@@ -120,11 +113,11 @@
   const hasResult = ref(false);
   const hasError = ref(false);
   const statusText = ref('尚未发送请求');
-  const paramsText = ref('{}');
   const resultText = ref('');
   const elapsed = ref(0);
   const requestTime = ref('');
   const advancedOpen = ref(false);
+  const codeOpen = ref(false);
   const scrollTarget = ref('');
   const cases = [
     { id: 'callback', title: '回调与按钮加载', description: '通过 success 处理响应，框架自动切换按钮 loading，进行中禁止重复提交。', button: '发送请求' },
@@ -133,8 +126,7 @@
     { id: 'defaultError', title: '默认错误提示', description: '不设置 fail 回调，失败时由框架自动弹出提示。', button: '触发默认错误' },
     { id: 'customError', title: '自定义失败处理', description: '设置 fail 回调，将错误显示在结果区域，接管默认弹窗。', button: '触发并捕获错误' },
   ];
-  const primaryCases = cases.filter((item) => item.id === 'callback' || item.id === 'await');
-  const advancedCases = cases.filter((item) => item.id !== 'callback' && item.id !== 'await');
+  const advancedCases = cases.filter((item) => item.id !== 'callback');
   const selectedTitle = computed(() => cases.find((item) => item.id === activeCase.value).title);
   const codeText = computed(() => {
     const id = activeCase.value;
@@ -157,6 +149,10 @@
 
   const toggleAdvanced = () => {
     advancedOpen.value = !advancedOpen.value;
+  };
+
+  const toggleCode = () => {
+    codeOpen.value = !codeOpen.value;
   };
 
   const showResult = (res, failed, startedAt) => {
@@ -184,7 +180,6 @@
     const startedAt = Date.now();
     const data = { message: message.value.trim() };
     const url = id === 'defaultError' || id === 'customError' ? failureUrl : successUrl;
-    paramsText.value = JSON.stringify({ url, data }, null, 2);
     const options = {
       url,
       data,
@@ -221,7 +216,6 @@
     hasResult.value = false;
     hasError.value = false;
     statusText.value = '尚未发送请求';
-    paramsText.value = '{}';
     resultText.value = '';
   };
 </script>
@@ -232,7 +226,7 @@
   .demo-result-card {
     border-left-width: 3px;
     border-left-style: solid;
-    border-left-color: #111111;
+    border-left-color: var(--color-accent);
   }
   .demo-result-head {
     display: flex;
@@ -244,42 +238,38 @@
   .demo-result-status {
     font-size: 13px;
     font-weight: bold;
-    color: #1a7f37;
+    color: var(--color-accent);
   }
   .demo-result-status-error {
-    color: #b42318;
+    color: var(--color-danger);
   }
   .demo-empty {
     font-size: 14px;
     line-height: 21px;
-    color: #6f6f6f;
+    color: var(--color-muted);
     padding: 8px 0 2px;
   }
-  .demo-section-head {
+  .request-toggle {
     display: flex;
     flex-direction: row;
     align-items: baseline;
     justify-content: space-between;
-    margin: 26px 0 10px;
+    margin: 24px 0 10px;
   }
-  .demo-section-head-spaced {
-    margin-top: 30px;
-  }
-  .demo-section-title {
+  .request-toggle-title {
     font-size: 16px;
     font-weight: bold;
-    color: #111111;
+    color: var(--color-ink);
   }
-  .demo-section-note {
+  .request-toggle-note {
+    flex: 1;
+    margin-left: 12px;
     font-size: 13px;
-    color: #5f6368;
+    color: var(--color-muted);
+    text-align: right;
   }
 
   @media (min-width: 1000px) {
-    .demo-content {
-      max-width: 1120px;
-      padding: 40px 32px 56px;
-    }
     .request-columns {
       display: flex;
       flex-direction: row;
@@ -290,15 +280,12 @@
       min-width: 0;
     }
     .request-side {
-      width: 400px;
+      width: 360px;
       flex-shrink: 0;
-      margin-left: 24px;
+      margin-left: 20px;
     }
     .request-side .demo-card {
       margin-bottom: 0;
-    }
-    .demo-title {
-      font-size: 40px;
     }
   }
 </style>

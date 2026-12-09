@@ -1,0 +1,14 @@
+# VK 上游模板中历史方法名没有 pub_/kh_/sys_ 前缀。
+# 这些是既有兼容入口，不在本项目的 AI 新增代码门禁范围内；新增方法必须带前缀。
+service/client/user.js:getMyInfo
+service/client/user.js:test
+service/admin/system/sys.tag.js:getList
+service/admin/system/sys.tag.js:save
+service/admin/system/sys.tag.js:delete
+service/admin/system/sys.tag.js:test
+service/admin/system_uni/sys.stats.js:getUserCount
+service/admin/system_uni/sys.stats.js:getNewUserCountGroup
+service/admin/system_uni/sys.stats.js:getUserLoginCountGroup
+service/admin/system_uni/sys.stats.js:getUserLoginCountStat
+service/admin/system_uni/sys.stats.js:getLoginUserCount
+service/admin/system_uni/sys.stats.js:test

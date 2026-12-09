@@ -8,7 +8,7 @@
   const props = defineProps({
     name: { type: String, default: 'back' },
     size: { type: Number, default: 24 },
-    color: { type: String, default: '#111111' },
+    color: { type: String, default: 'var(--main-color)' },
   });
   const icons = { brand: '\ue001', back: '\ue002', eye: '\ue003', 'eye-off': '\ue004', wechat: '\ue005', circle: '\ue006', 'check-circle': '\ue007' };
   const glyph = computed(() => icons[props.name] ?? icons.back);

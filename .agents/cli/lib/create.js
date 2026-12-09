@@ -309,6 +309,36 @@ async function removeDemo(target) {
   }
   await fs.writeFile(pagesPath, `${JSON.stringify(pages, null, 2)}\n`, 'utf8');
 
+  const appConfigPath = path.join(target, 'app.config.js');
+  let appConfig = await fs.readFile(appConfigPath, 'utf8');
+  for (const root of DEMO_ROOTS) {
+    const name = root.split('/')[1];
+    appConfig = appConfig.replace(new RegExp(`\\s*['"]/pages/${name}/\\*['"],?`, 'g'), '');
+  }
+  await fs.writeFile(appConfigPath, appConfig, 'utf8');
+
+  const homePath = path.join(target, 'pages', 'index', 'index.uvue');
+  let home = await fs.readFile(homePath, 'utf8');
+  home = home.replace(
+    /\n\s*<button v-if="demoEnabled"[\s\S]*?<\/button>/,
+    '',
+  );
+  home = home.replace(
+    /\s*<view v-if="demoEnabled" class="home-list">[\s\S]*?<view v-else class="home-list">/,
+    '\n      <view class="home-list">',
+  );
+  home = home.replace(
+    /\s*<view v-if="demoEnabled" class="home-page-row"[\s\S]*?<\/view>\n/,
+    '\n',
+  );
+  home = home.replace(/\s*<text class="home-footnote">[\s\S]*?<\/text>\n/, '\n');
+  home = home.replace("  import { DEMO_ENABLED } from '@/config/demo.js';\n", '');
+  home = home.replace('  const demoEnabled = DEMO_ENABLED;\n', '');
+  for (const fn of ['openDemo', 'openDesign', 'openRequest']) {
+    home = home.replace(new RegExp(`\\n  function ${fn}\\(\\) \\{[\\s\\S]*?\\n  \\}\\n`), '\n');
+  }
+  await fs.writeFile(homePath, home, 'utf8');
+
   await fs.writeFile(
     path.join(target, 'config', 'demo.js'),
     "// 干净项目不包含演示区。\nexport const DEMO_ENABLED = false;\n",

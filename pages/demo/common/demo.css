@@ -34,7 +34,7 @@
 .demo-card {
   padding: 20px;
   margin-bottom: 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background-color: var(--color-soft);
 }
 .demo-card-title {
@@ -61,7 +61,7 @@
   align-items: center;
   justify-content: center;
   margin: 16px 0 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   /* 保留自定义颜色，避免平台 loading / disabled 默认样式覆盖。 */
   background-color: var(--main-color) !important;
   color: var(--color-surface) !important;
@@ -85,7 +85,7 @@
 .demo-input {
   height: 46px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   box-sizing: border-box;
   border-width: 1px;
   border-style: solid;
@@ -99,7 +99,7 @@
 }
 .demo-code-box {
   padding: 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border-width: 1px;
   border-style: solid;
   border-color: var(--color-border);
@@ -128,7 +128,7 @@
 }
 /* #ifdef WEB */
 .demo-content {
-  max-width: 820px;
+  max-width: 1120px;
   margin: 0 auto;
   box-sizing: border-box;
 }

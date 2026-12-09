@@ -92,12 +92,14 @@ npm run docs:install   # 首次
 npm run docs:dev       # http://localhost:5175
 ```
 
-如果 H5 端口不是 5173，在 `docs/.env.local` 写 `VITE_H5_BASE_URL=http://localhost:<端口>/`。文档站单独构建：`npm run docs:build`，产物在 `docs/.vitepress/dist`。
+如果 H5 端口不是 5173，在 `docs/.env.local` 写 `VITE_H5_BASE_URL=http://localhost:<端口>/`。文档站单独构建：`npm run docs:build
+npm run test:cli               # 构建模板并创建干净/演示项目
+npm run test:mp                # HBuilderX 编译微信小程序`，产物在 `docs/.vitepress/dist`。
 
 验收命令：
 
 ```bash
-npm test                      # 静态 + 云函数 + pages.json + 设计系统门禁
+npm test                      # 静态门禁（含页面/Web/设计/依赖/密钥/云函数）
 npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与交互
 cd docs && npm run build      # 文档站构建
 ```

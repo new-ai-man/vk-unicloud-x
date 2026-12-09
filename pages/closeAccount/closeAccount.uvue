@@ -4,7 +4,7 @@
     <scroll-view class="page-scroll" direction="vertical">
       <view class="page-content">
         <view v-if="isAccountClosed" class="success-card">
-          <view class="success-icon"><text class="success-icon-text">✓</text></view>
+          <view class="success-icon"><text class="success-icon-text">成</text></view>
           <text class="success-title">账号注销成功</text>
           <text class="success-desc">您的账号已完成注销，无法再恢复。</text>
           <text class="success-desc">感谢您的使用，期待再次相遇。</text>
@@ -16,7 +16,7 @@
           <view class="status-card">
             <view class="status-header">
               <view class="status-icon" :class="isPending ? 'status-cooling' : 'status-normal'">
-                <text class="status-icon-text">{{ isPending ? '!' : '✓' }}</text>
+                <text class="status-icon-text">{{ isPending ? '!' : '成' }}</text>
               </view>
               <view class="status-info">
                 <text class="status-title">{{ statusTitle }}</text>
@@ -466,7 +466,7 @@
   }
   .status-card {
     padding: 24px;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     background-color: var(--color-soft);
   }
   .status-header {
@@ -477,7 +477,7 @@
   .status-icon {
     width: 52px;
     height: 52px;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     align-items: center;
     justify-content: center;
     margin-right: 16px;
@@ -486,7 +486,7 @@
     background-color: var(--color-subtle);
   }
   .status-cooling {
-    background-color: #faf6ef;
+    background-color: var(--color-soft);
   }
   .status-icon-text {
     color: var(--main-color);
@@ -511,7 +511,7 @@
   .account-label {
     margin-top: 20px;
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background-color: var(--color-subtle);
   }
   .account-label-text {
@@ -523,7 +523,7 @@
     padding-top: 22px;
     border-top-width: 1px;
     border-top-style: solid;
-    border-top-color: #e5e5e7;
+    border-top-color: var(--color-border);
   }
   .countdown-label {
     color: var(--color-muted);
@@ -534,23 +534,23 @@
     font-size: 21px;
     font-weight: 600;
     line-height: 32px;
-    color: #8c6a35;
+    color: var(--color-muted-strong);
   }
   .progress-track {
     height: 6px;
     margin-top: 18px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     background-color: var(--color-subtle);
     overflow: hidden;
   }
   .progress-fill {
     height: 6px;
-    border-radius: 3px;
-    background-color: #8c6a35;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-muted-strong);
   }
   .time-label {
     margin-top: 12px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 20px;
     color: var(--color-muted);
   }
@@ -558,18 +558,18 @@
     margin-top: 12px;
     font-size: 14px;
     line-height: 21px;
-    color: #8c6a35;
+    color: var(--color-muted-strong);
   }
   .recovered-notice {
     margin-top: 20px;
     padding: 14px;
     background-color: var(--color-subtle);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
   }
   .recovered-text {
     font-size: 15px;
     line-height: 22px;
-    color: #111111;
+    color: var(--main-color);
   }
   .action-section {
     margin-top: 24px;
@@ -585,7 +585,7 @@
     padding: 0 12px;
     margin: 0 0 14px;
     border-width: 0;
-    border-radius: 25px;
+    border-radius: var(--radius-pill);
     font-size: 16px;
     font-weight: 500;
   }
@@ -595,11 +595,11 @@
   }
   .danger-btn {
     color: var(--color-surface) !important;
-    background-color: #c43838 !important;
+    background-color: var(--color-danger) !important;
   }
   .outline-danger-btn {
-    color: #c43838 !important;
-    background-color: #fff1f1 !important;
+    color: var(--color-danger) !important;
+    background-color: var(--color-soft) !important;
   }
   .secondary-btn {
     color: var(--main-color) !important;
@@ -618,13 +618,13 @@
   .notice-card {
     margin-top: 18px;
     padding: 18px;
-    border-radius: 12px;
-    background-color: #faf6ef;
+    border-radius: var(--radius-md);
+    background-color: var(--color-soft);
   }
   .error-text {
     font-size: 15px;
     line-height: 22px;
-    color: #c43838;
+    color: var(--color-danger);
   }
   .small-btn {
     display: flex;
@@ -636,7 +636,7 @@
     padding: 0 16px;
     margin-top: 14px;
     border-width: 0;
-    border-radius: 19px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-surface) !important;
     color: var(--main-color) !important;
     font-size: 15px;
@@ -644,13 +644,13 @@
   .action-error {
     font-size: 15px;
     line-height: 22px;
-    color: #c43838;
+    color: var(--color-danger);
     margin-bottom: 14px;
   }
   .tips-card {
     margin-top: 24px;
     padding: 22px;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     background-color: var(--color-soft);
   }
   .tips-title {
@@ -666,12 +666,12 @@
     line-height: 23px;
   }
   .warning-text {
-    color: #c43838;
+    color: var(--color-danger);
   }
   .success-card {
     padding: 36px 24px 24px;
     align-items: center;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     background-color: var(--color-soft);
   }
   .success-icon {
@@ -679,7 +679,7 @@
     height: 80px;
     align-items: center;
     justify-content: center;
-    border-radius: 40px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-subtle);
     margin-bottom: 24px;
   }
@@ -711,7 +711,7 @@
     bottom: 0;
     left: 0;
     z-index: 99;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: var(--color-overlay);
     align-items: center;
     justify-content: center;
     padding: 24px;
@@ -721,7 +721,7 @@
     max-width: 360px;
     padding: 24px;
     box-sizing: border-box;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     background-color: var(--color-surface);
   }
   .modal-title {
@@ -732,9 +732,9 @@
   .modal-warning {
     margin-top: 16px;
     padding: 14px;
-    border-radius: 10px;
-    background-color: #fff1f1;
-    color: #c43838;
+    border-radius: var(--radius-md);
+    background-color: var(--color-soft);
+    color: var(--color-danger);
     font-size: 15px;
     line-height: 22px;
   }
@@ -747,7 +747,7 @@
   .confirm-input {
     height: 48px;
     padding: 0 14px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     box-sizing: border-box;
     border-width: 1px;
     border-style: solid;
@@ -757,12 +757,12 @@
     font-size: 16px;
   }
   .confirm-placeholder {
-    color: #767676;
+    color: var(--color-placeholder);
     font-size: 16px;
   }
   .modal-error {
     margin-top: 12px;
-    color: #c43838;
+    color: var(--color-danger);
     font-size: 14px;
     line-height: 21px;
   }
@@ -782,7 +782,7 @@
     padding: 0;
     margin: 0;
     border-width: 0;
-    border-radius: 22px;
+    border-radius: var(--radius-pill);
     font-size: 16px;
   }
   .cancel-btn {

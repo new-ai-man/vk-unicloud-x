@@ -1,0 +1,9 @@
+# 允许出现在 package.json 的 npm 依赖；新增依赖必须先在这里登记并说明原因。
+tar
+@element-plus/icons-vue
+@types/node
+element-plus
+sass
+typescript
+vitepress
+vue

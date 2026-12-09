@@ -46,7 +46,28 @@ def demo_registered() -> bool:
 if not demo_registered():
     print("BROWSER SMOKE: SKIP（当前 pages.json 是 app 模式，未注册 pages/demo）")
     raise SystemExit(0)
-BASE_URL = os.environ.get("BASE_URL", "http://localhost:5173").rstrip("/")
+def probe_url(url: str, timeout: float = 1.5) -> bool:
+    try:
+        req = urllib.request.Request(url, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return 200 <= resp.status < 500
+    except Exception:
+        return False
+
+
+def detect_preview() -> tuple[str, bool]:
+    explicit = os.environ.get("BASE_URL", "").rstrip("/")
+    if explicit:
+        return explicit, probe_url(explicit + "/")
+    for port in (5173, 5174):
+        url = f"http://127.0.0.1:{port}"
+        if probe_url(url + "/"):
+            return url, True
+    return "http://127.0.0.1:5173", False
+
+
+BASE_URL, PREVIEW_ALREADY_RUNNING = detect_preview()
+ALLOW_HEADLESS = "--allow-headless" in sys.argv or os.environ.get("ALLOW_HEADLESS") == "1"
 HOME_URL = BASE_URL + "/#/pages/index/index"
 HUB_URL = BASE_URL + "/#/pages/demo/index/index"
 REQUEST_URL = BASE_URL + "/#/pages/demo/request/request"
@@ -226,7 +247,13 @@ def run() -> int:
         print(message)
         log_lines.append(message)
 
-    if not HB_CLI.exists():
+    if not PREVIEW_ALREADY_RUNNING and not ALLOW_HEADLESS:
+        log("BROWSER SMOKE: NEED_CONFIRM")
+        log("没有检测到已运行的 HBuilderX Web 预览。")
+        log("请先在 HBuilderX 里运行到浏览器；或显式加 --allow-headless 让脚本临时启动。")
+        return 3
+
+    if not PREVIEW_ALREADY_RUNNING and not HB_CLI.exists():
         raise SystemExit(f"HBuilderX CLI 不存在: {HB_CLI}")
 
     cdp_port = free_port()
@@ -235,16 +262,19 @@ def run() -> int:
     chrome = None
     cdp = None
     try:
-        log(f"启动 HBuilderX: {HB_CLI} launch web --project {ROOT} --compile false")
-        server = subprocess.Popen(
-            [str(HB_CLI), "launch", "web", "--project", str(ROOT), "--compile", "false", "--continue-on-error", "true"],
-            cwd=ROOT,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-        wait_port(5173)
-        log("PASS HBuilderX Web 已启动 http://localhost:5173")
+        if PREVIEW_ALREADY_RUNNING:
+            log(f"REUSE 已有 HBuilderX Web 预览 {BASE_URL}（不会重启/停止）")
+        else:
+            log(f"启动临时 HBuilderX Web: {HB_CLI} launch web --project {ROOT} --compile false")
+            server = subprocess.Popen(
+                [str(HB_CLI), "launch", "web", "--project", str(ROOT), "--compile", "false", "--continue-on-error", "true"],
+                cwd=ROOT,
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+            )
+            wait_port(5173)
+            log("PASS 临时 HBuilderX Web 已启动 http://127.0.0.1:5173（仅本次脚本使用）")
 
         os.environ["NO_PROXY"] = "127.0.0.1,localhost"
         log(f"启动 Chrome CDP: {chrome_path()} :{cdp_port}")
@@ -503,6 +533,7 @@ def run() -> int:
             except subprocess.TimeoutExpired:
                 chrome.kill()
         if server is not None:
+            # 只停止自己启动的临时进程；用户已有的 HBuilderX 预览绝不动。
             server.terminate()
             try:
                 out, _ = server.communicate(timeout=10)

@@ -50,7 +50,7 @@
                     :keep-running="true"
                     unique-key="vk-client-x-reset-password"
                     change-text="X秒后重试"
-                    custom-style="font-size: 14px; color: var(--main-color, #111111); background-color: #f4f4f4; border-radius: 18px; padding: 5px 12px;"
+                    custom-style="font-size: 14px; color: var(--main-color); background-color: var(--color-subtle); border-radius: var(--radius-pill); padding: 5px 12px;"
                   ></vk-data-verification-code>
                 </view>
                 <text v-if="requestState.submitting" class="auth-code-disabled">获取验证码</text>

@@ -11,64 +11,30 @@
         </view>
 
         <text class="hub-title">先看懂，再开始</text>
-        <text class="hub-lede">这里只放模板自带的演示。真实页面从 pages/index 开始，演示代码集中在 pages/demo，删掉整个目录即可。</text>
+        <text class="hub-lede">点一项，看一次真实变化。</text>
+        <text class="hub-status">当前状态：{{ loginText }}</text>
 
-        <view class="hub-status">
-          <view class="hub-status-main">
-            <text class="hub-status-label">当前状态</text>
-            <text class="hub-status-value">{{ loginText }}</text>
-          </view>
-          <text class="hub-status-note">演示不会修改真实账号资料；账号相关页面是可直接复用的真实页面。</text>
-        </view>
-
-        <view class="hub-theme-block">
-          <theme-switcher />
-        </view>
-
-        <view class="hub-section">
-          <text class="hub-section-title">先看这三个</text>
-          <text class="hub-section-note">每张卡都写了“看哪里”，点开后先看那一处，不用逐个猜。</text>
-        </view>
-
-        <view class="hub-grid">
-          <view v-for="item in coreExamples" :key="item.path" class="hub-card">
-            <view class="hub-card-head">
-              <text class="hub-index">{{ item.number }}</text>
-              <text class="hub-card-title">{{ item.title }}</text>
-              <text class="hub-time">{{ item.time }}</text>
+        <view class="hub-list">
+          <view
+            v-for="item in examples"
+            :key="item.path"
+            class="hub-row"
+            hover-class="hub-row-hover"
+            @click="openExample(item.path)"
+          >
+            <text class="hub-index">{{ item.number }}</text>
+            <view class="hub-row-copy">
+              <view class="hub-row-title-line">
+                <text class="hub-row-title">{{ item.title }}</text>
+                <text v-if="item.tag" class="hub-row-tag">{{ item.tag }}</text>
+              </view>
+              <text class="hub-row-desc">{{ item.description }}</text>
             </view>
-            <text class="hub-card-desc">{{ item.description }}</text>
-            <text class="hub-watch">看这里：{{ item.watch }}</text>
-            <button class="demo-button hub-button" hover-class="demo-button-hover" @click="openExample(item.path)">
-              {{ item.button }}
-            </button>
+            <text class="hub-row-arrow">›</text>
           </view>
         </view>
 
-        <view class="hub-section">
-          <text class="hub-section-title">完整流程（可选）</text>
-          <text class="hub-section-note">这些更接近真实业务，也更容易受云空间配置影响。</text>
-        </view>
-
-        <view v-for="item in extraExamples" :key="item.path" class="hub-row" hover-class="hub-row-hover" @click="openExample(item.path)">
-          <view class="hub-row-main">
-            <view class="hub-row-title-line">
-              <text class="hub-row-title">{{ item.title }}</text>
-              <text class="hub-row-tag">{{ item.tag }}</text>
-            </view>
-            <text class="hub-row-desc">{{ item.description }}</text>
-          </view>
-          <text class="hub-row-arrow">›</text>
-        </view>
-
-        <view class="hub-note">
-          <text class="hub-note-title">怎么删掉演示</text>
-          <text class="hub-note-body">默认 app 模式不注册演示页；执行 npm run pages:demo 切回演示。想彻底删除执行 npm run demo:remove（会同时删除官方示例和 docs）。登录、注册、注销页面在 pages 下，属于真实页面，不会被演示脚本删除。</text>
-        </view>
-
-        <button class="demo-button demo-button-secondary hub-exit-button" hover-class="demo-button-hover" @click="exitDemo">
-          回到模板首页
-        </button>
+        <text class="hub-footnote">演示可一键移除：npm run demo:remove</text>
       </view>
     </scroll-view>
   </view>
@@ -84,68 +50,21 @@
 
   const isLogin = ref(false);
   const userInfo = computed(() => vk.getVuex('$user.userInfo', {}));
-  const displayName = computed(() => {
-    if (vk.pubfn.isNotNull(userInfo.value.nickname)) return userInfo.value.nickname;
-    if (vk.pubfn.isNotNull(userInfo.value.username)) return userInfo.value.username;
+  const loginText = computed(() => {
+    if (!isLogin.value) return '未登录，可直接体验';
+    if (vk.pubfn.isNotNull(userInfo.value.nickname)) return `已登录：${userInfo.value.nickname}`;
+    if (vk.pubfn.isNotNull(userInfo.value.username)) return `已登录：${userInfo.value.username}`;
     return '已登录';
   });
-  const loginText = computed(() => (isLogin.value ? `已登录：${displayName.value}` : '未登录，可直接体验演示'));
 
-  const coreExamples = [
-    {
-      number: '01',
-      title: '请求调用',
-      time: '约 30 秒',
-      description: '输入一句话，点“发送请求”，看一次真实调用从参数到返回的完整过程。',
-      watch: '按钮下方“本次请求”里的状态和返回结果。',
-      button: '打开请求示例',
-      path: '/pages/demo/request/request',
-    },
-    {
-      number: '02',
-      title: '状态管理',
-      time: '约 1 分钟',
-      description: '在 Pinia 页面把计数加一，再打开下一页，看同一份状态是否还在。',
-      watch: '顶部计数和“计算属性 × 2”会一起变化。',
-      button: '打开状态示例',
-      path: '/pages/demo/pinia/pinia',
-    },
-    {
-      number: '03',
-      title: '星级组件',
-      time: '约 20 秒',
-      description: '点星星或快捷分值，确认组件通过 v-model 把结果写回页面。',
-      watch: '“当前分值”和下方“最近操作”。',
-      button: '打开组件示例',
-      path: '/pages/demo/component/component',
-    },
-  ];
-
-  const extraExamples = [
-    {
-      title: '登录、注册与找回密码',
-      description: '真实账号页面，登录后返回演示区，顶部会显示当前昵称。',
-      tag: '真实页面',
-      path: '/pages/login/index/index',
-    },
-    {
-      title: '意见反馈',
-      description: '提交一条反馈，最新 5 条列表会刷新；需要先关联云空间和反馈表。',
-      tag: '需云空间',
-      path: '/pages/demo/feedback/feedback',
-    },
-    {
-      title: '设计系统与 UVX 组件',
-      description: '查看当前设计系统与全部 4 套备选，切换主题并验证 uvx 组件。',
-      tag: '设计系统',
-      path: '/pages/demo/design/design',
-    },
-    {
-      title: '账号注销与恢复',
-      description: '查看账号状态、申请注销，并在最终确认前恢复；低频但完整的业务流程。',
-      tag: '进阶',
-      path: '/pages/closeAccount/closeAccount',
-    },
+  const examples = [
+    { number: '01', title: '请求调用', description: '点一次，看到真实云函数返回', path: '/pages/demo/request/request' },
+    { number: '02', title: '状态管理', description: '改一处，两处计数同步变化', path: '/pages/demo/pinia/pinia' },
+    { number: '03', title: '星级组件', description: '点星星，验证 v-model 双向绑定', path: '/pages/demo/component/component' },
+    { number: '04', title: '登录 / 注册', description: '真实账号页面，登录后返回这里', tag: '真实页面', path: '/pages/login/index/index' },
+    { number: '05', title: '意见反馈', description: '提交一条，列表立即刷新', tag: '需云空间', path: '/pages/demo/feedback/feedback' },
+    { number: '06', title: '设计系统', description: '切换主题，验证 uvx 组件', path: '/pages/demo/design/design' },
+    { number: '07', title: '账号注销', description: '申请注销，再确认前恢复', tag: '进阶', path: '/pages/closeAccount/closeAccount' },
   ];
 
   onShow(() => {
@@ -169,11 +88,11 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 26px;
+    margin-bottom: 24px;
   }
   .hub-tag {
     padding: 6px 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background-color: var(--color-ink);
   }
   .hub-tag-text {
@@ -197,118 +116,30 @@
     font-weight: bold;
     line-height: 40px;
     color: var(--color-ink);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .hub-lede {
     font-size: 15px;
     line-height: 23px;
     color: var(--color-muted);
-    margin-bottom: 22px;
+    margin-bottom: 6px;
   }
   .hub-status {
-    padding: 16px;
-    border-radius: 12px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    background-color: var(--color-soft);
-    margin-bottom: 28px;
-  }
-  .hub-status-main {
-    display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    margin-bottom: 8px;
-  }
-  .hub-status-label {
-    font-size: 12px;
-    color: var(--color-muted);
-    letter-spacing: 1px;
-    margin-right: 10px;
-  }
-  .hub-status-value {
-    font-size: 15px;
-    font-weight: bold;
-    color: var(--color-ink);
-  }
-  .hub-status-note {
     font-size: 13px;
-    line-height: 19px;
+    line-height: 20px;
     color: var(--color-muted);
+    margin-bottom: 20px;
   }
-  .hub-theme-block {
-    margin: 0 0 24px;
-    padding: 14px 16px;
-    border-radius: 12px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    background-color: var(--color-surface);
-  }
-  .hub-section {
-    margin: 26px 0 12px;
-  }
-  .hub-section-title {
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--color-ink);
-    margin-bottom: 4px;
-  }
-  .hub-section-note {
-    font-size: 13px;
-    line-height: 19px;
-    color: var(--color-muted);
-  }
-  .hub-card {
-    padding: 18px;
-    border-radius: 12px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    background-color: var(--color-surface);
-    margin-bottom: 12px;
-  }
-  .hub-card-head {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .hub-index {
-    font-size: 12px;
-    font-weight: bold;
-    color: var(--color-muted);
-    margin-right: 10px;
-  }
-  .hub-card-title {
-    flex: 1;
-    font-size: 17px;
-    font-weight: bold;
-    color: var(--color-ink);
-  }
-  .hub-time {
-    font-size: 12px;
-    color: var(--color-muted);
-  }
-  .hub-card-desc {
-    font-size: 14px;
-    line-height: 21px;
-    color: var(--color-muted);
-    margin-bottom: 10px;
-  }
-  .hub-watch {
-    font-size: 13px;
-    line-height: 19px;
-    color: var(--color-ink);
-  }
-  .hub-button {
-    margin-top: 14px;
+  .hub-list {
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--color-border);
   }
   .hub-row {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 15px 2px;
+    padding: 16px 2px;
     border-bottom-width: 1px;
     border-bottom-style: solid;
     border-bottom-color: var(--color-border);
@@ -316,7 +147,14 @@
   .hub-row-hover {
     background-color: var(--color-soft);
   }
-  .hub-row-main {
+  .hub-index {
+    width: 38px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .hub-row-copy {
     flex: 1;
     min-width: 0;
   }
@@ -324,10 +162,10 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .hub-row-title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: bold;
     color: var(--color-ink);
     margin-right: 8px;
@@ -335,41 +173,26 @@
   .hub-row-tag {
     font-size: 12px;
     color: var(--color-muted);
-    padding: 2px 5px;
-    border-radius: 4px;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
     background-color: var(--color-subtle);
   }
   .hub-row-desc {
     font-size: 13px;
-    line-height: 19px;
-    color: var(--color-muted);
-  }
-  .hub-row-arrow {
-    font-size: 22px;
-    color: var(--color-divider);
-    margin-left: 12px;
-  }
-  .hub-note {
-    margin-top: 28px;
-    padding: 16px;
-    border-left-width: 3px;
-    border-left-style: solid;
-    border-left-color: var(--color-ink);
-    background-color: var(--color-soft);
-  }
-  .hub-note-title {
-    font-size: 14px;
-    font-weight: bold;
-    color: var(--color-ink);
-    margin-bottom: 6px;
-  }
-  .hub-note-body {
-    font-size: 13px;
     line-height: 20px;
     color: var(--color-muted);
   }
-  .hub-exit-button {
-    margin-top: 22px;
+  .hub-row-arrow {
+    margin-left: 14px;
+    font-size: 22px;
+    color: var(--color-muted);
+  }
+  .hub-footnote {
+    display: block;
+    margin-top: 24px;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-muted);
   }
 
   @media (min-width: 900px) {
@@ -377,27 +200,9 @@
       max-width: 1120px;
       padding: 40px 32px 56px;
     }
-    .hub-grid {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      margin-left: -8px;
-      margin-right: -8px;
-    }
-    .hub-card {
-      width: calc(50% - 16px);
-      margin-left: 8px;
-      margin-right: 8px;
-    }
     .hub-title {
       font-size: 40px;
       line-height: 52px;
-    }
-  }
-
-  @media (min-width: 1200px) {
-    .hub-card {
-      width: calc(33.333% - 16px);
     }
   }
 </style>

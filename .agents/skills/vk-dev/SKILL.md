@@ -87,18 +87,40 @@ bash .agents/tools/project/create.sh ../my-app --design product-console
 
    ```bash
    bash .agents/tools/project/check-web.sh
+   bash .agents/tools/project/check-pages.sh
+   bash .agents/tools/project/check-design.sh --all-app
+   bash .agents/tools/project/check-deps.sh
+   bash .agents/tools/project/check-secrets.sh
    ```
 
-   它已接入 `check.sh`；新项目或组件改动都要过。
+   它们已接入 `check.sh`；新项目或组件改动都要过。
 
 ## 完成前
 
+先看预览，不抢 HBuilderX：
+
 ```bash
-./.agents/tools/cloud/check-cloud.sh
-bash .agents/evals/scripts/run.sh
-bash .agents/tools/project/design.sh check
+bash .agents/tools/project/dev.sh status
 ```
 
+- 有 `PREVIEW: RUNNING`：直接复用；不要重跑 `launch web`，不要停止它。
+- 没有预览：先问用户；用户同意后才用 `--allow-headless` 临时启动。
+
+日常改动只跑增量：
+
+```bash
+bash .agents/evals/scripts/run.sh --changed
+```
+
+发版/阶段收尾才跑全量：
+
+```bash
+bash .agents/evals/scripts/run.sh
+```
+
+- 云函数改动额外跑：`./.agents/tools/cloud/check-cloud.sh`。
+- 设计系统改动额外跑：`bash .agents/tools/project/design.sh check`。
+- 改 CLI/模板才跑 `check-cli.sh`；改 docs 才跑 `check-docs.sh`；要验小程序才跑 `check-mp.sh`。
 - 云函数门禁通过不等于真实数据库写入成功；`run.sh` 才是真运行。
 - 没有部署云函数、没有切生产环境时，明确写“未验证”。
 - 不提交密钥、Token、生产地址；`.agents/config.local.json` 只放本机路径。
