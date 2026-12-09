@@ -17,13 +17,14 @@ export const MODES = [
   { id: 'dark', name: '深色' },
 ];
 
-const DEFAULT_THEME = THEMES[0].id;
+const DEFAULT_THEME = 'ink';
 const THEME_KEY = `brand-theme:${DESIGN.id}`;
 const MODE_KEY = 'brand-mode';
 let modeListenerReady = false;
 
 function normalizeTheme(id) {
-  return THEMES.some((item) => item.id === id) ? id : DEFAULT_THEME;
+  if (THEMES.some((item) => item.id === id)) return id;
+  return THEMES.some((item) => item.id === DEFAULT_THEME) ? DEFAULT_THEME : THEMES[0].id;
 }
 
 function normalizeMode(id) {

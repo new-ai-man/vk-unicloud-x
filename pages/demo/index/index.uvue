@@ -63,7 +63,7 @@
 
         <view class="hub-note">
           <text class="hub-note-title">怎么删掉演示</text>
-          <text class="hub-note-body">删除 pages.json 里的 pages/demo 子包，再删除 pages/demo 目录；或者执行 npm run demo:remove。登录、注册、注销页面在 pages 下，属于真实页面，不会被演示脚本删除。</text>
+          <text class="hub-note-body">默认 app 模式不注册演示页；执行 npm run pages:demo 切回演示。想彻底删除执行 npm run demo:remove（会同时删除官方示例和 docs）。登录、注册、注销页面在 pages 下，属于真实页面，不会被演示脚本删除。</text>
         </view>
 
         <button class="demo-button demo-button-secondary hub-exit-button" hover-class="demo-button-hover" @click="exitDemo">
@@ -133,12 +133,6 @@
       description: '提交一条反馈，最新 5 条列表会刷新；需要先关联云空间和反馈表。',
       tag: '需云空间',
       path: '/pages/demo/feedback/feedback',
-    },
-    {
-      title: 'uvx-ui 组件兼容',
-      description: '固定 1.0.2，实际渲染按钮、开关、头像、徽标和单元格，并验证点击事件。',
-      tag: '组件库',
-      path: '/pages/demo/uvx/uvx',
     },
     {
       title: '设计系统与 UVX 组件',

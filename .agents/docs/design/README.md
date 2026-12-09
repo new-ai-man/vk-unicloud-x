@@ -226,6 +226,14 @@ bash .agents/tools/project/design.sh use <design-id>
 
 演示页统一放 `pages/demo/`，根节点同样加 `themeClass`；可以 `@import '../../common/demo.css';` 复用按钮、输入、卡片样式。不要复制一套 demo.css。
 
+需要“PC 看文档 + 手机 iframe 预览”时，用 `docs/` 的 VitePress 站点；组件页首行写 `<h5-demo src="pages/...">` 指向示例页：
+
+```md
+<h5-demo src="pages/basic/button/button" />
+```
+
+H5 先运行、并确认是 demo 模式（`npm run pages:demo`），文档站再启动（默认 5175）。手机/窄屏只显示文档正文，iframe 在宽屏显示；不解析 Markdown，不另建演示页面壳。样板见 `docs/components/button.md` 与 `pages/basic/button/button.uvue`。
+
 ## 9. AI 工作流
 
 1. 读 `AGENTS.md` 和本文件。

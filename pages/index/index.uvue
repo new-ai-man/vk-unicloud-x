@@ -1,32 +1,97 @@
 <template>
   <view class="home-page" :class="themeClass">
     <web-header section="home" />
-    <view class="home-content">
-      <view class="home-hero">
-        <text class="home-eyebrow">START / 模板首页</text>
-        <image class="logo" src="@/static/logo.png" mode="aspectFit"></image>
-        <text class="title">vk-unicloud-x</text>
-        <text class="description">个人维护的 uni-app x + vk-unicloud 模板。真实业务从这里开始，演示统一放在 pages/demo。</text>
+    <scroll-view class="home-scroll" direction="vertical">
+      <view class="home-content">
+        <text class="home-kicker">VK / UNICLOUD X</text>
+        <text class="home-title">uni-app x 模板</text>
+        <text class="home-lede">登录、云函数、组件和主题已经接好，直接写业务。</text>
+
+        <view class="home-actions">
+          <button v-if="demoEnabled" class="home-button home-button-primary" hover-class="home-button-hover" @click="openDemo">
+            进入演示
+          </button>
+          <button class="home-button" hover-class="home-button-hover" @click="openLogin">
+            登录 / 注册
+          </button>
+          <text class="home-docs" hover-class="home-docs-hover" @click="openDocs">组件文档 ↗</text>
+        </view>
       </view>
 
-      <view class="home-panel">
-        <button v-if="demoEnabled" class="entry-button" hover-class="entry-button-hover" @click="openDemo">
-          打开演示区
-        </button>
-        <button class="entry-button entry-button-secondary" hover-class="entry-button-hover" @click="openLogin">
-          登录 / 注册
-        </button>
+      <view v-if="demoEnabled" class="home-list">
+        <text class="home-list-title">内置示例</text>
 
-        <view class="home-note">
-          <text class="home-note-title">演示与真实项目分开</text>
-          <text class="home-note-body">演示代码只在 pages/demo；删除时执行 npm run demo:remove，不会动登录、注销和业务页面。</text>
+        <view class="home-route" hover-class="home-route-hover" @click="openFlow">
+          <text class="home-route-index">01</text>
+          <view class="home-route-copy">
+            <text class="home-route-title">业务闭环</text>
+            <text class="home-route-desc">登录、表单、反馈、状态</text>
+          </view>
+          <text class="home-route-arrow">›</text>
         </view>
 
-        <theme-switcher class="home-theme" />
+        <view class="home-route" hover-class="home-route-hover" @click="openDesign">
+          <text class="home-route-index">02</text>
+          <view class="home-route-copy">
+            <text class="home-route-title">组件与设计</text>
+            <text class="home-route-desc">uvx-ui 与 4 套设计系统</text>
+          </view>
+          <text class="home-route-arrow">›</text>
+        </view>
 
-        <text class="caption">单 router · uni-id · Pinia · Agent 工作流</text>
+        <view class="home-route" hover-class="home-route-hover" @click="openRequest">
+          <text class="home-route-index">03</text>
+          <view class="home-route-copy">
+            <text class="home-route-title">工程能力</text>
+            <text class="home-route-desc">云函数、CLI、Agent 文档</text>
+          </view>
+          <text class="home-route-arrow">›</text>
+        </view>
       </view>
-    </view>
+
+      <view v-else class="home-list">
+        <text class="home-list-title">开始之前</text>
+        <view class="home-step">
+          <text class="home-route-index">01</text>
+          <view class="home-route-copy">
+            <text class="home-route-title">配置云空间</text>
+            <text class="home-route-desc">关联支付宝云，上传 router 与数据库</text>
+          </view>
+        </view>
+        <view class="home-step">
+          <text class="home-route-index">02</text>
+          <view class="home-route-copy">
+            <text class="home-route-title">确认登录</text>
+            <text class="home-route-desc">注册、登录，确认能回到首页</text>
+          </view>
+        </view>
+        <view class="home-step">
+          <text class="home-route-index">03</text>
+          <view class="home-route-copy">
+            <text class="home-route-title">写业务</text>
+            <text class="home-route-desc">页面放 pages，云函数走 router</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="home-list home-pages">
+        <text class="home-list-title">真实页面</text>
+        <view class="home-page-row" hover-class="home-page-row-hover" @click="openLogin">
+          <text class="home-page-title">登录 / 注册</text>
+          <text class="home-page-arrow">›</text>
+        </view>
+        <view v-if="demoEnabled" class="home-page-row" hover-class="home-page-row-hover" @click="openPage('/pages/demo/feedback/feedback')">
+          <text class="home-page-title">意见反馈</text>
+          <text class="home-page-arrow">›</text>
+        </view>
+        <view class="home-page-row" hover-class="home-page-row-hover" @click="openPage('/pages/closeAccount/closeAccount')">
+          <text class="home-page-title">账号注销与恢复</text>
+          <text class="home-page-arrow">›</text>
+        </view>
+      </view>
+
+      <text class="home-footnote">演示可一键移除：npm run demo:remove</text>
+    </scroll-view>
   </view>
 </template>
 
@@ -37,9 +102,45 @@
 
   const { themeClass } = useTheme();
   const demoEnabled = DEMO_ENABLED;
+  const DOCS_URL = 'https://www.uvxui.cn/';
 
-  const openDemo = () => vk.navigateTo('/pages/demo/index/index');
-  const openLogin = () => vk.navigateTo('/pages/login/index/index');
+  function openDemo() {
+    vk.navigateTo('/pages/demo/index/index');
+  }
+
+  function openLogin() {
+    vk.navigateTo('/pages/login/index/index');
+  }
+
+  function openFlow() {
+    vk.navigateTo('/pages/login/index/index');
+  }
+
+  function openDesign() {
+    vk.navigateTo('/pages/demo/design/design');
+  }
+
+  function openRequest() {
+    vk.navigateTo('/pages/demo/request/request');
+  }
+
+  function openPage(path) {
+    vk.navigateTo(path);
+  }
+
+  function openDocs() {
+    // #ifdef H5
+    window.open(DOCS_URL, '_blank');
+    // #endif
+    // #ifndef H5
+    uni.setClipboardData({
+      data: DOCS_URL,
+      success: () => {
+        uni.showToast({ title: '文档链接已复制', icon: 'none' });
+      },
+    });
+    // #endif
+  }
 </script>
 
 <style>
@@ -48,129 +149,174 @@
     height: 100%;
     background-color: var(--color-surface);
   }
-  .home-content {
-    box-sizing: border-box;
-    padding: 56px 24px 40px;
+  .home-scroll {
+    flex: 1;
   }
-  .home-eyebrow {
+  .home-content {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 72px 24px 0;
+    box-sizing: border-box;
+  }
+  .home-kicker {
+    font-family: var(--font-mono);
     font-size: 12px;
-    font-weight: bold;
     letter-spacing: 2px;
     color: var(--color-muted);
-    margin-bottom: 28px;
+    margin-bottom: 20px;
   }
-  .logo {
-    width: 72px;
-    height: 72px;
-    margin-bottom: 22px;
-    border-radius: 8px;
-  }
-  .title {
-    font-size: 34px;
+  .home-title {
+    font-size: 42px;
+    line-height: 50px;
     font-weight: bold;
     color: var(--color-ink);
     margin-bottom: 10px;
   }
-  .description {
-    font-size: 16px;
-    line-height: 24px;
+  .home-lede {
+    max-width: 520px;
+    font-size: 17px;
+    line-height: 28px;
     color: var(--color-muted);
-    margin-bottom: 30px;
   }
-  .entry-button {
-    width: 100%;
-    margin: 0 0 10px;
-    border-radius: 10px;
-    background-color: var(--main-color, var(--color-ink)) !important;
-    color: var(--color-on-accent) !important;
-    font-size: 16px;
+  .home-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 28px;
   }
-  .entry-button-secondary {
-    background-color: var(--color-surface) !important;
-    color: var(--color-ink) !important;
+  .home-button {
+    height: 46px;
+    margin: 0 10px 10px 0;
+    padding: 0 22px;
+    border-radius: var(--radius-sm);
     border-width: 1px;
     border-style: solid;
-    border-color: var(--color-border) !important;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 44px;
   }
-  .entry-button-hover {
+  .home-button-primary {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .home-button-hover {
     opacity: 0.78;
   }
-  .home-note {
-    margin-top: 28px;
-    padding: 14px 16px;
-    border-left-width: 3px;
-    border-left-style: solid;
-    border-left-color: var(--color-ink);
+  .home-docs {
+    padding: 10px 4px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--color-muted);
+    text-decoration: underline;
+  }
+  .home-docs-hover {
+    opacity: 0.65;
+  }
+  .home-list {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
+  }
+  .home-list-title {
+    display: block;
+    padding: 42px 0 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+  .home-route,
+  .home-step,
+  .home-page-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-height: 58px;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--color-border);
+    box-sizing: border-box;
+  }
+  .home-route-hover,
+  .home-page-row-hover {
     background-color: var(--color-soft);
   }
-  .home-note-title {
-    font-size: 14px;
+  .home-route-index {
+    width: 44px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .home-route-copy {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 0;
+  }
+  .home-route-title {
+    font-size: 17px;
     font-weight: bold;
     color: var(--color-ink);
-    margin-bottom: 5px;
+    margin-bottom: 3px;
   }
-  .home-note-body {
-    font-size: 14px;
-    line-height: 22px;
-    color: var(--color-muted);
-  }
-  .home-theme {
-    margin-top: 24px;
-  }
-  .caption {
+  .home-route-desc {
     font-size: 13px;
-    line-height: 22px;
+    line-height: 20px;
     color: var(--color-muted);
-    margin-top: 26px;
+  }
+  .home-route-arrow,
+  .home-page-arrow {
+    margin-left: 14px;
+    font-size: 22px;
+    color: var(--color-muted);
+  }
+  .home-page-title {
+    flex: 1;
+    font-size: 15px;
+    color: var(--color-ink);
+  }
+  .home-footnote {
+    display: block;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 24px 56px;
+    box-sizing: border-box;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-muted);
   }
 
   @media (min-width: 900px) {
-    .home-page {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: flex-start;
-    }
     .home-content {
-      display: flex;
-      flex: 1;
-      flex-direction: row;
-      align-items: center;
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 64px 32px;
+      padding: 96px 32px 0;
     }
-    .home-hero {
-      flex: 1.1;
-      min-width: 0;
+    .home-list {
+      padding: 0 32px;
     }
-    .home-panel {
-      flex: 0.9;
-      min-width: 0;
-      margin-left: 56px;
-      padding: 24px;
-      border-radius: 18px;
-      background-color: var(--color-soft);
+    .home-footnote {
+      padding-left: 32px;
+      padding-right: 32px;
     }
-    .title {
-      font-size: 48px;
-      line-height: 56px;
+    .home-title {
+      font-size: 56px;
+      line-height: 64px;
     }
-    .description {
-      max-width: 560px;
+    .home-lede {
       font-size: 18px;
-      line-height: 28px;
+      line-height: 30px;
     }
-    .logo {
-      width: 88px;
-      height: 88px;
-    }
-    .home-theme {
-    margin-top: 24px;
-  }
-  .caption {
-      margin-top: 18px;
+    .home-route,
+    .home-step,
+    .home-page-row {
+      min-height: 64px;
     }
   }
 </style>

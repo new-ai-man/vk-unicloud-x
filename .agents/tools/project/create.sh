@@ -7,14 +7,17 @@ TEMPLATE_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 usage() {
   cat <<'EOF'
-用法：bash .agents/tools/project/create.sh <目标目录> [--name 项目名] [--design 设计系统] [--force]
+用法：bash .agents/tools/project/create.sh <目标目录> [--name 项目名] [--design 设计系统] [--demo] [--force]
 
 示例：
   bash .agents/tools/project/create.sh ../my-vk-app
   bash .agents/tools/project/create.sh ../my-app --design product-console
+  bash .agents/tools/project/create.sh ../my-app --demo
   bash .agents/tools/project/create.sh /Users/me/HBuilderProjects/my-vk-app --name my-vk-app
 
 行为：
+  - 默认生成干净项目：移除 pages/demo 与 78 个 uvx-ui 官方示例
+  - --demo：保留演示页和官方示例
   - 复制模板（排除 .git、unpackage、node_modules、.tmp、本地配置和验收报告）
   - 应用设计系统（字体/密度/圆角/布局 + 主题色）
   - 把 AGENTS.md 环境块改写成新项目的绝对路径
@@ -29,6 +32,7 @@ TARGET=""
 NAME=""
 DESIGN=""
 FORCE=0
+DEMO=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
@@ -38,6 +42,8 @@ while [ $# -gt 0 ]; do
     --design)
       [ $# -ge 2 ] || { printf 'ERROR: --design 需要参数\n' >&2; exit 2; }
       DESIGN="$2"; shift 2 ;;
+    --demo) DEMO=1; shift ;;
+    --no-demo) DEMO=0; shift ;;
     --force) FORCE=1; shift ;;
     -*) printf 'ERROR: 未知参数 %s\n' "$1" >&2; usage >&2; exit 2 ;;
     *)
@@ -100,12 +106,20 @@ rsync -a \
   --exclude='cli/' \
   --exclude='unpackage/' \
   --exclude='node_modules/' \
+  --exclude='__pycache__/' \
+  --exclude='*.pyc' \
   --exclude='.DS_Store' \
   --exclude='.agents/config.local.json' \
   --exclude='.agents/evals/runs/' \
   "$TEMPLATE_ROOT/" "$TARGET/"
 
-printf '== 2/4 应用设计系统 ==\n'
+printf '== 2/4 整理演示与设计系统 ==\n'
+if [ "$DEMO" -eq 0 ]; then
+  command -v node >/dev/null || { printf 'ERROR: 需要 Node.js 来清理演示\n' >&2; exit 2; }
+  node "$TARGET/.agents/tools/project/remove-demo.js" --root "$TARGET"
+else
+  printf '保留演示页与官方示例（--demo）\n'
+fi
 if [ -n "$DESIGN" ]; then
   bash "$TARGET/.agents/tools/project/design.sh" use "$DESIGN"
 else

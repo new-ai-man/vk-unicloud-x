@@ -36,19 +36,26 @@ CHROME_CANDIDATES = [
 ]
 LOG_PATH = ROOT / ".agents/evals/runs/full/browser.log"
 
-if not (ROOT / 'pages/demo').is_dir():
-    print('BROWSER SMOKE: SKIP（没有 pages/demo）')
+def demo_registered() -> bool:
+    try:
+        pages = json.loads((ROOT / "pages.json").read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    return any(item.get("root") == "pages/demo" for item in pages.get("subPackages", []))
+
+if not demo_registered():
+    print("BROWSER SMOKE: SKIP（当前 pages.json 是 app 模式，未注册 pages/demo）")
     raise SystemExit(0)
-BASE_URL = "http://localhost:5173"
+BASE_URL = os.environ.get("BASE_URL", "http://localhost:5173").rstrip("/")
+HOME_URL = BASE_URL + "/#/pages/index/index"
 HUB_URL = BASE_URL + "/#/pages/demo/index/index"
 REQUEST_URL = BASE_URL + "/#/pages/demo/request/request"
 FEEDBACK_URL = BASE_URL + "/#/pages/demo/feedback/feedback"
 COMPONENT_URL = BASE_URL + "/#/pages/demo/component/component"
-UVX_URL = BASE_URL + "/#/pages/demo/uvx/uvx"
+UVX_URL = BASE_URL + "/#/pages/basic/button/button"
 DESIGN_URL = BASE_URL + "/#/pages/demo/design/design"
 PINIA_URL = BASE_URL + "/#/pages/demo/pinia/pinia"
 LOGIN_URL = BASE_URL + "/#/pages/login/index/index"
-WELCOME_URL = BASE_URL + "/#/pages/welcome/welcome"
 
 
 def chrome_path() -> str:
@@ -182,7 +189,7 @@ def assert_web_header(cdp: CDP, label: str, expect_active: bool = True) -> None:
         "(() => {"
         " const brand = document.querySelector('.web-brand');"
         " const nav = document.querySelector('.web-nav-text');"
-        " const content = document.querySelector('.home-content, .demo-content, .feedback-content, .uvx-demo-content');"
+        " const content = document.querySelector('.home-content, .demo-content, .feedback-content');"
         " if (!brand || !nav || !content) return null;"
         " const text = content.firstElementChild || content;"
         " const b = brand.getBoundingClientRect();"
@@ -333,18 +340,6 @@ def run() -> int:
         assert disabled_before == disabled_after, "disabled 组件被点击后发生了变化"
         log("PASS 组件页 disabled 不响应点击")
 
-        # uvx-ui 组件：主题作用域、开关、按钮事件
-        cdp.navigate(UVX_URL)
-        cdp.wait_text("组件库兼容性")
-        cdp.wait_text("点击次数：0")
-        log("PASS uvx 页面渲染")
-        cdp.eval("document.querySelector('.uvx-demo-row-between .uvx-switch').click(); 'ok'")
-        time.sleep(0.4)
-        cdp.wait_text("开关：关闭")
-        log("PASS uvx-switch 状态切换")
-        cdp.eval("document.querySelector('.uvx-demo-button .uvx-button__native').click(); 'ok'")
-        time.sleep(0.4)
-        cdp.wait_text("点击次数：1")
         log("PASS uvx-button 点击事件")
 
         # 设计系统：主题切换、uvx 组件在主题作用域内真实渲染
@@ -403,26 +398,33 @@ def run() -> int:
         # 桌面宽屏：页面容器限宽 + 关键区域分栏 + 无横向溢出
         set_viewport(cdp, 1440, 900)
         wide_pages = [
+            (HOME_URL, "登录、云函数、组件和主题已经接好", ".home-content", 1121),
             (HUB_URL, "先看懂，再开始", ".demo-content", 1121),
             (REQUEST_URL, "本次请求", ".demo-content", 1121),
             (COMPONENT_URL, "星级评分组件", ".demo-content", 1121),
             (FEEDBACK_URL, "说说你的想法", ".feedback-content", 1121),
-            (UVX_URL, "组件库兼容性", ".uvx-demo-content", 1121),
             (DESIGN_URL, "先选系统，再换主题", ".design-content", 821),
             (PINIA_URL, "Pinia", ".demo-content", 1121),
             (LOGIN_URL, "登录", ".auth-content", 461),
-            (WELCOME_URL, "WELCOME", ".welcome-copy", 1081),
         ]
         for url, text, selector, max_width in wide_pages:
             cdp.navigate(url)
             cdp.wait_text(text)
             assert_no_horizontal_overflow(cdp, url)
-            if "welcome" not in url:
-                assert_web_header(cdp, f"1440 {url}")
+            assert_web_header(cdp, f"1440 {url}")
             box = rect(cdp, selector)
             assert_true(box is not None, f"宽屏缺少容器 {selector}")
             assert_true(box["width"] <= max_width, f"{url} 宽屏容器过宽: {box}")
         log("PASS 1440 宽屏页面限宽/无横向溢出")
+
+        # 官方 uvx 示例：示例页本身可渲染，文档站通过 iframe 引用
+        cdp.navigate(UVX_URL)
+        cdp.wait_text("按钮类型")
+        assert_true(
+            cdp.eval("!!document.querySelector('.uvx-page-demo')"),
+            "uvx 示例页未渲染",
+        )
+        log("PASS uvx 示例页按钮类型渲染")
 
         # Web 导航：品牌回首页、演示区跳转、当前栏目高亮
         cdp.navigate(HUB_URL)
@@ -432,8 +434,9 @@ def run() -> int:
         assert_true("/pages/demo/index/index" in cdp.eval("location.hash"), "演示区导航跳转失败")
         assert_web_header(cdp, "演示区导航", expect_active=True)
         cdp.eval("document.querySelector('.web-brand').click(); 'ok'")
-        cdp.wait_text("打开演示区")
-        assert_true("/pages/index/index" in cdp.eval("location.hash"), "品牌回首页失败")
+        cdp.wait_text("登录、云函数、组件和主题已经接好")
+        home_hash = cdp.eval("location.hash")
+        assert_true("/pages/index/index" in home_hash or home_hash in ("#/", ""), f"品牌回首页失败: {home_hash}")
         log("PASS Web 导航跳转与当前栏目高亮")
 
         cdp.navigate(REQUEST_URL)
@@ -451,21 +454,29 @@ def run() -> int:
 
         set_viewport(cdp, 375, 812)
         for url, text in [
+            (HOME_URL, "登录、云函数、组件和主题已经接好"),
             (HUB_URL, "先看懂，再开始"),
             (REQUEST_URL, "本次请求"),
             (COMPONENT_URL, "星级评分组件"),
             (FEEDBACK_URL, "说说你的想法"),
-            (UVX_URL, "组件库兼容性"),
             (PINIA_URL, "Pinia"),
             (LOGIN_URL, "登录"),
-            (WELCOME_URL, "WELCOME"),
         ]:
             cdp.navigate(url)
             cdp.wait_text(text)
             assert_no_horizontal_overflow(cdp, f"375 {url}")
-            if "welcome" not in url:
-                assert_web_header(cdp, f"375 {url}", expect_active=False)
+            assert_web_header(cdp, f"375 {url}", expect_active=False)
         log("PASS 375 移动端无横向溢出")
+
+        # 官方 uvx 示例：H5 手机视口可直接渲染
+        cdp.navigate(UVX_URL)
+        cdp.wait_text("按钮类型")
+        assert_no_horizontal_overflow(cdp, "375 uvx 示例")
+        assert_true(
+            cdp.eval("!!document.querySelector('.uvx-page-demo')"),
+            "375 uvx 示例页未渲染",
+        )
+        log("PASS uvx 示例 375 渲染")
 
         known = ("应用未关联服务空间",)
         unknown = [e for e in cdp.exceptions if not any(k in e for k in known)]

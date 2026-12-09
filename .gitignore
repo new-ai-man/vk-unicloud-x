@@ -9,6 +9,9 @@ node_modules/
 
 # Build output
 unpackage/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+docs/.env.local
 
 # Tool caches
 .vite/

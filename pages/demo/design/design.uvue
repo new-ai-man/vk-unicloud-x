@@ -68,6 +68,9 @@
           </uvx-cell-group>
 
           <text class="design-action">{{ action }}</text>
+          <view class="design-docs-row">
+            <uvx-button plain text="打开完整组件文档" @click="openDocs" />
+          </view>
         </view>
 
         <view class="design-card">
@@ -106,6 +109,21 @@
 
   function setAction(text) {
     action.value = text;
+  }
+
+  function openDocs() {
+    const url = 'https://www.uvxui.cn/';
+    // #ifdef H5
+    window.open(url, '_blank');
+    // #endif
+    // #ifndef H5
+    uni.setClipboardData({
+      data: url,
+      success: () => {
+        uni.showToast({ title: '文档链接已复制', icon: 'none' });
+      },
+    });
+    // #endif
   }
 
   function goBack() {
@@ -303,6 +321,9 @@
     margin-top: 3px;
     font-size: var(--text-caption);
     color: var(--color-muted);
+  }
+  .design-docs-row {
+    margin-top: 14px;
   }
   .design-action {
     display: block;

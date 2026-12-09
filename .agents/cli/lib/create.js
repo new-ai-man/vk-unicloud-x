@@ -20,7 +20,8 @@ function usage() {
 选项：
   --name <名称>   项目显示名（默认取目录名）
   --design <id>   设计系统 id（默认 editorial-ink；用 design.sh list 查看）
-  --no-demo       不包含 pages/demo 演示页面
+  --demo          包含 pages/demo 演示与官方组件示例（默认不包含）
+  --no-demo       兼容旧参数；默认即为不包含演示
   --force         目标目录已存在时删除后重建
   -h, --help      显示帮助
   -v, --version   显示版本
@@ -28,10 +29,11 @@ function usage() {
 示例：
   npx create-vk-unicloud-x my-vk-app
   npx create-vk-unicloud-x my-app --design product-console
-  npx create-vk-unicloud-x ./apps/demo --name demo --no-demo
+  npx create-vk-unicloud-x ./apps/demo --name demo --demo
 
 说明：
-  - 模板内含 .agents/docs 文档快照、.agents/skills、.agents/design-systems、云函数与演示页面。
+  - 默认生成干净业务项目；--demo 才加入 pages/demo 与官方组件示例。
+  - 模板内含 .agents/docs 文档快照、.agents/skills、.agents/design-systems 与云函数。
   - 设计系统决定字体、密度、圆角、布局和 UVX 组件配色；创建后仍可用 design.sh 切换。
   - 创建后请用 HBuilderX 打开目录，并先绑定 uniCloud 服务空间。
   - 不会自动执行 npm install / 部署云函数 / 写生产数据库。
@@ -39,7 +41,7 @@ function usage() {
 }
 
 function parseArgs(argv) {
-  const out = { force: false, help: false, version: false, noDemo: false };
+  const out = { force: false, help: false, version: false, demo: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '-h' || arg === '--help') {
@@ -48,8 +50,11 @@ function parseArgs(argv) {
       out.version = true;
     } else if (arg === '--force') {
       out.force = true;
+    } else if (arg === '--demo') {
+      out.demo = true;
     } else if (arg === '--no-demo') {
-      out.noDemo = true;
+      // 兼容旧参数；默认就是不含演示。
+      out.demo = false;
     } else if (arg === '--design') {
       i += 1;
       if (!argv[i] || argv[i].startsWith('-')) {
@@ -278,21 +283,57 @@ async function extractTemplate(target, archive) {
   await tar.x({ file: archive, cwd: target, strict: true });
 }
 
+const DEMO_ROOTS = [
+  'pages/demo',
+  'pages/basic',
+  'pages/other',
+  'pages/data',
+  'pages/form',
+  'pages/feedback',
+  'pages/layout',
+  'pages/navigation',
+];
+
 async function removeDemo(target) {
   const pagesPath = path.join(target, 'pages.json');
   const pages = JSON.parse(await fs.readFile(pagesPath, 'utf8'));
+  const roots = new Set(DEMO_ROOTS);
+  if (Array.isArray(pages.pages)) {
+    pages.pages = pages.pages.filter((item) => {
+      const route = String(item && item.path || '');
+      return !DEMO_ROOTS.some((root) => route === root || route.startsWith(`${root}/`));
+    });
+  }
   if (Array.isArray(pages.subPackages)) {
-    pages.subPackages = pages.subPackages.filter((item) => !item || item.root !== 'pages/demo');
+    pages.subPackages = pages.subPackages.filter((item) => item && !roots.has(item.root));
   }
   await fs.writeFile(pagesPath, `${JSON.stringify(pages, null, 2)}\n`, 'utf8');
 
-  const demoConfigPath = path.join(target, 'config', 'demo.js');
   await fs.writeFile(
-    demoConfigPath,
-    "// 创建时使用了 --no-demo；保留这个开关，避免首页继续显示演示入口。\nexport const DEMO_ENABLED = false;\n",
+    path.join(target, 'config', 'demo.js'),
+    "// 干净项目不包含演示区。\nexport const DEMO_ENABLED = false;\n",
     'utf8',
   );
-  await fs.rm(path.join(target, 'pages', 'demo'), { recursive: true, force: true });
+  for (const root of DEMO_ROOTS) {
+    await fs.rm(path.join(target, root), { recursive: true, force: true });
+  }
+  await fs.rm(path.join(target, 'docs'), { recursive: true, force: true });
+  await fs.rm(path.join(target, 'config', 'pages.demo.json'), { force: true });
+  await fs.rm(path.join(target, '.agents', 'tools', 'project', 'pages-mode.js'), { force: true });
+
+  await rewriteJson(path.join(target, 'package.json'), (data) => {
+    if (!data.scripts) return;
+    delete data.scripts['pages:app'];
+    delete data.scripts['pages:demo'];
+    delete data.scripts['pages:status'];
+    delete data.scripts['demo:remove'];
+    delete data.scripts['docs:install'];
+    delete data.scripts['docs:dev'];
+    delete data.scripts['docs:build'];
+    if (data.scripts['design:check']) {
+      data.scripts['design:check'] = 'bash .agents/tools/project/design.sh check';
+    }
+  });
 }
 
 async function main(argv) {
@@ -370,7 +411,7 @@ async function main(argv) {
       delete data.homepage;
     });
 
-    if (opts.noDemo) await removeDemo(target);
+    if (!opts.demo) await removeDemo(target);
 
     if (!(await pathExists(path.join(target, '.agents', 'docs')))) {
       throw new Error('模板解压后缺少 .agents/docs');
@@ -385,6 +426,7 @@ async function main(argv) {
  项目名：${displayName}
  包名：${packageName}
  设计：${design.name} (${design.id})
+ 演示：${opts.demo ? '包含（pages/demo + 官方组件示例）' : '不包含（默认干净项目）'}
  云函数：${cloudDirName}/cloudfunctions/${routerName}
  文档：${docsRoot}
 

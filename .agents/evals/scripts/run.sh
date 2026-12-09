@@ -49,8 +49,8 @@ print(f"exit={proc.returncode} 日志: {log}")
 raise SystemExit(proc.returncode)
 PY
 
-if [ ! -d pages/demo ]; then
-  echo '== 4/4 浏览器冒烟（跳过：没有 pages/demo）=='
+if ! python3 -c "import json; d=json.load(open('pages.json')); raise SystemExit(0 if any(x.get('root')=='pages/demo' for x in d.get('subPackages',[])) else 1)"; then
+  echo '== 4/4 浏览器冒烟（跳过：当前是 app 模式，未注册 pages/demo）=='
   echo 'FULL CHECK: PASS'
   exit 0
 fi

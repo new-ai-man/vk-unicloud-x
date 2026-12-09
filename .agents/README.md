@@ -13,7 +13,7 @@
 │   └── vk-dev/               # vk 项目开发流程
 ├── tools/
 │   ├── cloud/                # 云函数可执行脚本
-│   └── project/              # create / design / check-design
+│   └── project/              # create / design / check-design / pages-mode / remove-demo
 ├── cli/                      # npm create-vk-unicloud-x 发布包（不进入模板）
 ├── templates/cloud/          # 新建云函数/页面骨架
 └── evals/                    # 项目级验收场景与报告
@@ -25,7 +25,8 @@
 - 官方文档：`.agents/skills/uni-docs/SKILL.md`
 - 设计系统：`.agents/design-systems/README.md`，当前选择看 `.agents/design-systems/current`
 - 云函数工具：`.agents/tools/cloud/README.md`
-- 新项目：`bash .agents/tools/project/create.sh <目标目录> [--name 项目名] [--design <id>]`
+- 新项目：`bash .agents/tools/project/create.sh <目标目录> [--name 项目名] [--design <id>] [--demo]`（默认干净项目，会移除演示页、官方示例和 `docs/`；`--demo` 保留）
+- 页面模式：`npm run pages:status` / `npm run pages:app` / `npm run pages:demo`
 - 初始化当前项目：`bash .agents/tools/cloud/init.sh`
 - 验收：`bash .agents/evals/scripts/run.sh`
 

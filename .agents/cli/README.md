@@ -8,8 +8,14 @@
 
 - `.agents/`：AI 工作规范、`vk-dev` 技能、文档快照、云函数工具、代码模板
 - `uniCloud-alipay/`：`router` 云函数 + 公共模块
-- `pages/`：欢迎页、演示页、登录/注册/重置密码
+- `pages/`：首页、登录/注册/重置密码，以及真实业务页
 - `uni_modules/vk-unicloud`：vk 3.0.0 客户端与云端模块
+
+默认是干净业务项目：不含 `pages/demo`、78 个 uvx-ui 官方示例和 `docs/` 文档站。想连演示一起生成：
+
+```bash
+npx create-vk-unicloud-x my-vk-app --demo
+```
 
 ## 使用
 
@@ -27,6 +33,12 @@ npm create vk-unicloud-x@latest my-vk-app
 
 ```bash
 npx create-vk-unicloud-x ./apps/demo --name demo
+```
+
+要演示页和 78 个 uvx-ui 官方示例：
+
+```bash
+npx create-vk-unicloud-x my-vk-app --demo
 ```
 
 指定设计系统：

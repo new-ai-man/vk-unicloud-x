@@ -67,7 +67,7 @@ bash .agents/evals/scripts/run.sh
 
 ### 宽屏与兼容性
 
-模板的 Web 版不是把移动端页面直接拉宽：首页、演示区、请求、组件、反馈、Pinia、登录和欢迎页都做了页面级断点。桌面端使用内容最大宽度 + 两/三栏布局，移动端保持单列；没有引入独立桌面应用壳，也没有依赖 uvx 的 `widescreen` 标记（该字段为 `"x"`）。
+模板的 Web 版不是把移动端页面直接拉宽：首页、演示区、请求、组件、反馈、Pinia 和登录页都做了页面级断点。桌面端使用内容最大宽度 + 两/三栏布局，移动端保持单列；没有引入独立桌面应用壳，也没有依赖 uvx 的 `widescreen` 标记（该字段为 `"x"`）。
 
 Web、手机 H5、微信小程序和 App 统一使用 `components/web-header`：左侧品牌、中间栏目、右侧框架标识，当前栏目有下划线；`pages.json` 的 `globalStyle.navigationStyle` 设为 `custom`，不再显示原生导航。微信小程序下自动读取状态栏高度，并给右侧胶囊留出安全区；不需要该栏时可整体移除。
 
@@ -83,11 +83,23 @@ H5 页面调用 `uniCloud` 云函数时，浏览器会按来源域名做跨域�
 
 官方说明：[uni-app x 跨域](https://doc.dcloud.net.cn/uni-app-x/tutorial/CORS.html)。
 
-`pages/demo/uvx/uvx.uvue` 是组件兼容性实测页，覆盖主题作用域、开关、按钮事件和组件渲染。运行：
+`pages/basic`、`pages/form` 等目录是 uvx-ui 官方 78 个真实示例页（demo 模式才注册）；`docs/` 是 VitePress 组件文档，组件页通过 iframe 指向本地 H5 示例，和 uvx-ui 官方文档同构。先启动 H5，再启动文档站：
 
 ```bash
-npm test                      # 静态 + 云函数 + pages.json 门禁
+# 终端 1：HBuilderX 运行到浏览器，默认 http://localhost:5173
+# 终端 2：
+npm run docs:install   # 首次
+npm run docs:dev       # http://localhost:5175
+```
+
+如果 H5 端口不是 5173，在 `docs/.env.local` 写 `VITE_H5_BASE_URL=http://localhost:<端口>/`。文档站单独构建：`npm run docs:build`，产物在 `docs/.vitepress/dist`。
+
+验收命令：
+
+```bash
+npm test                      # 静态 + 云函数 + pages.json + 设计系统门禁
 npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与交互
+cd docs && npm run build      # 文档站构建
 ```
 
 ## 目录
@@ -95,8 +107,10 @@ npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与�
 ```text
 .
 ├── .agents/                  # Agent 规范、技能、文档快照、设计系统、脚本、验收
-├── pages/                    # 欢迎页、首页、登录、注销等真实页面
-├── pages/demo/               # 演示区：请求、Pinia、组件、反馈、uvx、设计系统（可一键删除）
+├── pages/                    # 首页、登录、注销等真实页面
+├── pages/demo/               # 自写导览、请求、Pinia、组件、反馈、设计系统（默认不注册）
+├── pages/basic/ … navigation/ # uvx-ui 官方真实示例页（78 个）
+├── docs/                     # VitePress 组件文档，iframe 指向本地 H5 示例
 ├── config/                   # 演示开关等项目配置
 ├── common/                   # 设计 token、主题运行时与公共工具
 ├── store/                    # Pinia 状态
@@ -109,21 +123,25 @@ npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与�
 └── package.json
 ```
 
-## 演示区
+## 演示与真实项目
 
-演示集中在一个子包 `pages/demo`，入口在首页。删除时执行：
-
-```bash
-npm run demo:remove
-```
-
-脚本会删除 `pages/demo`、从 `pages.json` 移除子包，并把 `config/demo.js` 的 `DEMO_ENABLED` 设为 `false`；登录、注册、注销等真实页面不受影响。
-
-新建项目时也可以直接不要演示：
+`pages/demo`、`pages/basic` 到 `pages/navigation` 是演示资产，默认 **app 模式不注册**，不会进入构建。想体验组件时切到 demo 模式：
 
 ```bash
-npx create-vk-unicloud-x my-app --no-demo
+npm run pages:status   # 看当前模式
+npm run pages:demo     # 注册演示页 + 78 个官方示例
+npm run pages:app      # 回到干净项目（代码仍在磁盘，只是不注册）
 ```
+
+`pages/demo` 是自写的导览、请求、Pinia、组件、反馈、设计系统示例；78 个官方示例只作为文档站的 iframe 素材，不从 App 内跳转。
+
+新建项目默认就是干净项目；需要演示时加 `--demo`：
+
+```bash
+npx create-vk-unicloud-x my-app --demo
+```
+
+如果创建时想要演示，用 `--demo`；默认就是干净项目。
 
 ## 与上游的关系
 

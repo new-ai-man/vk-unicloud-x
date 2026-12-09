@@ -10,7 +10,9 @@ cd "$ROOT"
 
 FAIL=0
 DEMO_PRESENT=0
-[ -d pages/demo ] && DEMO_PRESENT=1
+if [ -f pages.json ] && python3 -c "import json; d=json.load(open('pages.json')); raise SystemExit(0 if any(x.get('root')=='pages/demo' for x in d.get('subPackages',[])) else 1)" 2>/dev/null; then
+  DEMO_PRESENT=1
+fi
 pass() { printf '  PASS  %s\n' "$1"; }
 warn() { printf '  WARN  %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; FAIL=1; }
@@ -41,11 +43,16 @@ if [ "$DEMO_PRESENT" = 1 ]; then
   check_file pages/demo/pinia/pinia.uvue
   check_file pages/demo/pinia/sync.uvue
   check_file pages/demo/feedback/feedback.uvue
-  check_file pages/demo/uvx/uvx.uvue
   check_file pages/demo/design/design.uvue
-  check_contains pages/demo/uvx/uvx.uvue 'uvx-page' 'uvx 页面根'
-  check_contains pages/demo/uvx/uvx.uvue 'uvx-button' 'uvx 按钮'
-  check_contains pages/demo/uvx/uvx.uvue 'uvx-switch' 'uvx 开关'
+  check_file pages/basic/button/button.uvue
+  check_file pages/form/input/input.uvue
+  check_file pages/feedback/toast/toast.uvue
+  check_file common/demo.scss
+  check_file docs/components/button.md
+  check_file docs/.vitepress/theme/components/h5-demo.vue
+  check_contains docs/.vitepress/theme/components/h5-demo.vue 'VITE_H5_BASE_URL' '文档 iframe 地址'
+  check_contains docs/.vitepress/config.ts 'port: 5175' '文档端口'
+  check_contains pages.json '"root": "pages/basic"' 'uvx 基础示例分包'
   if python3 - <<'PY'
 import json
 from pathlib import Path
@@ -74,7 +81,6 @@ PY
   check_contains common/css/themes.css '.mode-dark' '暗色变量覆盖'
   check_contains App.uvue 'initThemeMode' '启动时初始化明暗模式'
   check_contains pages/index/index.uvue 'themeClass' '首页主题绑定'
-  check_contains pages/index/index.uvue 'theme-switcher' '首页主题切换'
   check_contains pages/demo/design/design.uvue 'themeClass' '设计页主题绑定'
   check_contains pages/demo/design/design.uvue 'uvx-button' '设计页 uvx 按钮'
   check_contains pages/demo/design/design.uvue 'uvx-switch' '设计页 uvx 开关'
@@ -93,7 +99,6 @@ PY
     pages/demo/pinia/sync.uvue \
     pages/demo/component/component.uvue \
     pages/demo/feedback/feedback.uvue \
-    pages/demo/uvx/uvx.uvue \
     pages/demo/design/design.uvue \
     pages/login/index/index.uvue \
     pages/login/register/register.uvue \
@@ -157,7 +162,7 @@ import json
 from pathlib import Path
 
 pages = json.loads(Path('pages.json').read_text(encoding='utf-8'))
-expected = {'index/index', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'uvx/uvx', 'design/design'}
+expected = {'index/index', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'design/design'}
 roots = {p.get('root'): {x.get('path') for x in p.get('pages', [])} for p in pages.get('subPackages', [])}
 missing = expected - roots.get('pages/demo', set())
 if missing:
