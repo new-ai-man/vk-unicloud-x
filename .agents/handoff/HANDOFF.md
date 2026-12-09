@@ -1,8 +1,8 @@
 ---
 status: done
-updated: 2026-12-10T01:52:36+0800
+updated: 2026-12-10T01:56:31+0800
 branch: main
-base_commit: b8fbac3
+base_commit: 5a2b6a2
 next: "无"
 ---
 
@@ -10,13 +10,13 @@ next: "无"
 
 ## 目标 / 非目标
 
-无。上一任务已归档到 `.agents/handoff/archive/20261210-015236-handoff-v2.md`。
+无。上一任务已归档到 `.agents/handoff/archive/20261210-015631-stale-check.md`。
 
 ## 当前状态
 
-- 更新时间：2026-12-10 01:52
+- 更新时间：2026-12-10 01:56
 - 分支：main
-- 最近提交：b8fbac3 chore: 新增项目级 handoff v2 交接机制
+- 最近提交：5a2b6a2 fix: 收敛 handoff stale 过期判断
 - 工作区：归档提交后为 clean
 - 能否运行：`npm test` 与 `npm run handoff:check` PASS
 
@@ -31,7 +31,7 @@ next: "无"
 ## 改动文件
 
 ```text
-.agents/handoff/archive/20261210-015236-handoff-v2.md
+.agents/handoff/archive/20261210-015631-stale-check.md
 ```
 
 ## 验证结果
