@@ -268,7 +268,7 @@ PY
     warnings=0
     failures=0
     echo "status=${status:-未知} base=${base:-未知} head=${head_commit:-未知} dirty=${dirty}"
-    if [ -n "$base" ] && [ "$base" != "无" ] && [ -n "$head_commit" ] && [ "$base" != "$head_commit" ]; then
+    if [ "$status" != "done" ] && [ -n "$base" ] && [ "$base" != "无" ] && [ -n "$head_commit" ] && [ "$base" != "$head_commit" ]; then
       echo "WARN 交接基于 ${base}，当前 HEAD 是 ${head_commit}，确认是否需要更新" >&2
       warnings=1
     fi
