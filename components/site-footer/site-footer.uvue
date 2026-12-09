@@ -8,7 +8,6 @@
       <view class="site-footer-links">
         <text class="site-footer-link" @click="go('/pages-template/vk/docs/index')">{{ t('footer.docs') }}</text>
         <text class="site-footer-link" @click="go('/pages-template/vk/docs/components')">{{ t('footer.components') }}</text>
-        <text class="site-footer-link" @click="go('/pages-template/vk/demo/index/index')">{{ t('footer.demo') }}</text>
         <text class="site-footer-meta">{{ t('footer.license') }}</text>
       </view>
     </view>

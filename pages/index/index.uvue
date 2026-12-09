@@ -8,85 +8,25 @@
         <text class="home-lede">{{ t('home.hero.lede') }}</text>
 
         <view class="home-actions">
-          <button v-if="demoEnabled" class="home-button home-button-primary" hover-class="home-button-hover" @click="openDocs">
+          <button
+            v-if="demoEnabled"
+            class="home-button home-button-primary"
+            hover-class="home-button-hover"
+            @click="openDocs"
+          >
             {{ t('home.hero.primary') }}
           </button>
           <button v-if="demoEnabled" class="home-button" hover-class="home-button-hover" @click="openComponents">
             {{ t('home.hero.secondary') }}
           </button>
-          <button v-if="!demoEnabled" class="home-button home-button-primary" hover-class="home-button-hover" @click="openLogin">
+          <button
+            v-if="!demoEnabled"
+            class="home-button home-button-primary"
+            hover-class="home-button-hover"
+            @click="openLogin"
+          >
             {{ t('nav.login') }}
           </button>
-          <view v-if="demoEnabled" class="home-demo-link" hover-class="home-demo-link-hover" @click="openDemo">
-            <text class="home-demo-link-text">{{ t('nav.demo') }}</text>
-          </view>
-        </view>
-      </view>
-
-      <view v-if="demoEnabled" class="home-section">
-        <text class="home-section-title">{{ t('home.features.title') }}</text>
-        <view class="home-features">
-          <view v-for="item in features" :key="item.title" class="home-feature">
-            <text class="home-feature-title">{{ t(item.title) }}</text>
-            <text class="home-feature-desc">{{ t(item.desc) }}</text>
-          </view>
-        </view>
-      </view>
-
-      <view v-if="demoEnabled" class="home-section">
-        <text class="home-section-title">{{ t('home.entries.title') }}</text>
-        <view class="home-entries">
-          <view class="home-entry" hover-class="home-entry-hover" @click="openDocs">
-            <view class="home-entry-copy">
-              <text class="home-entry-title">{{ t('home.entry.guides.title') }}</text>
-              <text class="home-entry-desc">{{ t('home.entry.guides.desc', { count: guideCount }) }}</text>
-            </view>
-            <text class="home-entry-arrow">›</text>
-          </view>
-          <view class="home-entry" hover-class="home-entry-hover" @click="openComponents">
-            <view class="home-entry-copy">
-              <text class="home-entry-title">{{ t('home.entry.components.title') }}</text>
-              <text class="home-entry-desc">{{ t('home.entry.components.desc', { count: componentCount }) }}</text>
-            </view>
-            <text class="home-entry-arrow">›</text>
-          </view>
-          <view class="home-entry" hover-class="home-entry-hover" @click="openDemo">
-            <view class="home-entry-copy">
-              <text class="home-entry-title">{{ t('home.entry.demo.title') }}</text>
-              <text class="home-entry-desc">{{ t('home.entry.demo.desc') }}</text>
-            </view>
-            <text class="home-entry-arrow">›</text>
-          </view>
-        </view>
-      </view>
-
-      <view v-if="demoEnabled" class="home-section home-section-last">
-        <text class="home-section-title">{{ t('home.quick.title') }}</text>
-        <view class="home-steps">
-          <view v-for="(step, index) in steps" :key="step.title" class="home-step">
-            <text class="home-step-index">{{ index + 1 }}</text>
-            <view class="home-step-copy">
-              <text class="home-step-title">{{ t(step.title) }}</text>
-              <text class="home-step-desc">{{ t(step.desc) }}</text>
-            </view>
-          </view>
-        </view>
-        <view class="home-code">
-          <text class="home-code-text" :selectable="true">{{ t('home.quick.command') }}</text>
-        </view>
-      </view>
-
-      <view v-else class="home-section home-section-last">
-        <text class="home-section-title">{{ t('home.app.title') }}</text>
-        <text class="home-app-lede">{{ t('home.app.lede') }}</text>
-        <view class="home-steps">
-          <view v-for="(step, index) in appSteps" :key="step.title" class="home-step">
-            <text class="home-step-index">{{ index + 1 }}</text>
-            <view class="home-step-copy">
-              <text class="home-step-title">{{ t(step.title) }}</text>
-              <text class="home-step-desc">{{ t(step.desc) }}</text>
-            </view>
-          </view>
         </view>
       </view>
 
@@ -100,7 +40,6 @@
   import { useTheme } from '@/common/theme';
   import { usePageWindowSize, useWindowSize } from '@/common/layout';
   import { DEMO_ENABLED } from '@/config/demo.js';
-  import { DOC_CATALOG } from '@/common/docs/catalog.js';
 
   const { themeClass } = useTheme();
   const { windowClass } = useWindowSize();
@@ -108,26 +47,6 @@
   usePageWindowSize();
 
   const demoEnabled = DEMO_ENABLED;
-  const guideCount = DOC_CATALOG.counts.guides;
-  const componentCount = DOC_CATALOG.counts.components;
-
-  const features = [
-    { title: 'home.feature.cloud.title', desc: 'home.feature.cloud.desc' },
-    { title: 'home.feature.theme.title', desc: 'home.feature.theme.desc' },
-    { title: 'home.feature.docs.title', desc: 'home.feature.docs.desc' },
-  ];
-
-  const steps = [
-    { title: 'home.quick.step1.title', desc: 'home.quick.step1.desc' },
-    { title: 'home.quick.step2.title', desc: 'home.quick.step2.desc' },
-    { title: 'home.quick.step3.title', desc: 'home.quick.step3.desc' },
-  ];
-
-  const appSteps = [
-    { title: 'home.app.step1.title', desc: 'home.app.step1.desc' },
-    { title: 'home.app.step2.title', desc: 'home.app.step2.desc' },
-    { title: 'home.app.step3.title', desc: 'home.app.step3.desc' },
-  ];
 
   function openDocs() {
     uni.navigateTo({ url: '/pages-template/vk/docs/index' });
@@ -135,10 +54,6 @@
 
   function openComponents() {
     uni.navigateTo({ url: '/pages-template/vk/docs/components' });
-  }
-
-  function openDemo() {
-    uni.navigateTo({ url: '/pages-template/vk/demo/index/index' });
   }
 
   function openLogin() {
@@ -194,6 +109,7 @@
     flex-wrap: wrap;
     align-items: center;
     margin-top: 28px;
+    padding-bottom: 72px;
   }
 
   .home-button {
@@ -220,197 +136,6 @@
     opacity: 0.78;
   }
 
-  .home-demo-link {
-    padding: 10px 4px;
-    margin-bottom: 10px;
-    cursor: pointer;
-  }
-
-  .home-demo-link-hover {
-    opacity: 0.65;
-  }
-
-  .home-demo-link-text {
-    font-size: 14px;
-    color: var(--color-muted);
-    text-decoration: underline;
-  }
-
-  .home-section {
-    width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 0 24px;
-    box-sizing: border-box;
-  }
-
-  .home-section-last {
-    padding-bottom: 56px;
-  }
-
-  .home-section-title {
-    display: block;
-    padding: 46px 0 14px;
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--color-ink);
-  }
-
-  .home-features {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-
-  .home-feature {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 16px 0;
-    border-top-width: 1px;
-    border-top-style: solid;
-    border-top-color: var(--color-border);
-  }
-
-  .home-feature-title {
-    display: block;
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--color-ink);
-  }
-
-  .home-feature-desc {
-    display: block;
-    margin-top: 5px;
-    font-size: 13px;
-    line-height: 21px;
-    color: var(--color-muted);
-    max-width: 320px;
-  }
-
-  .home-entries {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-
-  .home-entry {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 18px;
-    margin-bottom: 12px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    border-radius: var(--radius-md);
-    background-color: var(--color-surface);
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    cursor: pointer;
-  }
-
-  .home-entry-hover {
-    background-color: var(--color-soft);
-  }
-
-  .home-entry-copy {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .home-entry-title {
-    display: block;
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--color-ink);
-  }
-
-  .home-entry-desc {
-    display: block;
-    margin-top: 4px;
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--color-muted);
-  }
-
-  .home-entry-arrow {
-    margin-left: 12px;
-    font-size: 22px;
-    color: var(--color-muted);
-  }
-
-  .home-steps {
-    border-top-width: 1px;
-    border-top-style: solid;
-    border-top-color: var(--color-border);
-  }
-
-  .home-step {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    padding: 14px 0;
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-color: var(--color-border);
-  }
-
-  .home-step-index {
-    width: 34px;
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 22px;
-    color: var(--color-muted);
-  }
-
-  .home-step-copy {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .home-step-title {
-    display: block;
-    font-size: 15px;
-    font-weight: bold;
-    color: var(--color-ink);
-  }
-
-  .home-step-desc {
-    display: block;
-    margin-top: 3px;
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--color-muted);
-  }
-
-  .home-code {
-    margin-top: 18px;
-    padding: 14px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-soft);
-  }
-
-  .home-code-text {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 20px;
-    color: var(--color-ink);
-  }
-
-  .home-app-lede {
-    display: block;
-    max-width: 640px;
-    font-size: 15px;
-    line-height: 24px;
-    color: var(--color-muted);
-    margin-bottom: 18px;
-  }
-
   .home-page.is-wide .home-content {
     padding: 88px 32px 0;
   }
@@ -423,18 +148,5 @@
   .home-page.is-wide .home-lede {
     font-size: 18px;
     line-height: 30px;
-  }
-
-  .home-page.is-wide .home-section {
-    padding: 0 32px;
-  }
-
-  .home-page.is-wide .home-feature {
-    width: 33.333%;
-    padding: 18px 24px 18px 0;
-  }
-
-  .home-page.is-wide .home-entry {
-    width: calc(33.333% - 8px);
   }
 </style>

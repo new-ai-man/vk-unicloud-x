@@ -217,6 +217,7 @@ def assert_web_header(cdp: CDP, label: str, expect_active: bool = True) -> None:
         " const n = nav.getBoundingClientRect();"
         " const t = text.getBoundingClientRect();"
         " return { brandLeft: b.left, textLeft: t.left,"
+        " sameRow: Math.abs(b.top - n.top) < b.height,"
         " brandCenter: b.top + b.height / 2, navCenter: n.top + n.height / 2 };"
         "})()"
     )
@@ -225,10 +226,11 @@ def assert_web_header(cdp: CDP, label: str, expect_active: bool = True) -> None:
             abs(align["brandLeft"] - align["textLeft"]) <= 8,
             f"{label}: 品牌与内容左边缘未对齐 ({align})",
         )
-        assert_true(
-            abs(align["brandCenter"] - align["navCenter"]) <= 2,
-            f"{label}: 品牌与导航文字未垂直居中 ({align})",
-        )
+        if align["sameRow"]:
+            assert_true(
+                abs(align["brandCenter"] - align["navCenter"]) <= 2,
+                f"{label}: 品牌与导航文字未垂直居中 ({align})",
+            )
 
 
 def assert_side_by_side(cdp: CDP, main: str, side: str, label: str) -> None:
@@ -441,7 +443,7 @@ def run() -> int:
             cdp.navigate(url)
             cdp.wait_text(text)
             assert_no_horizontal_overflow(cdp, url)
-            assert_web_header(cdp, f"1440 {url}", expect_active=(url != LOGIN_URL))
+            assert_web_header(cdp, f"1440 {url}", expect_active=False)
             box = rect(cdp, selector)
             assert_true(box is not None, f"宽屏缺少容器 {selector}")
             assert_true(box["width"] <= max_width, f"{url} 宽屏容器过宽: {box}")
@@ -456,18 +458,18 @@ def run() -> int:
         )
         log("PASS uvx 示例页按钮类型渲染")
 
-        # Web 导航：品牌回首页、演示区跳转、当前栏目高亮
-        cdp.navigate(HUB_URL)
-        cdp.wait_text("演示示例")
-        cdp.eval("[...document.querySelectorAll('.web-nav-link')].find(x => x.innerText.includes('演示')).click(); 'ok'")
-        cdp.wait_text("演示示例")
-        assert_true("/pages-template/vk/demo/index/index" in cdp.eval("location.hash"), "演示区导航跳转失败")
-        assert_web_header(cdp, "演示区导航", expect_active=True)
+        # 首页入口与品牌回首页
+        cdp.navigate(HOME_URL)
+        cdp.wait_text("uni-app x 全栈模板")
+        cdp.eval("document.querySelector('.home-button-primary').click(); 'ok'")
+        cdp.wait_text("指南、组件与示例，都和代码在同一个工程里。")
+        assert_true("/pages-template/vk/docs/index" in cdp.eval("location.hash"), "首页文档入口跳转失败")
+        assert_web_header(cdp, "首页文档入口", expect_active=False)
         cdp.eval("document.querySelector('.web-brand').click(); 'ok'")
         cdp.wait_text("uni-app x 全栈模板")
         home_hash = cdp.eval("location.hash")
         assert_true("/pages/index/index" in home_hash or home_hash in ("#/", ""), f"品牌回首页失败: {home_hash}")
-        log("PASS Web 导航跳转与当前栏目高亮")
+        log("PASS 首页入口与品牌回首页")
 
         cdp.navigate(REQUEST_URL)
         cdp.wait_text("本次请求")

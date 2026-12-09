@@ -1,42 +1,52 @@
 <template>
-  <view class="theme-switcher" :class="{ 'theme-switcher-popover': variant === 'popover' }">
-    <text class="theme-switcher-label">{{ t('theme.mode') }}</text>
-    <view class="theme-switcher-list">
-      <view
-        v-for="item in modes"
-        :key="item.id"
-        class="mode-chip"
-        :class="{ 'mode-chip-active': mode === item.id }"
-        hover-class="theme-chip-hover"
-        @click="selectMode(item.id)"
-      >
-        <text class="mode-chip-text">{{ t('theme.mode.' + item.id) }}</text>
+  <view class="theme-switcher" :class="'theme-switcher-' + variant">
+    <view v-if="variant === 'cycle'" class="theme-cycle" hover-class="theme-chip-hover" @click="cycle">
+      <view class="theme-icon-wrap">
+        <theme-mode-icon :mode="mode" tone="ink" />
       </view>
+      <text class="theme-cycle-text">{{ currentModeLabel }}</text>
     </view>
-    <text class="theme-switcher-hint">{{ t('theme.hint') }}</text>
 
-    <text class="theme-switcher-label theme-switcher-label-gap">{{ t('theme.color') }}</text>
-    <view class="theme-switcher-list">
-      <view
-        v-for="item in themes"
-        :key="item.id"
-        class="theme-chip"
-        :class="{ 'theme-chip-active': themeId === item.id }"
-        hover-class="theme-chip-hover"
-        @click="selectTheme(item.id)"
-      >
-        <view class="theme-dot" :style="{ backgroundColor: item.swatch }"></view>
-        <text class="theme-chip-text">{{ item.name }}</text>
+    <view v-else>
+      <text class="theme-switcher-label">{{ t('theme.mode') }}</text>
+      <view class="theme-switcher-list">
+        <view
+          v-for="item in modes"
+          :key="item.id"
+          class="mode-chip"
+          :class="{ 'mode-chip-active': mode === item.id }"
+          hover-class="theme-chip-hover"
+          @click="selectMode(item.id)"
+        >
+          <text class="mode-chip-text">{{ t('theme.mode.' + item.id) }}</text>
+        </view>
+      </view>
+      <text class="theme-switcher-hint">{{ t('theme.hint') }}</text>
+
+      <text class="theme-switcher-label theme-switcher-label-gap">{{ t('theme.color') }}</text>
+      <view class="theme-switcher-list">
+        <view
+          v-for="item in themes"
+          :key="item.id"
+          class="theme-chip"
+          :class="{ 'theme-chip-active': themeId === item.id }"
+          hover-class="theme-chip-hover"
+          @click="selectTheme(item.id)"
+        >
+          <view class="theme-dot" :style="{ backgroundColor: item.swatch }"></view>
+          <text class="theme-chip-text">{{ item.name }}</text>
+        </view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
+  import { computed } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { MODES, THEMES, mode, themeId, setBrandTheme, setMode } from '@/common/theme';
 
-  const props = defineProps({
+  defineProps({
     variant: {
       type: String,
       default: 'inline',
@@ -47,6 +57,8 @@
   const themes = THEMES;
   const modes = MODES;
 
+  const currentModeLabel = computed(() => t('theme.mode.' + mode.value));
+
   function selectTheme(id) {
     setBrandTheme(id);
   }
@@ -54,19 +66,46 @@
   function selectMode(id) {
     setMode(id);
   }
+
+  function cycle() {
+    const index = modes.findIndex((item) => item.id === mode.value);
+    const next = modes[(index + 1) % modes.length];
+    selectMode(next.id);
+  }
 </script>
 
 <style>
-  .theme-switcher {
+  .theme-switcher-inline {
     width: 100%;
   }
 
-  .theme-switcher-popover .theme-switcher-label-gap {
-    margin-top: 10px;
+  .theme-switcher-cycle {
+    width: auto;
   }
 
-  .theme-switcher-popover .theme-switcher-hint {
-    margin-bottom: 8px;
+  .theme-icon-wrap {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-right: 4px;
+  }
+
+  .theme-cycle {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 9px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .theme-cycle-text {
+    margin-left: 4px;
+    font-size: 12px;
+    color: var(--color-ink);
   }
 
   .theme-switcher-label {

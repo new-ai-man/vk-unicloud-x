@@ -17,7 +17,7 @@
   "header.language": "语言",
   "header.theme": "主题",
   "theme.mode": "明暗模式",
-  "theme.mode.auto": "跟随系统",
+  "theme.mode.auto": "系统",
   "theme.mode.light": "浅色",
   "theme.mode.dark": "深色",
   "theme.color": "界面主题",

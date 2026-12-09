@@ -1,0 +1,180 @@
+<template>
+  <view class="theme-mode-icon" :class="'theme-mode-icon-' + tone">
+    <view v-if="mode === 'auto'" class="mode-icon-auto">
+      <view class="mode-icon-auto-half"></view>
+    </view>
+
+    <view v-else-if="mode === 'light'" class="mode-icon-sun">
+      <view class="mode-icon-sun-core"></view>
+      <view class="mode-icon-sun-ray mode-icon-sun-ray-top"></view>
+      <view class="mode-icon-sun-ray mode-icon-sun-ray-bottom"></view>
+      <view class="mode-icon-sun-ray mode-icon-sun-ray-left"></view>
+      <view class="mode-icon-sun-ray mode-icon-sun-ray-right"></view>
+      <view class="mode-icon-sun-ray mode-icon-sun-ray-top-left"></view>
+      <view class="mode-icon-sun-ray mode-icon-sun-ray-top-right"></view>
+      <view class="mode-icon-sun-ray mode-icon-sun-ray-bottom-left"></view>
+      <view class="mode-icon-sun-ray mode-icon-sun-ray-bottom-right"></view>
+    </view>
+
+    <view v-else class="mode-icon-moon">
+      <view class="mode-icon-moon-disc"></view>
+      <view class="mode-icon-moon-cut"></view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  defineProps({
+    mode: {
+      type: String,
+      default: 'auto',
+    },
+    tone: {
+      type: String,
+      default: 'muted',
+    },
+  });
+</script>
+
+<style>
+  .theme-mode-icon {
+    width: 16px;
+    height: 16px;
+    position: relative;
+    overflow: hidden;
+    --mode-icon-bg: var(--color-surface);
+  }
+
+  .theme-mode-icon-muted {
+    --mode-icon-color: var(--color-muted-strong);
+  }
+
+  .theme-mode-icon-ink {
+    --mode-icon-color: var(--color-ink);
+  }
+
+  .mode-icon-auto {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 14px;
+    height: 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--mode-icon-color);
+    border-radius: 50%;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .mode-icon-auto-half {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 6px;
+    height: 12px;
+    background-color: var(--mode-icon-color);
+  }
+
+  .mode-icon-sun {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  .mode-icon-sun-core {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--mode-icon-color);
+  }
+
+  .mode-icon-sun-ray {
+    position: absolute;
+    width: 2px;
+    height: 3px;
+    border-radius: 1px;
+    background-color: var(--mode-icon-color);
+  }
+
+  .mode-icon-sun-ray-top {
+    left: 7px;
+    top: 0;
+  }
+
+  .mode-icon-sun-ray-bottom {
+    left: 7px;
+    bottom: 0;
+  }
+
+  .mode-icon-sun-ray-left {
+    left: 0;
+    top: 7px;
+    width: 3px;
+    height: 2px;
+  }
+
+  .mode-icon-sun-ray-right {
+    right: 0;
+    top: 7px;
+    width: 3px;
+    height: 2px;
+  }
+
+  .mode-icon-sun-ray-top-left {
+    left: 2px;
+    top: 2px;
+    transform: rotate(45deg);
+  }
+
+  .mode-icon-sun-ray-top-right {
+    right: 2px;
+    top: 2px;
+    transform: rotate(-45deg);
+  }
+
+  .mode-icon-sun-ray-bottom-left {
+    left: 2px;
+    bottom: 2px;
+    transform: rotate(-45deg);
+  }
+
+  .mode-icon-sun-ray-bottom-right {
+    right: 2px;
+    bottom: 2px;
+    transform: rotate(45deg);
+  }
+
+  .mode-icon-moon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  .mode-icon-moon-disc {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--mode-icon-color);
+  }
+
+  .mode-icon-moon-cut {
+    position: absolute;
+    left: 6px;
+    top: -2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--mode-icon-bg);
+  }
+</style>

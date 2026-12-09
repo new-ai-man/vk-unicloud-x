@@ -1,4 +1,6 @@
 page {
+  /* 页面根节点撑满视口，内部 scroll-view 才能拿到明确高度 */
+  height: 100%;
   /* 可根据应用风格设置合适的主颜色 */
   --main-color: var(--color-ink);
   --color-overlay: rgba(0, 0, 0, 0.5);

@@ -67,7 +67,7 @@ bash .agents/evals/scripts/run.sh
 
 ### 站点结构与宽屏
 
-H5/Web 现在是一个完整站点：顶部导航包含首页、文档、组件、演示，右侧提供搜索、语言（简 / 繁 / EN）和主题（4 套主题 + 明暗）切换。文档页是 uni-app x 原生页面：宽屏左侧目录、正文和右侧 TOC，窄屏单列 + 抽屉目录。
+H5/Web 顶部只保留品牌、语言（简 / 繁 / EN）和明暗（系统 / 浅色 / 深色）切换；文档与组件入口放在首页。文档页是 uni-app x 原生页面：宽屏左侧目录、正文和右侧 TOC，窄屏单列 + 抽屉目录。
 
 断点统一在 `common/layout/index.js`：compact `<600`、medium `≥600`、wide `≥900`、content `≥1000`、content-wide `≥1200`。页面根节点绑定 `themeClass + windowClass`，应用页面不写 `@media` 宽度查询；`usePageWindowSize()` 负责 App 端 `onResize` 同步。
 

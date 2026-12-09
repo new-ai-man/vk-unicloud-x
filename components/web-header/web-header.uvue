@@ -1,92 +1,29 @@
 <template>
   <view class="web-header-wrap" :class="windowClass">
-  <view class="web-header" :style="{ paddingTop: statusBarHeight + 'px' }">
-    <view class="web-header-inner">
-      <view class="web-brand" hover-class="web-brand-hover" @click="goHome">
-        <image class="web-brand-logo" src="@/static/logo.png" mode="aspectFit" />
-        <text class="web-brand-name">{{ t('brand.name') }}</text>
-      </view>
+    <view class="web-header" :style="{ paddingTop: statusBarHeight + 'px' }">
+      <view class="web-header-inner">
+        <view class="web-brand" hover-class="web-brand-hover" @click="goHome">
+          <image class="web-brand-logo" src="@/static/logo.png" mode="aspectFit" />
+          <text class="web-brand-name">{{ t('brand.name') }}</text>
+        </view>
 
-      <view v-if="isWide" class="web-nav">
-        <view
-          v-for="item in navItems"
-          :key="item.key"
-          class="web-nav-link"
-          :class="{ 'web-nav-link-active': section === item.key }"
-          @click="goItem(item)"
-        >
-          <text class="web-nav-text">{{ t(item.labelKey) }}</text>
-        </view>
-      </view>
-
-      <view class="web-actions">
-        <view v-if="demoEnabled" class="web-action" hover-class="web-action-hover" @click="openSearch">
-          <text class="web-action-text">{{ t('action.search') }}</text>
-        </view>
-        <view v-if="isWide" class="web-action" hover-class="web-action-hover" @click="openPanel('language')">
-          <text class="web-action-text">{{ currentLocaleShort }}</text>
-        </view>
-        <view v-if="isWide" class="web-action" hover-class="web-action-hover" @click="openPanel('theme')">
-          <text class="web-action-text">{{ t('header.theme') }}</text>
-        </view>
-        <view
-          class="web-action web-action-login"
-          :class="{ 'web-action-login-active': section === 'auth' }"
-          hover-class="web-action-hover"
-          @click="goLogin"
-        >
-          <text class="web-action-login-text">{{ t('nav.login') }}</text>
-        </view>
-        <view v-if="!isWide" class="web-action" hover-class="web-action-hover" @click="openPanel('menu')">
-          <text class="web-action-text">{{ t('header.menu') }}</text>
+        <view class="web-actions">
+          <view class="web-action-slot">
+            <locale-switcher />
+          </view>
+          <view class="web-action-slot">
+            <theme-switcher variant="cycle" />
+          </view>
         </view>
       </view>
     </view>
-  </view>
-
-  <view v-if="panelOpen" class="web-panel-overlay" @click="closePanel">
-    <view class="web-panel" :class="{ 'web-panel-mobile': !isWide }" @click.stop>
-      <view class="web-panel-head">
-        <text class="web-panel-title">{{ panelTitle }}</text>
-        <text class="web-panel-close" @click="closePanel">{{ t('action.close') }}</text>
-      </view>
-
-      <view v-if="panelMode === 'menu'" class="web-panel-nav">
-        <view
-          v-for="item in navItems"
-          :key="item.key"
-          class="web-panel-nav-item"
-          :class="{ 'web-panel-nav-item-active': section === item.key }"
-          @click="goItem(item)"
-        >
-          <text class="web-panel-nav-text">{{ t(item.labelKey) }}</text>
-        </view>
-        <view class="web-panel-nav-item" @click="goLogin">
-          <text class="web-panel-nav-text">{{ t('nav.login') }}</text>
-        </view>
-      </view>
-
-      <view v-if="panelMode === 'menu' || panelMode === 'language'" class="web-panel-section">
-        <text class="web-panel-label">{{ t('locale.title') }}</text>
-        <locale-switcher @change="closePanel" />
-      </view>
-
-      <view v-if="panelMode === 'menu' || panelMode === 'theme'" class="web-panel-section">
-        <text class="web-panel-label">{{ t('header.theme') }}</text>
-        <theme-switcher variant="popover" />
-      </view>
-    </view>
-  </view>
   </view>
 </template>
 
 <script setup>
-  import { computed, onMounted, ref } from 'vue';
+  import { onMounted, ref } from 'vue';
   import { useI18n } from 'vue-i18n';
-  import vk from '@/uni_modules/vk-unicloud';
-  import { DEMO_ENABLED } from '@/config/demo.js';
   import { useWindowSize } from '@/common/layout';
-  import { useLocale } from '@/i18n';
 
   const props = defineProps({
     section: {
@@ -96,35 +33,8 @@
   });
 
   const { t } = useI18n();
-  const { isWideScreen: isWide, windowClass } = useWindowSize();
-  const { locale, locales } = useLocale();
-
+  const { windowClass } = useWindowSize();
   const statusBarHeight = ref(0);
-  const panelOpen = ref(false);
-  const panelMode = ref('menu');
-  const demoEnabled = DEMO_ENABLED;
-
-  const navItems = computed(() => {
-    const items = [{ key: 'home', labelKey: 'nav.home', path: '/pages/index/index' }];
-    if (!demoEnabled) return items;
-    items.push(
-      { key: 'docs', labelKey: 'nav.docs', path: '/pages-template/vk/docs/index' },
-      { key: 'components', labelKey: 'nav.components', path: '/pages-template/vk/docs/components' },
-      { key: 'demo', labelKey: 'nav.demo', path: '/pages-template/vk/demo/index/index' }
-    );
-    return items;
-  });
-
-  const currentLocaleShort = computed(() => {
-    const item = locales.find((entry) => entry.id === locale.value);
-    return item ? item.short : locales[0].short;
-  });
-
-  const panelTitle = computed(() => {
-    if (panelMode.value === 'language') return t('locale.title');
-    if (panelMode.value === 'theme') return t('header.theme');
-    return t('header.menu');
-  });
 
   onMounted(() => {
     try {
@@ -136,43 +46,8 @@
   });
 
   function goHome() {
-    closePanel();
     if (props.section === 'home') return;
     uni.reLaunch({ url: '/pages/index/index' });
-  }
-
-  function goLogin() {
-    closePanel();
-    if (props.section === 'auth') return;
-    vk.navigateTo('/pages-template/vk/login/index/index');
-  }
-
-  function goItem(item) {
-    closePanel();
-    if (item.key === 'home' && props.section === 'home') return;
-    if (item.key === 'home') {
-      uni.reLaunch({ url: item.path });
-      return;
-    }
-    uni.redirectTo({ url: item.path });
-  }
-
-  function openSearch() {
-    closePanel();
-    if (props.section === 'docs') {
-      uni.redirectTo({ url: '/pages-template/vk/docs/search' });
-      return;
-    }
-    uni.navigateTo({ url: '/pages-template/vk/docs/search' });
-  }
-
-  function openPanel(mode) {
-    panelMode.value = mode;
-    panelOpen.value = true;
-  }
-
-  function closePanel() {
-    panelOpen.value = false;
   }
 </script>
 
@@ -227,41 +102,6 @@
     color: var(--color-ink);
   }
 
-  .web-nav {
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    height: 100%;
-    margin-left: 32px;
-  }
-
-  .web-nav-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    padding: 0 12px;
-    border-bottom-width: 2px;
-    border-bottom-style: solid;
-    border-bottom-color: transparent;
-    box-sizing: border-box;
-    cursor: pointer;
-  }
-
-  .web-nav-link-active {
-    border-bottom-color: var(--color-ink);
-  }
-
-  .web-nav-text {
-    font-size: 14px;
-    color: var(--color-muted-strong);
-  }
-
-  .web-nav-link-active .web-nav-text {
-    color: var(--color-ink);
-    font-weight: bold;
-  }
-
   .web-actions {
     display: flex;
     flex-direction: row;
@@ -269,136 +109,14 @@
     margin-left: auto;
   }
 
-  .web-action {
-    padding: 7px 9px;
-    margin-left: 2px;
-  }
-
-  .web-action-hover {
-    opacity: 0.6;
-  }
-
-  .web-action-text {
-    font-size: 13px;
-    color: var(--color-muted-strong);
-  }
-
-  .web-action-login {
+  .web-action-slot {
     margin-left: 8px;
-    padding: 7px 14px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    border-radius: var(--radius-sm);
-  }
-
-  .web-action-login-active {
-    border-color: var(--color-ink);
-    background-color: var(--color-soft);
-  }
-
-  .web-action-login-text {
-    font-size: 13px;
-    font-weight: bold;
-    color: var(--color-ink);
-  }
-
-  .web-panel-overlay {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 100;
-    background-color: var(--color-overlay);
-  }
-
-  .web-panel {
-    position: fixed;
-    top: 78px;
-    right: 24px;
-    width: 340px;
-    max-height: 78vh;
-    padding: 20px;
-    box-sizing: border-box;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-surface);
-  }
-
-  .web-panel-mobile {
-    top: auto;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    max-height: 82vh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  .web-panel-head {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-
-  .web-panel-title {
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--color-ink);
-  }
-
-  .web-panel-close {
-    font-size: 13px;
-    color: var(--color-muted);
-  }
-
-  .web-panel-nav {
-    padding-bottom: 8px;
-    margin-bottom: 8px;
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-color: var(--color-border);
-  }
-
-  .web-panel-nav-item {
-    padding: 11px 10px;
-    border-radius: var(--radius-sm);
-  }
-
-  .web-panel-nav-item-active {
-    background-color: var(--color-soft);
-  }
-
-  .web-panel-nav-text {
-    font-size: 15px;
-    color: var(--color-ink);
-  }
-
-  .web-panel-nav-item-active .web-panel-nav-text {
-    font-weight: bold;
-  }
-
-  .web-panel-section {
-    padding-top: 12px;
-  }
-
-  .web-panel-label {
-    display: block;
-    margin-bottom: 10px;
-    font-size: 12px;
-    letter-spacing: 1px;
-    color: var(--color-muted);
   }
 
   .is-header-compact .web-header-inner {
-    height: 54px;
     padding: 0 20px;
   }
+
   .is-header-compact .web-brand-name {
     font-size: 14px;
   }
