@@ -36,6 +36,12 @@ check_file .agents/evals/scenarios/01-page.md
 check_file .agents/evals/scenarios/02-cloud-function.md
 check_file .agents/evals/scenarios/03-component.md
 
+if bash "$ROOT/.agents/tools/project/check-web.sh"; then
+  pass 'Web/样式隔离门禁'
+else
+  fail 'Web/样式隔离门禁'
+fi
+
 if [ "$DEMO_PRESENT" = 1 ]; then
   echo '== 场景 01 页面 =='
   check_file pages/demo/index/index.uvue

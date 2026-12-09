@@ -13,7 +13,7 @@
 │   └── vk-dev/               # vk 项目开发流程
 ├── tools/
 │   ├── cloud/                # 云函数可执行脚本
-│   └── project/              # create / design / check-design / pages-mode / remove-demo
+│   └── project/              # create / design / check-design / check-web / pages-mode / remove-demo
 ├── cli/                      # npm create-vk-unicloud-x 发布包（不进入模板）
 ├── templates/cloud/          # 新建云函数/页面骨架
 └── evals/                    # 项目级验收场景与报告
@@ -36,9 +36,17 @@
 
 1. 用新项目绝对路径重写 `AGENTS.md` 的 VK 环境块；
 2. 确保 `CLAUDE.md` 引用 `AGENTS.md`；
-3. 运行云函数静态门禁。
+3. 运行云函数静态门禁和 Web/样式隔离门禁。
 
 文档已随模板放在 `.agents/docs/`，不再要求同级存在 `vk-unicloud-docs`，也不依赖 VK 插件初始化。
+
+## Web / 样式隔离
+
+- `manifest.json` 固定 `vapor: true` + `styleIsolationVersion: "2"`。
+- 不使用 `:deep` / `::v-deep` / `/deep/`；组件不引用页面/全局类。
+- 根目录保留 `App.uvue` + `index.html`，不要 `app.vue`。
+- `window` / `document` 必须包在 `#ifdef H5` 或 `#ifdef WEB` 内；不用 `v-once` / `v-memo` / `$root` / `$parent`。
+- 门禁：`bash .agents/tools/project/check-web.sh`，已接入 `check.sh`。
 
 ## 边界
 

@@ -76,6 +76,21 @@ bash .agents/tools/project/create.sh ../my-app --design product-console
 3. 组件不直接调云函数；数据和副作用由页面负责。
 4. 至少验证 `readonly`、`disabled`、快捷操作三种状态。
 
+## Web 与样式隔离
+
+1. `manifest.json` 的 `uni-app-x.styleIsolationVersion` 固定写 `"2"`；`vapor` 模式不能用 1.0。
+2. 2.0 下组件样式不继承页面/全局类：不要在组件里写页面类名，也不要用 `:deep`、`::v-deep`、`/deep/`。需要外部控制时用 props / `external-class`。
+3. 根目录必须有 `App.uvue` + `index.html`；不要保留旧 `app.vue`，这是 H5 白屏/启动失败的常见原因。
+4. Web 端不要用 `v-once`、`v-memo`、`$root`、`$parent`；`window` / `document` 只能放在 `#ifdef H5` 或 `#ifdef WEB` 里。
+5. `position: fixed` 在 Web 相对视口、在 App 相对页面；整页弹层可以用，局部浮层不要假设两端一致。
+6. 提交前跑：
+
+   ```bash
+   bash .agents/tools/project/check-web.sh
+   ```
+
+   它已接入 `check.sh`；新项目或组件改动都要过。
+
 ## 完成前
 
 ```bash
