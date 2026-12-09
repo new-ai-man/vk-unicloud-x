@@ -1,5 +1,6 @@
 <template>
-  <view class="feedback-page">
+  <view class="feedback-page" :class="themeClass">
+    <web-header section="demo" />
     <scroll-view class="feedback-scroll" direction="vertical">
       <view class="feedback-content">
         <view class="feedback-head">
@@ -96,6 +97,10 @@
 </template>
 
 <script setup>
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
+
   import { ref, reactive, computed } from 'vue';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
   import vk from '@/uni_modules/vk-unicloud';
@@ -323,9 +328,9 @@
     width: 100%;
     box-sizing: border-box;
     padding-top: 24px;
-    padding-right: 16px;
+    padding-right: 24px;
     padding-bottom: calc(32px + var(--uni-safe-area-inset-bottom, 0px));
-    padding-left: 16px;
+    padding-left: 24px;
   }
 
   .feedback-head {
@@ -341,7 +346,7 @@
 
   .feedback-desc {
     margin-top: 6px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 20px;
     color: #8a8a8a;
   }
@@ -355,7 +360,7 @@
 
   .feedback-label {
     margin-bottom: 8px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 18px;
     color: #8a8a8a;
   }
@@ -372,13 +377,13 @@
     border-color: #e3e3e3;
     border-radius: 10px;
     background-color: #ffffff;
-    font-size: 14px;
+    font-size: 15px;
     color: #111111;
   }
 
   .feedback-placeholder {
     color: #b0b0b0;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .feedback-stars {
@@ -415,8 +420,8 @@
 
   .feedback-rating-text {
     margin-left: 8px;
-    font-size: 13px;
-    color: #666666;
+    font-size: 14px;
+    color: #555555;
   }
 
   .feedback-textarea {
@@ -429,7 +434,7 @@
     border-color: #e3e3e3;
     border-radius: 10px;
     background-color: #ffffff;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 20px;
     color: #111111;
   }
@@ -444,7 +449,7 @@
   }
 
   .feedback-counter {
-    font-size: 12px;
+    font-size: 13px;
     color: #a0a0a0;
   }
 
@@ -453,13 +458,13 @@
   }
 
   .feedback-counter-tip {
-    font-size: 12px;
+    font-size: 13px;
     color: #d93025;
   }
 
   .feedback-error {
     margin-bottom: 10px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 19px;
     color: #d93025;
   }
@@ -470,7 +475,7 @@
     border-radius: 12px;
     background-color: var(--main-color, #111111) !important;
     color: #ffffff !important;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
   }
 
@@ -491,25 +496,25 @@
   }
 
   .feedback-card-title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: #111111;
   }
 
   .feedback-list-hint {
-    font-size: 12px;
+    font-size: 13px;
     color: #a0a0a0;
   }
 
   .feedback-muted {
-    font-size: 13px;
+    font-size: 14px;
     color: #a0a0a0;
   }
 
   .feedback-empty {
     padding-top: 6px;
     padding-bottom: 6px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 20px;
     color: #8a8a8a;
   }
@@ -529,7 +534,7 @@
     border-style: solid;
     border-color: #d8d8d8;
     color: #444444 !important;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .feedback-retry-hover {
@@ -555,31 +560,31 @@
   .feedback-item-name {
     flex: 1;
     margin-right: 8px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     color: #222222;
   }
 
   .feedback-item-stars {
-    font-size: 13px;
+    font-size: 14px;
     color: #f5a623;
   }
 
   .feedback-item-content {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 20px;
     color: #444444;
   }
 
   .feedback-item-time {
     margin-top: 4px;
-    font-size: 11px;
+    font-size: 12px;
     color: #b0b0b0;
   }
 
   @media (min-width: 1000px) {
     .feedback-content {
-      max-width: 1080px;
+      max-width: 1120px;
       margin-left: auto;
       margin-right: auto;
       padding: 40px 32px 56px;

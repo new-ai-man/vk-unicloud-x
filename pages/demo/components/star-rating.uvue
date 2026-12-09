@@ -84,9 +84,9 @@
     color: var(--main-color, #111111);
   }
   .star-rating-index {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
-    color: #858585;
+    color: #5f6368;
   }
   .star-rating-item-active .star-rating-index {
     color: var(--main-color, #111111);

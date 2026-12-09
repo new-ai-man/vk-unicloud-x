@@ -1,6 +1,7 @@
 <script setup>
   import config from '@/app.config.js';
   import vk from '@/uni_modules/vk-unicloud';
+  import { initThemeMode } from '@/common/theme';
   // #ifndef APP
   import { version } from './package.json';
   // #endif
@@ -19,6 +20,7 @@
   // #endif
 
   onLaunch((options) => {
+    initThemeMode();
     // 接收页面 token 参数，用于实现自动登录。
     vk.handleAutoLoginToken(options);
 
@@ -93,7 +95,9 @@
 <style>
   /* 每个页面公共 css */
   @import './common/css/tokens.css';
+  @import './common/css/design-system.css';
   @import './common/css/app.css';
+  @import './common/css/themes.css';
 </style>
 
 <style lang="scss">

@@ -1,5 +1,6 @@
 <template>
-  <uvx-page class="uvx-demo-page">
+  <uvx-page class="uvx-demo-page" :class="themeClass">
+    <web-header section="demo" />
     <scroll-view class="uvx-demo-scroll" direction="vertical">
       <view class="uvx-demo-content">
         <view class="uvx-demo-back" @click="goBack">
@@ -58,6 +59,10 @@
 </template>
 
 <script setup>
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
+
   import { ref } from 'vue';
 
   const enabled = ref(true);
@@ -83,13 +88,13 @@
   }
   .uvx-demo-content {
     width: 100%;
-    max-width: 760px;
+    max-width: 1120px;
     margin: 0 auto;
     box-sizing: border-box;
-    padding: 24px 20px 40px;
+    padding: 24px 24px 40px;
   }
   .uvx-demo-eyebrow {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: bold;
     color: var(--color-muted);
     margin-bottom: 10px;
@@ -98,7 +103,7 @@
     margin-bottom: 16px;
   }
   .uvx-demo-back-text {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--color-muted);
   }
   .uvx-demo-title {
@@ -108,7 +113,7 @@
     margin-bottom: 12px;
   }
   .uvx-demo-desc {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 23px;
     color: var(--color-muted);
     margin-bottom: 24px;
@@ -140,13 +145,13 @@
     margin-left: 12px;
   }
   .uvx-demo-label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: bold;
     color: var(--color-ink);
     margin-bottom: 4px;
   }
   .uvx-demo-body {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 21px;
     color: var(--color-muted);
   }
@@ -156,7 +161,7 @@
     align-items: center;
   }
   .uvx-demo-switch-state {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 21px;
     color: var(--color-muted);
   }
@@ -168,7 +173,7 @@
   }
   .uvx-demo-count {
     margin-top: 10px;
-    font-size: 13px;
+    font-size: 14px;
     color: var(--color-ink);
   }
   .uvx-demo-note {
@@ -179,13 +184,13 @@
   }
   .uvx-demo-meta {
     margin-top: 12px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--color-muted);
   }
 
   @media (min-width: 900px) {
     .uvx-demo-content {
-      max-width: 1080px;
+      max-width: 1120px;
       padding: 48px 32px 64px;
     }
     .uvx-demo-card {

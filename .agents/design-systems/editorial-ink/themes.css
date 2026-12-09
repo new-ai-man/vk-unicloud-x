@@ -1,0 +1,265 @@
+.theme-ink,
+.theme-ocean,
+.theme-sand {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.theme-ink {
+  --color-ink: #111111;
+  --color-surface: #ffffff;
+  --color-muted: #5f6368;
+  --color-muted-strong: #4b4b4b;
+  --color-soft: #f7f7f7;
+  --color-subtle: #f4f4f4;
+  --color-border: #e5e5e5;
+  --color-divider: #b9b9b9;
+  --color-placeholder: #6f6f6f;
+  --color-danger: #c43838;
+  --color-accent: #111111;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #f0f0f0;
+  --main-color: var(--color-accent);
+
+  --uvx-page: var(--color-surface);
+  --uvx-container: var(--color-soft);
+  --uvx-hover: var(--color-subtle);
+  --uvx-text-main: var(--color-ink);
+  --uvx-text-content: var(--color-muted-strong);
+  --uvx-text-tips: var(--color-muted);
+  --uvx-text-placeholder: var(--color-placeholder);
+  --uvx-border: var(--color-border);
+  --uvx-disabled: var(--color-border);
+  --uvx-primary: var(--color-accent);
+  --uvx-primary-light: var(--color-accent-soft);
+  --uvx-primary-disabled: var(--color-divider);
+}
+
+.theme-ocean {
+  --color-ink: #102a2e;
+  --color-surface: #f6fbfb;
+  --color-muted: #4f6669;
+  --color-muted-strong: #38575b;
+  --color-soft: #e9f3f2;
+  --color-subtle: #eef7f6;
+  --color-border: #cfe1df;
+  --color-divider: #9fb9b5;
+  --color-placeholder: #5c7477;
+  --color-danger: #b43d3d;
+  --color-accent: #0f6b7a;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #dceff0;
+  --main-color: var(--color-accent);
+
+  --uvx-page: var(--color-surface);
+  --uvx-container: var(--color-soft);
+  --uvx-hover: var(--color-subtle);
+  --uvx-text-main: var(--color-ink);
+  --uvx-text-content: var(--color-muted-strong);
+  --uvx-text-tips: var(--color-muted);
+  --uvx-text-placeholder: var(--color-placeholder);
+  --uvx-border: var(--color-border);
+  --uvx-disabled: var(--color-border);
+  --uvx-primary: var(--color-accent);
+  --uvx-primary-light: var(--color-accent-soft);
+  --uvx-primary-disabled: var(--color-divider);
+}
+
+.theme-sand {
+  --color-ink: #2b2118;
+  --color-surface: #fdfaf4;
+  --color-muted: #6a5a48;
+  --color-muted-strong: #554533;
+  --color-soft: #f5ecdf;
+  --color-subtle: #f8f1e7;
+  --color-border: #e4d6c3;
+  --color-divider: #b9a78f;
+  --color-placeholder: #7a6a56;
+  --color-danger: #b43d3d;
+  --color-accent: #8a5a2b;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #f0e2cf;
+  --main-color: var(--color-accent);
+
+  --uvx-page: var(--color-surface);
+  --uvx-container: var(--color-soft);
+  --uvx-hover: var(--color-subtle);
+  --uvx-text-main: var(--color-ink);
+  --uvx-text-content: var(--color-muted-strong);
+  --uvx-text-tips: var(--color-muted);
+  --uvx-text-placeholder: var(--color-placeholder);
+  --uvx-border: var(--color-border);
+  --uvx-disabled: var(--color-border);
+  --uvx-primary: var(--color-accent);
+  --uvx-primary-light: var(--color-accent-soft);
+  --uvx-primary-disabled: var(--color-divider);
+}
+
+/*
+ * uvx 自带的 .uvx-light / .uvx-dark 在组件样式中后加载，
+ * 会覆盖同层的主题变量。这里提高一级选择器优先级，并覆盖嵌套的 uvx-page。
+ */
+.theme-ink.uvx-light,
+.theme-ink .uvx-light {
+  --uvx-page: var(--color-surface);
+  --uvx-container: var(--color-soft);
+  --uvx-hover: var(--color-subtle);
+  --uvx-text-main: var(--color-ink);
+  --uvx-text-content: var(--color-muted-strong);
+  --uvx-text-tips: var(--color-muted);
+  --uvx-text-placeholder: var(--color-placeholder);
+  --uvx-border: var(--color-border);
+  --uvx-disabled: var(--color-border);
+  --uvx-primary: var(--color-accent);
+  --uvx-primary-light: var(--color-accent-soft);
+  --uvx-primary-disabled: var(--color-divider);
+}
+
+.theme-ocean.uvx-light,
+.theme-ocean .uvx-light {
+  --uvx-page: var(--color-surface);
+  --uvx-container: var(--color-soft);
+  --uvx-hover: var(--color-subtle);
+  --uvx-text-main: var(--color-ink);
+  --uvx-text-content: var(--color-muted-strong);
+  --uvx-text-tips: var(--color-muted);
+  --uvx-text-placeholder: var(--color-placeholder);
+  --uvx-border: var(--color-border);
+  --uvx-disabled: var(--color-border);
+  --uvx-primary: var(--color-accent);
+  --uvx-primary-light: var(--color-accent-soft);
+  --uvx-primary-disabled: var(--color-divider);
+}
+
+.theme-sand.uvx-light,
+.theme-sand .uvx-light {
+  --uvx-page: var(--color-surface);
+  --uvx-container: var(--color-soft);
+  --uvx-hover: var(--color-subtle);
+  --uvx-text-main: var(--color-ink);
+  --uvx-text-content: var(--color-muted-strong);
+  --uvx-text-tips: var(--color-muted);
+  --uvx-text-placeholder: var(--color-placeholder);
+  --uvx-border: var(--color-border);
+  --uvx-disabled: var(--color-border);
+  --uvx-primary: var(--color-accent);
+  --uvx-primary-light: var(--color-accent-soft);
+  --uvx-primary-disabled: var(--color-divider);
+}
+
+
+/* ── 暗色模式：同一主题的语义色覆盖，不新增第四套色板 ── */
+
+.theme-ink.mode-dark,
+.theme-ink .mode-dark,
+.theme-ink.mode-dark .uvx-light,
+.theme-ink.mode-dark .uvx-dark {
+  background-color: #101010;
+  color: #f4f4f4;
+  --color-ink: #f4f4f4;
+  --color-surface: #101010;
+  --color-muted: #a3a3a3;
+  --color-muted-strong: #d4d4d4;
+  --color-soft: #191919;
+  --color-subtle: #202020;
+  --color-border: #333333;
+  --color-divider: #555555;
+  --color-placeholder: #8c8c8c;
+  --color-danger: #ff8a8a;
+  --color-accent: #f2f2f2;
+  --color-on-accent: #111111;
+  --color-accent-soft: #2a2a2a;
+  --main-color: var(--color-accent);
+  --uvx-page: #101010;
+  --uvx-container: #191919;
+  --uvx-hover: #202020;
+  --uvx-text-main: #f4f4f4;
+  --uvx-text-content: #d4d4d4;
+  --uvx-text-tips: #a3a3a3;
+  --uvx-text-placeholder: #8c8c8c;
+  --uvx-border: #333333;
+  --uvx-disabled: #333333;
+  --uvx-primary: #f2f2f2;
+  --uvx-primary-light: #2a2a2a;
+  --uvx-primary-disabled: #555555;
+  --uvx-warning: #f1a532;
+  --uvx-success: #5ac725;
+  --uvx-error: #ff8a8a;
+  --uvx-info: #a3a6ad;
+}
+
+.theme-ocean.mode-dark,
+.theme-ocean .mode-dark,
+.theme-ocean.mode-dark .uvx-light,
+.theme-ocean.mode-dark .uvx-dark {
+  background-color: #081619;
+  color: #e6f2f1;
+  --color-ink: #e6f2f1;
+  --color-surface: #081619;
+  --color-muted: #9db9b6;
+  --color-muted-strong: #c8dfdc;
+  --color-soft: #102527;
+  --color-subtle: #152f31;
+  --color-border: #29464a;
+  --color-divider: #4a6b6e;
+  --color-placeholder: #7e9b98;
+  --color-danger: #ff9b9b;
+  --color-accent: #61c7c9;
+  --color-on-accent: #042022;
+  --color-accent-soft: #123a3d;
+  --main-color: var(--color-accent);
+  --uvx-page: #081619;
+  --uvx-container: #102527;
+  --uvx-hover: #152f31;
+  --uvx-text-main: #e6f2f1;
+  --uvx-text-content: #c8dfdc;
+  --uvx-text-tips: #9db9b6;
+  --uvx-text-placeholder: #7e9b98;
+  --uvx-border: #29464a;
+  --uvx-disabled: #29464a;
+  --uvx-primary: #61c7c9;
+  --uvx-primary-light: #123a3d;
+  --uvx-primary-disabled: #4a6b6e;
+  --uvx-warning: #f1a532;
+  --uvx-success: #5ac725;
+  --uvx-error: #ff9b9b;
+  --uvx-info: #a3a6ad;
+}
+
+.theme-sand.mode-dark,
+.theme-sand .mode-dark,
+.theme-sand.mode-dark .uvx-light,
+.theme-sand.mode-dark .uvx-dark {
+  background-color: #17130f;
+  color: #f2e9dc;
+  --color-ink: #f2e9dc;
+  --color-surface: #17130f;
+  --color-muted: #b8a58f;
+  --color-muted-strong: #d8c7b2;
+  --color-soft: #251e17;
+  --color-subtle: #2c241b;
+  --color-border: #3d3225;
+  --color-divider: #5c4a37;
+  --color-placeholder: #9a876f;
+  --color-danger: #ff9b9b;
+  --color-accent: #d9a56a;
+  --color-on-accent: #23180d;
+  --color-accent-soft: #3a2a1b;
+  --main-color: var(--color-accent);
+  --uvx-page: #17130f;
+  --uvx-container: #251e17;
+  --uvx-hover: #2c241b;
+  --uvx-text-main: #f2e9dc;
+  --uvx-text-content: #d8c7b2;
+  --uvx-text-tips: #b8a58f;
+  --uvx-text-placeholder: #9a876f;
+  --uvx-border: #3d3225;
+  --uvx-disabled: #3d3225;
+  --uvx-primary: #d9a56a;
+  --uvx-primary-light: #3a2a1b;
+  --uvx-primary-disabled: #5c4a37;
+  --uvx-warning: #f1a532;
+  --uvx-success: #5ac725;
+  --uvx-error: #ff9b9b;
+  --uvx-info: #a3a6ad;
+}

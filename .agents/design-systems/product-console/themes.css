@@ -1,0 +1,88 @@
+.ds-product-console.theme-slate,
+.theme-slate {
+  --color-ink: #14171f;
+  --color-surface: #fbfcfe;
+  --color-muted: #657086;
+  --color-muted-strong: #475269;
+  --color-soft: #f2f5fa;
+  --color-subtle: #e9eef6;
+  --color-border: #dce3ee;
+  --color-divider: #b9c4d4;
+  --color-track: #dce3ee;
+  --color-placeholder: #66738a;
+  --color-danger: #c0392b;
+  --color-accent: #1f5eff;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e8efff;
+  --main-color: var(--color-accent);
+
+  --uvx-page: var(--color-surface);
+  --uvx-container: var(--color-soft);
+  --uvx-hover: var(--color-subtle);
+  --uvx-text-main: var(--color-ink);
+  --uvx-text-content: var(--color-muted-strong);
+  --uvx-text-tips: var(--color-muted);
+  --uvx-text-placeholder: var(--color-placeholder);
+  --uvx-border: var(--color-border);
+  --uvx-disabled: var(--color-border);
+  --uvx-primary: var(--color-accent);
+  --uvx-primary-light: var(--color-accent-soft);
+  --uvx-primary-disabled: #a9bfff;
+}
+
+.ds-product-console.theme-slate.uvx-light,
+.ds-product-console.theme-slate .uvx-light {
+  --uvx-page: var(--color-surface);
+  --uvx-container: var(--color-soft);
+  --uvx-hover: var(--color-subtle);
+  --uvx-text-main: var(--color-ink);
+  --uvx-text-content: var(--color-muted-strong);
+  --uvx-text-tips: var(--color-muted);
+  --uvx-text-placeholder: var(--color-placeholder);
+  --uvx-border: var(--color-border);
+  --uvx-disabled: var(--color-border);
+  --uvx-primary: var(--color-accent);
+  --uvx-primary-light: var(--color-accent-soft);
+  --uvx-primary-disabled: #a9bfff;
+}
+
+
+/* ── 暗色模式：同一主题的语义色覆盖，不新增第四套色板 ── */
+
+.theme-slate.mode-dark,
+.theme-slate .mode-dark,
+.theme-slate.mode-dark .uvx-light,
+.theme-slate.mode-dark .uvx-dark {
+  background-color: #0a0e18;
+  color: #e8eefc;
+  --color-ink: #e8eefc;
+  --color-surface: #0a0e18;
+  --color-muted: #9aa9c4;
+  --color-muted-strong: #c6d3ea;
+  --color-soft: #111827;
+  --color-subtle: #172033;
+  --color-border: #2b3a55;
+  --color-divider: #465a78;
+  --color-placeholder: #7d8da8;
+  --color-danger: #ff9b9b;
+  --color-accent: #7fa3ff;
+  --color-on-accent: #07142f;
+  --color-accent-soft: #16233f;
+  --main-color: var(--color-accent);
+  --uvx-page: #0a0e18;
+  --uvx-container: #111827;
+  --uvx-hover: #172033;
+  --uvx-text-main: #e8eefc;
+  --uvx-text-content: #c6d3ea;
+  --uvx-text-tips: #9aa9c4;
+  --uvx-text-placeholder: #7d8da8;
+  --uvx-border: #2b3a55;
+  --uvx-disabled: #2b3a55;
+  --uvx-primary: #7fa3ff;
+  --uvx-primary-light: #16233f;
+  --uvx-primary-disabled: #465a78;
+  --uvx-warning: #f1a532;
+  --uvx-success: #5ac725;
+  --uvx-error: #ff9b9b;
+  --uvx-info: #a3a6ad;
+}

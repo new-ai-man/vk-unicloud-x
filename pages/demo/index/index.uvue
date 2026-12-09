@@ -1,5 +1,6 @@
 <template>
-  <view class="demo-page">
+  <view class="demo-page" :class="themeClass">
+    <web-header section="demo" />
     <scroll-view class="demo-scroll" direction="vertical">
       <view class="demo-content">
         <view class="hub-topline">
@@ -18,6 +19,10 @@
             <text class="hub-status-value">{{ loginText }}</text>
           </view>
           <text class="hub-status-note">演示不会修改真实账号资料；账号相关页面是可直接复用的真实页面。</text>
+        </view>
+
+        <view class="hub-theme-block">
+          <theme-switcher />
         </view>
 
         <view class="hub-section">
@@ -73,6 +78,9 @@
   import { computed, ref } from 'vue';
   import { onShow } from '@dcloudio/uni-app';
   import vk from '@/uni_modules/vk-unicloud';
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
 
   const isLogin = ref(false);
   const userInfo = computed(() => vk.getVuex('$user.userInfo', {}));
@@ -133,6 +141,12 @@
       path: '/pages/demo/uvx/uvx',
     },
     {
+      title: '设计系统与 UVX 组件',
+      description: '查看当前设计系统与全部 4 套备选，切换主题并验证 uvx 组件。',
+      tag: '设计系统',
+      path: '/pages/demo/design/design',
+    },
+    {
       title: '账号注销与恢复',
       description: '查看账号状态、申请注销，并在最终确认前恢复；低频但完整的业务流程。',
       tag: '进阶',
@@ -166,13 +180,13 @@
   .hub-tag {
     padding: 6px 10px;
     border-radius: 6px;
-    background-color: #111111;
+    background-color: var(--color-ink);
   }
   .hub-tag-text {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: bold;
     letter-spacing: 2px;
-    color: #ffffff;
+    color: var(--color-on-accent);
   }
   .hub-exit {
     padding: 6px 0;
@@ -181,20 +195,20 @@
     opacity: 0.55;
   }
   .hub-exit-text {
-    font-size: 13px;
-    color: #555555;
+    font-size: 14px;
+    color: var(--color-muted);
   }
   .hub-title {
     font-size: 30px;
     font-weight: bold;
     line-height: 40px;
-    color: #111111;
+    color: var(--color-ink);
     margin-bottom: 10px;
   }
   .hub-lede {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 23px;
-    color: #666666;
+    color: var(--color-muted);
     margin-bottom: 22px;
   }
   .hub-status {
@@ -202,8 +216,8 @@
     border-radius: 12px;
     border-width: 1px;
     border-style: solid;
-    border-color: #e5e5e5;
-    background-color: #fafafa;
+    border-color: var(--color-border);
+    background-color: var(--color-soft);
     margin-bottom: 28px;
   }
   .hub-status-main {
@@ -213,20 +227,29 @@
     margin-bottom: 8px;
   }
   .hub-status-label {
-    font-size: 11px;
-    color: #777777;
+    font-size: 12px;
+    color: var(--color-muted);
     letter-spacing: 1px;
     margin-right: 10px;
   }
   .hub-status-value {
     font-size: 15px;
     font-weight: bold;
-    color: #111111;
+    color: var(--color-ink);
   }
   .hub-status-note {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 19px;
-    color: #777777;
+    color: var(--color-muted);
+  }
+  .hub-theme-block {
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
   }
   .hub-section {
     margin: 26px 0 12px;
@@ -234,21 +257,21 @@
   .hub-section-title {
     font-size: 16px;
     font-weight: bold;
-    color: #111111;
+    color: var(--color-ink);
     margin-bottom: 4px;
   }
   .hub-section-note {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 19px;
-    color: #777777;
+    color: var(--color-muted);
   }
   .hub-card {
     padding: 18px;
     border-radius: 12px;
     border-width: 1px;
     border-style: solid;
-    border-color: #e5e5e5;
-    background-color: #ffffff;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
     margin-bottom: 12px;
   }
   .hub-card-head {
@@ -258,31 +281,31 @@
     margin-bottom: 10px;
   }
   .hub-index {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: bold;
-    color: #777777;
+    color: var(--color-muted);
     margin-right: 10px;
   }
   .hub-card-title {
     flex: 1;
     font-size: 17px;
     font-weight: bold;
-    color: #111111;
+    color: var(--color-ink);
   }
   .hub-time {
-    font-size: 11px;
-    color: #999999;
+    font-size: 12px;
+    color: var(--color-muted);
   }
   .hub-card-desc {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 21px;
-    color: #555555;
+    color: var(--color-muted);
     margin-bottom: 10px;
   }
   .hub-watch {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 19px;
-    color: #111111;
+    color: var(--color-ink);
   }
   .hub-button {
     margin-top: 14px;
@@ -294,10 +317,10 @@
     padding: 15px 2px;
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-bottom-color: #ededed;
+    border-bottom-color: var(--color-border);
   }
   .hub-row-hover {
-    background-color: #fafafa;
+    background-color: var(--color-soft);
   }
   .hub-row-main {
     flex: 1;
@@ -312,24 +335,24 @@
   .hub-row-title {
     font-size: 15px;
     font-weight: bold;
-    color: #111111;
+    color: var(--color-ink);
     margin-right: 8px;
   }
   .hub-row-tag {
-    font-size: 10px;
-    color: #777777;
+    font-size: 12px;
+    color: var(--color-muted);
     padding: 2px 5px;
     border-radius: 4px;
-    background-color: #f0f0f0;
+    background-color: var(--color-subtle);
   }
   .hub-row-desc {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 19px;
-    color: #777777;
+    color: var(--color-muted);
   }
   .hub-row-arrow {
     font-size: 22px;
-    color: #bbbbbb;
+    color: var(--color-divider);
     margin-left: 12px;
   }
   .hub-note {
@@ -337,19 +360,19 @@
     padding: 16px;
     border-left-width: 3px;
     border-left-style: solid;
-    border-left-color: #111111;
-    background-color: #f7f7f7;
+    border-left-color: var(--color-ink);
+    background-color: var(--color-soft);
   }
   .hub-note-title {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: bold;
-    color: #111111;
+    color: var(--color-ink);
     margin-bottom: 6px;
   }
   .hub-note-body {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 20px;
-    color: #666666;
+    color: var(--color-muted);
   }
   .hub-exit-button {
     margin-top: 22px;
@@ -357,7 +380,7 @@
 
   @media (min-width: 900px) {
     .demo-content {
-      max-width: 1080px;
+      max-width: 1120px;
       padding: 40px 32px 56px;
     }
     .hub-grid {

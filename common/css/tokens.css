@@ -1,13 +1,31 @@
 page {
   --color-ink: #111111;
   --color-surface: #ffffff;
-  --color-muted: #858585;
-  --color-muted-strong: #767676;
+  --color-muted: #5f6368;
+  --color-muted-strong: #4b4b4b;
   --color-soft: #f7f7f7;
   --color-subtle: #f4f4f4;
   --color-border: #e5e5e5;
   --color-divider: #b9b9b9;
   --color-track: #e5e5e7;
-  --color-placeholder: #999999;
+  --color-placeholder: #6f6f6f;
   --color-danger: #c43838;
+  --color-accent: #111111;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #f0f0f0;
+
+  --text-meta: 12px;
+  --text-caption: 13px;
+  --text-small: 14px;
+  --text-body: 16px;
+  --text-body-lg: 17px;
+  --text-card-title: 18px;
+  --text-h2: 22px;
+  --text-h1: 32px;
+  --text-display: 48px;
+
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Heiti SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-ink);
 }

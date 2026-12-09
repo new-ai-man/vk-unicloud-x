@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "od-design-system-project/v1",
+  "id": "editorial-ink",
+  "name": "墨白编辑部",
+  "category": "Creative & Editorial",
+  "description": "黑白纸张感，信息优先，适合长文、法律与文档型产品。",
+  "source": {
+    "type": "bundled",
+    "origin": "VK UniCloud X 自有移动端设计系统；包结构对齐 nexu-io/open-design design-system v1"
+  },
+  "files": {
+    "design": "DESIGN.md",
+    "tokens": "tokens.css"
+  },
+  "usage": "USAGE.md"
+}

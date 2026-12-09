@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "od-design-system-project/v1",
+  "id": "product-console",
+  "name": "产品控制台",
+  "category": "Productivity & SaaS",
+  "description": "高密度、低装饰的工具界面，适合后台、数据与操作型产品。",
+  "source": {
+    "type": "bundled",
+    "origin": "VK UniCloud X 自有移动端设计系统；包结构对齐 nexu-io/open-design design-system v1"
+  },
+  "files": {
+    "design": "DESIGN.md",
+    "tokens": "tokens.css"
+  },
+  "usage": "USAGE.md"
+}

@@ -1,5 +1,6 @@
 <template>
-  <view class="home-page">
+  <view class="home-page" :class="themeClass">
+    <web-header section="home" />
     <view class="home-content">
       <view class="home-hero">
         <text class="home-eyebrow">START / 模板首页</text>
@@ -21,6 +22,8 @@
           <text class="home-note-body">演示代码只在 pages/demo；删除时执行 npm run demo:remove，不会动登录、注销和业务页面。</text>
         </view>
 
+        <theme-switcher class="home-theme" />
+
         <text class="caption">单 router · uni-id · Pinia · Agent 工作流</text>
       </view>
     </view>
@@ -30,7 +33,9 @@
 <script setup>
   import vk from '@/uni_modules/vk-unicloud';
   import { DEMO_ENABLED } from '@/config/demo.js';
+  import { useTheme } from '@/common/theme';
 
+  const { themeClass } = useTheme();
   const demoEnabled = DEMO_ENABLED;
 
   const openDemo = () => vk.navigateTo('/pages/demo/index/index');
@@ -48,10 +53,10 @@
     padding: 56px 24px 40px;
   }
   .home-eyebrow {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: bold;
     letter-spacing: 2px;
-    color: #777777;
+    color: var(--color-muted);
     margin-bottom: 28px;
   }
   .logo {
@@ -61,31 +66,31 @@
     border-radius: 8px;
   }
   .title {
-    font-size: 30px;
+    font-size: 34px;
     font-weight: bold;
-    color: #111111;
+    color: var(--color-ink);
     margin-bottom: 10px;
   }
   .description {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 24px;
-    color: #666666;
+    color: var(--color-muted);
     margin-bottom: 30px;
   }
   .entry-button {
     width: 100%;
     margin: 0 0 10px;
     border-radius: 10px;
-    background-color: var(--main-color, #111111) !important;
-    color: #ffffff !important;
-    font-size: 15px;
+    background-color: var(--main-color, var(--color-ink)) !important;
+    color: var(--color-on-accent) !important;
+    font-size: 16px;
   }
   .entry-button-secondary {
-    background-color: #ffffff !important;
-    color: #111111 !important;
+    background-color: var(--color-surface) !important;
+    color: var(--color-ink) !important;
     border-width: 1px;
     border-style: solid;
-    border-color: #d9d9d9 !important;
+    border-color: var(--color-border) !important;
   }
   .entry-button-hover {
     opacity: 0.78;
@@ -95,40 +100,45 @@
     padding: 14px 16px;
     border-left-width: 3px;
     border-left-style: solid;
-    border-left-color: #111111;
-    background-color: #f7f7f7;
+    border-left-color: var(--color-ink);
+    background-color: var(--color-soft);
   }
   .home-note-title {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: bold;
-    color: #111111;
+    color: var(--color-ink);
     margin-bottom: 5px;
   }
   .home-note-body {
-    font-size: 12px;
-    line-height: 20px;
-    color: #666666;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-muted);
+  }
+  .home-theme {
+    margin-top: 24px;
   }
   .caption {
-    font-size: 12px;
-    line-height: 20px;
-    color: #999999;
+    font-size: 13px;
+    line-height: 22px;
+    color: var(--color-muted);
     margin-top: 26px;
   }
 
   @media (min-width: 900px) {
     .home-page {
       display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
     }
     .home-content {
       display: flex;
+      flex: 1;
       flex-direction: row;
       align-items: center;
       width: 100%;
       max-width: 1120px;
+      margin: 0 auto;
       padding: 64px 32px;
     }
     .home-hero {
@@ -144,19 +154,22 @@
       background-color: var(--color-soft);
     }
     .title {
-      font-size: 46px;
+      font-size: 48px;
       line-height: 56px;
     }
     .description {
       max-width: 560px;
-      font-size: 17px;
+      font-size: 18px;
       line-height: 28px;
     }
     .logo {
       width: 88px;
       height: 88px;
     }
-    .caption {
+    .home-theme {
+    margin-top: 24px;
+  }
+  .caption {
       margin-top: 18px;
     }
   }

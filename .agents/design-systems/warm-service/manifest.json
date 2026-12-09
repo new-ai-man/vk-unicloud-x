@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "od-design-system-project/v1",
+  "id": "warm-service",
+  "name": "暖调服务",
+  "category": "Service & Lifestyle",
+  "description": "暖白纸感与陶土色，适合预约、咨询、生活服务与表单流程。",
+  "source": {
+    "type": "bundled",
+    "origin": "VK UniCloud X 自有移动端设计系统；包结构对齐 nexu-io/open-design design-system v1"
+  },
+  "files": {
+    "design": "DESIGN.md",
+    "tokens": "tokens.css"
+  },
+  "usage": "USAGE.md"
+}

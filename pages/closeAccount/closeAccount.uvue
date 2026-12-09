@@ -1,5 +1,6 @@
 <template>
-  <view class="account-page" :style="{ height: windowHeight + 'px' }">
+  <view class="account-page" :class="themeClass" :style="{ height: windowHeight + 'px' }">
+    <web-header section="account" />
     <scroll-view class="page-scroll" direction="vertical">
       <view class="page-content">
         <view v-if="isAccountClosed" class="success-card">
@@ -139,6 +140,10 @@
 </template>
 
 <script setup>
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
+
   import { computed, reactive, ref } from 'vue';
   import { onHide, onResize, onShow, onUnload } from '@dcloudio/uni-app';
   import vk from '@/uni_modules/vk-unicloud';
@@ -445,7 +450,7 @@
 
 <style>
   .account-page {
-    background-color: #ffffff;
+    background-color: var(--color-surface);
   }
   .page-scroll {
     flex: 1;
@@ -462,7 +467,7 @@
   .status-card {
     padding: 24px;
     border-radius: 20px;
-    background-color: #f7f7f7;
+    background-color: var(--color-soft);
   }
   .status-header {
     display: flex;
@@ -478,7 +483,7 @@
     margin-right: 16px;
   }
   .status-normal {
-    background-color: #f4f4f4;
+    background-color: var(--color-subtle);
   }
   .status-cooling {
     background-color: #faf6ef;
@@ -499,19 +504,19 @@
   }
   .status-desc {
     margin-top: 7px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 21px;
-    color: #858585;
+    color: var(--color-muted);
   }
   .account-label {
     margin-top: 20px;
     padding: 10px 12px;
     border-radius: 8px;
-    background-color: #f4f4f4;
+    background-color: var(--color-subtle);
   }
   .account-label-text {
-    color: #858585;
-    font-size: 13px;
+    color: var(--color-muted);
+    font-size: 14px;
   }
   .countdown-section {
     margin-top: 24px;
@@ -521,8 +526,8 @@
     border-top-color: #e5e5e7;
   }
   .countdown-label {
-    color: #858585;
-    font-size: 13px;
+    color: var(--color-muted);
+    font-size: 14px;
   }
   .countdown-time {
     margin-top: 12px;
@@ -535,7 +540,7 @@
     height: 6px;
     margin-top: 18px;
     border-radius: 3px;
-    background-color: #f4f4f4;
+    background-color: var(--color-subtle);
     overflow: hidden;
   }
   .progress-fill {
@@ -545,24 +550,24 @@
   }
   .time-label {
     margin-top: 12px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 20px;
-    color: #858585;
+    color: var(--color-muted);
   }
   .pending-tip {
     margin-top: 12px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 21px;
     color: #8c6a35;
   }
   .recovered-notice {
     margin-top: 20px;
     padding: 14px;
-    background-color: #f4f4f4;
+    background-color: var(--color-subtle);
     border-radius: 10px;
   }
   .recovered-text {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 22px;
     color: #111111;
   }
@@ -585,11 +590,11 @@
     font-weight: 500;
   }
   .success-btn {
-    color: #ffffff !important;
+    color: var(--color-surface) !important;
     background-color: var(--main-color) !important;
   }
   .danger-btn {
-    color: #ffffff !important;
+    color: var(--color-surface) !important;
     background-color: #c43838 !important;
   }
   .outline-danger-btn {
@@ -598,7 +603,7 @@
   }
   .secondary-btn {
     color: var(--main-color) !important;
-    background-color: #ffffff !important;
+    background-color: var(--color-surface) !important;
     border-width: 1px;
     border-style: solid;
     border-color: var(--main-color) !important;
@@ -617,7 +622,7 @@
     background-color: #faf6ef;
   }
   .error-text {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 22px;
     color: #c43838;
   }
@@ -632,12 +637,12 @@
     margin-top: 14px;
     border-width: 0;
     border-radius: 19px;
-    background-color: #ffffff !important;
+    background-color: var(--color-surface) !important;
     color: var(--main-color) !important;
-    font-size: 14px;
+    font-size: 15px;
   }
   .action-error {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 22px;
     color: #c43838;
     margin-bottom: 14px;
@@ -646,7 +651,7 @@
     margin-top: 24px;
     padding: 22px;
     border-radius: 16px;
-    background-color: #f7f7f7;
+    background-color: var(--color-soft);
   }
   .tips-title {
     margin-bottom: 8px;
@@ -656,8 +661,8 @@
   }
   .tips-item {
     margin-top: 12px;
-    color: #858585;
-    font-size: 13px;
+    color: var(--color-muted);
+    font-size: 14px;
     line-height: 23px;
   }
   .warning-text {
@@ -667,7 +672,7 @@
     padding: 36px 24px 24px;
     align-items: center;
     border-radius: 20px;
-    background-color: #f7f7f7;
+    background-color: var(--color-soft);
   }
   .success-icon {
     width: 80px;
@@ -675,7 +680,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 40px;
-    background-color: #f4f4f4;
+    background-color: var(--color-subtle);
     margin-bottom: 24px;
   }
   .success-icon-text {
@@ -689,8 +694,8 @@
     margin-bottom: 18px;
   }
   .success-desc {
-    color: #858585;
-    font-size: 14px;
+    color: var(--color-muted);
+    font-size: 15px;
     line-height: 24px;
     text-align: center;
     margin-bottom: 10px;
@@ -717,7 +722,7 @@
     padding: 24px;
     box-sizing: border-box;
     border-radius: 20px;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
   }
   .modal-title {
     font-size: 20px;
@@ -730,14 +735,14 @@
     border-radius: 10px;
     background-color: #fff1f1;
     color: #c43838;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 22px;
   }
   .input-label {
     margin-top: 22px;
     margin-bottom: 12px;
     color: var(--main-color);
-    font-size: 14px;
+    font-size: 15px;
   }
   .confirm-input {
     height: 48px;
@@ -746,8 +751,8 @@
     box-sizing: border-box;
     border-width: 1px;
     border-style: solid;
-    border-color: #858585;
-    background-color: #ffffff;
+    border-color: var(--color-muted);
+    background-color: var(--color-surface);
     color: var(--main-color);
     font-size: 16px;
   }
@@ -758,7 +763,7 @@
   .modal-error {
     margin-top: 12px;
     color: #c43838;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 21px;
   }
   .modal-actions {
@@ -778,12 +783,12 @@
     margin: 0;
     border-width: 0;
     border-radius: 22px;
-    font-size: 15px;
+    font-size: 16px;
   }
   .cancel-btn {
     margin-right: 12px;
     color: var(--main-color) !important;
-    background-color: #ffffff !important;
+    background-color: var(--color-surface) !important;
     border-width: 1px;
     border-style: solid;
     border-color: var(--main-color) !important;

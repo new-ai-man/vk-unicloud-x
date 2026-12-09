@@ -1,5 +1,6 @@
 <template>
-  <view class="demo-page">
+  <view class="demo-page" :class="themeClass">
+    <web-header section="demo" />
     <scroll-view class="demo-scroll" direction="vertical">
       <view class="demo-content">
         <text class="demo-eyebrow">COMPONENT / STAR RATING</text>
@@ -57,6 +58,10 @@
 </template>
 
 <script setup>
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
+
   import { ref, watch } from 'vue';
   import vk from '@/uni_modules/vk-unicloud';
   import StarRating from '../components/star-rating.uvue';
@@ -97,10 +102,10 @@
     flex: 1;
   }
   .demo-content {
-    padding: 24px 20px 40px;
+    padding: 24px 24px 40px;
   }
   .demo-eyebrow {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: bold;
     color: #111111;
     margin-bottom: 10px;
@@ -112,9 +117,9 @@
     margin-bottom: 12px;
   }
   .demo-description {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 23px;
-    color: #858585;
+    color: #5f6368;
     margin-bottom: 24px;
   }
   .demo-card {
@@ -136,20 +141,20 @@
     margin-bottom: 10px;
   }
   .demo-value {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 20px;
-    color: #858585;
+    color: #5f6368;
     margin-bottom: 10px;
   }
   .demo-body {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 22px;
-    color: #858585;
+    color: #5f6368;
   }
   .demo-label {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 20px;
-    color: #858585;
+    color: #5f6368;
     margin-top: 14px;
     margin-bottom: 6px;
   }
@@ -161,9 +166,9 @@
     margin-bottom: 4px;
   }
   .demo-last {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 19px;
-    color: #777777;
+    color: #5f6368;
     margin-bottom: 8px;
   }
   .demo-quick-row {
@@ -194,7 +199,7 @@
     border-color: var(--main-color, #111111);
   }
   .demo-quick-text {
-    font-size: 13px;
+    font-size: 14px;
     color: #111111;
   }
   .demo-quick-active .demo-quick-text {
@@ -209,7 +214,7 @@
     border-radius: 10px;
     background-color: var(--main-color, #111111) !important;
     color: #ffffff !important;
-    font-size: 14px;
+    font-size: 15px;
   }
   .demo-button-secondary {
     background-color: #ffffff !important;
@@ -222,8 +227,8 @@
     opacity: 0.85;
   }
   .demo-footer {
-    color: #858585;
-    font-size: 12px;
+    color: #5f6368;
+    font-size: 13px;
     line-height: 20px;
     margin-top: 8px;
   }
@@ -232,7 +237,8 @@
     border-width: 0;
   }
   .demo-content {
-    max-width: 760px;
+    width: 100%;
+    max-width: 1120px;
     margin: 0 auto;
     box-sizing: border-box;
   }
@@ -243,7 +249,7 @@
 
   @media (min-width: 1000px) {
     .demo-content {
-      max-width: 1080px;
+      max-width: 1120px;
       padding: 40px 32px 56px;
     }
     .component-columns {

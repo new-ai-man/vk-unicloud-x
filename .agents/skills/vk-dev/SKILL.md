@@ -10,10 +10,12 @@ description: 在 vk-unicloud-x 项目里新建页面、云函数、页面组件�
 在模板根目录执行：
 
 ```bash
-bash .agents/tools/project/create.sh ../my-vk-app --name my-vk-app
+npx create-vk-unicloud-x ../my-app --design product-console
+# 或在模板内：
+bash .agents/tools/project/create.sh ../my-app --design product-console
 ```
 
-新项目自带 `.agents/docs/` 文档快照，不依赖同级 `vk-unicloud-docs` 或 VK 插件初始化。复制后先绑定云服务空间，再按下面的页面/云函数/组件流程开发。
+`--design` 可选 `editorial-ink` / `product-console` / `warm-service` / `commerce-clean`；不传时沿用模板当前系统。新项目自带 `.agents/docs/` 文档快照，不依赖同级 `vk-unicloud-docs` 或 VK 插件初始化。复制后先绑定云服务空间，再按下面的页面/云函数/组件流程开发。
 
 ## 先读什么
 
@@ -31,11 +33,13 @@ bash .agents/tools/project/create.sh ../my-vk-app --name my-vk-app
 
 ## 新建页面
 
-1. 页面放 `pages/<模块>/<页面>/<页面>.uvue`，使用 `<script setup lang="ts">` 或项目现有 JS 风格，不引第三方 UI 依赖。
-2. 需要登录的页面，手动在 `app.config.js` 的 `checkTokenPages.list` 加 `/pages/...`；不要自动改全局配置。
-3. 在 `pages.json` 的 `pages` 或对应 `subPackages` 注册；并发任务只产出片段，由主代理合并。
-4. 云函数调用统一用 `vk.callFunction`，域名相关配置从 `config.js` 读，不写死。
-5. 页面要有 loading、错误、空状态；`onUnload` 清理定时器和监听。
+1. 先读当前设计系统：`cat .agents/design-systems/current`，再读对应 `DESIGN.md`；页面根节点加 `themeClass`。
+2. 页面放 `pages/<模块>/<页面>/<页面>.uvue`，使用 `<script setup lang="ts">` 或项目现有 JS 风格；不要把 uvx 当唯一布局来源，页面结构和间距按设计系统来。
+3. 需要登录的页面，手动在 `app.config.js` 的 `checkTokenPages.list` 加 `/pages/...`；不要自动改全局配置。
+4. 在 `pages.json` 的 `pages` 或对应 `subPackages` 注册；并发任务只产出片段，由主代理合并。
+5. 云函数调用统一用 `vk.callFunction`，域名相关配置从 `config.js` 读，不写死。
+6. 页面要有 loading、错误、空状态；`onUnload` 清理定时器和监听。
+7. 提交前跑 `bash .agents/tools/project/check-design.sh --files pages/<模块>/<页面>/<页面>.uvue`。
 
 ## 新建云函数接口
 
@@ -77,6 +81,7 @@ bash .agents/tools/project/create.sh ../my-vk-app --name my-vk-app
 ```bash
 ./.agents/tools/cloud/check-cloud.sh
 bash .agents/evals/scripts/run.sh
+bash .agents/tools/project/design.sh check
 ```
 
 - 云函数门禁通过不等于真实数据库写入成功；`run.sh` 才是真运行。

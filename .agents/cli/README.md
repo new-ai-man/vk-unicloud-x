@@ -29,6 +29,14 @@ npm create vk-unicloud-x@latest my-vk-app
 npx create-vk-unicloud-x ./apps/demo --name demo
 ```
 
+指定设计系统：
+
+```bash
+npx create-vk-unicloud-x my-vk-app --design product-console
+```
+
+可选 `editorial-ink`（默认）、`product-console`、`warm-service`、`commerce-clean`；创建后仍可用项目内 `design.sh use <id>` 切换。
+
 覆盖已存在目录：
 
 ```bash
@@ -50,12 +58,16 @@ cd my-vk-app
 ```text
 my-vk-app/
 ├── .agents/
-│   ├── docs/                 # 六套官方文档快照
+│   ├── docs/                 # 六套官方文档快照 + 设计系统指南
+│   ├── design-systems/       # 4 套设计系统包 + current
 │   ├── skills/               # uni-docs / vk-dev / 云函数规范
 │   ├── tools/cloud/          # init / run / db / check-cloud
-│   ├── tools/project/        # create.sh
+│   ├── tools/project/        # create.sh / design.sh / check-design.sh
 │   ├── templates/cloud/      # 普通云函数 + service 云对象模板
 │   └── evals/                # 静态检查、编译、浏览器冒烟
+├── common/
+│   ├── css/                  # design-system.css / themes.css / app.css
+│   └── theme/                # 当前设计系统与主题运行时
 ├── uniCloud-alipay/
 │   └── cloudfunctions/router/
 ├── uni_modules/vk-unicloud/

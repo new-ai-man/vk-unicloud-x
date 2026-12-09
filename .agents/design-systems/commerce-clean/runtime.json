@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "tokenContract": "1.0",
+  "bestFor": [
+    "商品列表/详情",
+    "轻量电商",
+    "价格与套餐",
+    "转化落地页"
+  ],
+  "avoid": [
+    "长文阅读",
+    "高密度后台",
+    "需要强氛围的品牌叙事"
+  ],
+  "keywords": [
+    "commerce",
+    "catalog",
+    "product",
+    "price",
+    "conversion"
+  ],
+  "themes": [
+    {
+      "id": "forest",
+      "name": "松绿",
+      "description": "白底、深绿主操作，清爽",
+      "swatch": "#0f6b4f"
+    },
+    {
+      "id": "clay",
+      "name": "砖红",
+      "description": "白底、砖红主操作，偏生活",
+      "swatch": "#9c3f2f"
+    }
+  ]
+}

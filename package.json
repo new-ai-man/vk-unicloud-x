@@ -8,7 +8,9 @@
   "scripts": {
     "test": "bash .agents/evals/scripts/check.sh",
     "test:browser": "python3 .agents/evals/scripts/browser_smoke.py",
-    "demo:remove": "node .agents/tools/project/remove-demo.js"
+    "demo:remove": "node .agents/tools/project/remove-demo.js",
+    "design": "bash .agents/tools/project/design.sh",
+    "design:check": "bash .agents/tools/project/design.sh check && bash .agents/tools/project/check-design.sh --files pages/demo/design/design.uvue"
   },
   "keywords": [
     "uni-app-x",

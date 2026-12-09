@@ -1,5 +1,6 @@
 <template>
-  <view class="auth-page">
+  <view class="auth-page" :class="themeClass">
+    <web-header section="auth" />
     <scroll-view class="auth-scroll" direction="vertical" :show-scrollbar="false">
       <view class="auth-content" :style="contentStyle">
         <view class="auth-header">
@@ -86,6 +87,10 @@
 </template>
 
 <script setup>
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
+
   import { computed, getCurrentInstance, reactive, ref } from 'vue';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
   // 引入 vk 对象

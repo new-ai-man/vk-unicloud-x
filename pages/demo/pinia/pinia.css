@@ -18,7 +18,11 @@ page {
 .demo-content {
   display: flex;
   flex-direction: column;
-  padding: 24px 20px 40px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 24px 24px 40px;
 }
 
 .demo-hero {
@@ -29,7 +33,7 @@ page {
 
 .eyebrow {
   color: var(--color-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 2px;
 }
@@ -45,7 +49,7 @@ page {
 .hero-description {
   margin-top: 10px;
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 23px;
 }
 
@@ -75,7 +79,7 @@ page {
 .stat-label {
   margin-top: 4px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .demo-card {
@@ -89,7 +93,7 @@ page {
 
 .section-number {
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 1px;
 }
@@ -129,7 +133,7 @@ page {
 
 .small-label {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .comparison-value {
@@ -143,7 +147,7 @@ page {
 
 .code-inline {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .button-row {
@@ -163,7 +167,7 @@ page {
   margin: 0;
   border-width: 0;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 44px;
 }
@@ -208,7 +212,7 @@ page {
   border-color: var(--color-divider);
   background-color: var(--color-surface);
   color: var(--color-ink);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 20px;
   word-break: break-all;
   white-space: pre-wrap;
@@ -217,20 +221,20 @@ page {
 .hint {
   margin-top: 12px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 20px;
 }
 
 .body-text {
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 24px;
 }
 
 .muted-text {
   margin-top: 8px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 21px;
 }
 
@@ -245,7 +249,7 @@ page {
   border-color: var(--color-muted);
   background-color: var(--color-surface);
   color: var(--color-ink);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .demo-placeholder {
@@ -283,7 +287,7 @@ page {
 .item-title {
   flex: 1;
   color: var(--main-color);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 22px;
 }
 
@@ -300,7 +304,7 @@ page {
   border-width: 0;
   background-color: var(--color-soft) !important;
   color: var(--color-placeholder) !important;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 30px;
 }
 
@@ -339,7 +343,7 @@ page {
 @media (min-width: 900px) {
   .demo-content {
     width: 100%;
-    max-width: 920px;
+    max-width: 1120px;
     margin-left: auto;
     margin-right: auto;
     box-sizing: border-box;
@@ -370,6 +374,11 @@ page {
   }
   to {
     transform: rotate(360deg);
+  }
+}
+@media (min-width: 900px) {
+  .demo-content {
+    padding: 40px 32px 56px;
   }
 }
 /* #endif */

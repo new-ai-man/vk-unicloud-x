@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "tokenContract": "1.0",
+  "bestFor": [
+    "管理后台",
+    "数据看板",
+    "开发者工具",
+    "操作密集型工作流"
+  ],
+  "avoid": [
+    "长文阅读",
+    "品牌官网",
+    "需要强情绪表达的营销页"
+  ],
+  "keywords": [
+    "dashboard",
+    "console",
+    "dense",
+    "data",
+    "developer-tool"
+  ],
+  "themes": [
+    {
+      "id": "slate",
+      "name": "石板蓝",
+      "description": "冷灰底、蓝色主操作，适合数据界面",
+      "swatch": "#1f5eff"
+    }
+  ]
+}

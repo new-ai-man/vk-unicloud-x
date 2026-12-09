@@ -1,5 +1,6 @@
 <template>
-  <view class="pinia-page">
+  <view class="pinia-page" :class="themeClass">
+    <web-header section="demo" />
     <scroll-view class="pinia-scroll" direction="vertical">
       <view class="demo-content">
         <view class="demo-hero">
@@ -189,6 +190,10 @@
 </template>
 
 <script setup>
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
+
   import { computed, ref } from 'vue';
   import { onShow } from '@dcloudio/uni-app';
   import vk from '@/uni_modules/vk-unicloud';

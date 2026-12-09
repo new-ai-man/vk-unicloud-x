@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "tokenContract": "1.0",
+  "bestFor": [
+    "预约/咨询",
+    "生活服务",
+    "表单与问卷",
+    "社区与内容"
+  ],
+  "avoid": [
+    "高密度数据后台",
+    "冷科技产品",
+    "强促销商品页"
+  ],
+  "keywords": [
+    "warm",
+    "service",
+    "booking",
+    "form",
+    "community"
+  ],
+  "themes": [
+    {
+      "id": "amber",
+      "name": "陶土",
+      "description": "暖白底、陶土主操作，亲和",
+      "swatch": "#b4532a"
+    },
+    {
+      "id": "olive",
+      "name": "橄榄",
+      "description": "暖白底、低饱和绿，安静",
+      "swatch": "#65703f"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+/* OpenDesign design-system v1 canonical tokens.
+ * 包结构参考 https://github.com/nexu-io/open-design/tree/main/design-systems
+ * 具体色值仍由 themes.css 的主题类覆盖；这里是默认主题的静态快照。 */
+:root {
+  --color-ink: #16201c;
+  --color-surface: #ffffff;
+  --color-muted: #68736e;
+  --color-muted-strong: #46524c;
+  --color-soft: #f5f8f6;
+  --color-subtle: #edf3ef;
+  --color-border: #dfe7e2;
+  --color-divider: #c5d0c9;
+  --color-track: #e3ebe6;
+  --color-placeholder: #75817a;
+  --color-danger: #b23b2e;
+  --color-accent: #0f6b4f;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e3f1ea;
+  --main-color: var(--color-accent);
+
+  --bg: var(--color-surface);
+  --surface: var(--color-surface);
+  --surface-warm: var(--color-soft);
+  --fg: var(--color-ink);
+  --fg-2: var(--color-muted-strong);
+  --muted: var(--color-muted);
+  --meta: var(--color-muted);
+  --border: var(--color-border);
+  --border-soft: var(--color-divider);
+  --accent: var(--color-accent);
+  --accent-on: var(--color-on-accent);
+  --accent-hover: var(--color-accent);
+  --accent-active: var(--color-accent);
+  --success: #16a34a;
+  --warn: #d97706;
+  --danger: var(--color-danger);
+
+  --text-xs: var(--text-meta);
+  --text-sm: var(--text-small);
+  --text-base: var(--text-body);
+  --text-lg: var(--text-body-lg);
+  --text-xl: var(--text-h2);
+  --text-2xl: var(--text-h1);
+  --text-3xl: var(--text-display);
+  --text-4xl: 56px;
+  --section-y-desktop: var(--section-gap);
+  --section-y-tablet: var(--section-gap);
+  --section-y-phone: 32px;
+  --container-max: var(--layout-demo);
+  --container-gutter-desktop: var(--layout-gutter);
+  --container-gutter-tablet: 24px;
+  --container-gutter-phone: 20px;
+  --elev-flat: none;
+  --elev-ring: 0 0 0 var(--border-width) var(--border);
+  --elev-raised: var(--shadow-card);
+  --focus-ring: 0 0 0 3px var(--color-accent-soft);
+}
+
+:root, .ds-commerce-clean {
+  --font-display: -apple-system, BlinkMacSystemFont, "PingFang SC", "Heiti SC", "Helvetica Neue", Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Heiti SC", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+  --text-meta: 12px;
+  --text-caption: 13px;
+  --text-small: 14px;
+  --text-body: 15px;
+  --text-body-lg: 16px;
+  --text-card-title: 17px;
+  --text-h2: 20px;
+  --text-h1: 28px;
+  --text-display: 36px;
+
+  --leading-meta: 1.45;
+  --leading-body: 1.55;
+  --leading-tight: 1.2;
+  --tracking-display: -0.02em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --section-gap: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --shadow-card: none;
+
+  --layout-content: 1240px;
+  --layout-demo: 1240px;
+  --layout-auth: 420px;
+  --layout-gutter: 20px;
+  --grid-columns: 3;
+
+  --motion-fast: 100ms;
+  --motion-base: 160ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}

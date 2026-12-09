@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- 增加 4 套 AI 可读设计系统（墨白编辑部 / 产品控制台 / 暖调服务 / 清爽货架），支持项目级选择与运行时主题切换。
+- 新增 `design.sh`、`check-design.sh`，页面 token 门禁接入静态验收。
+- CLI 增加 `--design`，新建项目可直接指定设计系统。
+- 设计系统页与文档更新，uvx 变量统一映射到设计 token。
+
 ## 1.0.0（2026-12-08）
 
 - 基于 VK 的 `vk-unicloud-router-x` 建立个人维护的 uni-app x 模板。

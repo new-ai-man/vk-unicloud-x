@@ -7,14 +7,16 @@ TEMPLATE_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 usage() {
   cat <<'EOF'
-用法：bash .agents/tools/project/create.sh <目标目录> [--name 项目名] [--force]
+用法：bash .agents/tools/project/create.sh <目标目录> [--name 项目名] [--design 设计系统] [--force]
 
 示例：
   bash .agents/tools/project/create.sh ../my-vk-app
+  bash .agents/tools/project/create.sh ../my-app --design product-console
   bash .agents/tools/project/create.sh /Users/me/HBuilderProjects/my-vk-app --name my-vk-app
 
 行为：
   - 复制模板（排除 .git、unpackage、node_modules、.tmp、本地配置和验收报告）
+  - 应用设计系统（字体/密度/圆角/布局 + 主题色）
   - 把 AGENTS.md 环境块改写成新项目的绝对路径
   - 确保 CLAUDE.md 引用 AGENTS.md
   - 运行云函数静态门禁
@@ -25,6 +27,7 @@ EOF
 
 TARGET=""
 NAME=""
+DESIGN=""
 FORCE=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -32,6 +35,9 @@ while [ $# -gt 0 ]; do
     --name)
       [ $# -ge 2 ] || { printf 'ERROR: --name 需要参数\n' >&2; exit 2; }
       NAME="$2"; shift 2 ;;
+    --design)
+      [ $# -ge 2 ] || { printf 'ERROR: --design 需要参数\n' >&2; exit 2; }
+      DESIGN="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
     -*) printf 'ERROR: 未知参数 %s\n' "$1" >&2; usage >&2; exit 2 ;;
     *)
@@ -59,6 +65,11 @@ esac
   printf 'ERROR: 模板缺少 .agents/docs 快照\n' >&2
   exit 1
 }
+if [ -n "$DESIGN" ] && [ ! -f "$TEMPLATE_ROOT/.agents/design-systems/$DESIGN/manifest.json" ]; then
+  printf 'ERROR: 设计系统不存在：%s\n可选：\n' "$DESIGN" >&2
+  bash "$TEMPLATE_ROOT/.agents/tools/project/design.sh" list >&2 || true
+  exit 2
+fi
 
 if [ -e "$TARGET" ]; then
   if [ "$FORCE" -ne 1 ]; then
@@ -81,7 +92,7 @@ printf '模板：%s\n' "$TEMPLATE_ROOT"
 printf '目标：%s\n' "$TARGET"
 printf '名称：%s\n\n' "$NAME"
 
-printf '== 1/3 复制模板 ==\n'
+printf '== 1/4 复制模板 ==\n'
 rsync -a \
   --exclude='.git/' \
   --exclude='.tmp/' \
@@ -94,10 +105,17 @@ rsync -a \
   --exclude='.agents/evals/runs/' \
   "$TEMPLATE_ROOT/" "$TARGET/"
 
-printf '== 2/3 初始化新项目配置 ==\n'
+printf '== 2/4 应用设计系统 ==\n'
+if [ -n "$DESIGN" ]; then
+  bash "$TARGET/.agents/tools/project/design.sh" use "$DESIGN"
+else
+  printf '使用模板默认设计：%s\n' "$(cat "$TARGET/.agents/design-systems/current")"
+fi
+
+printf '== 3/4 初始化新项目配置 ==\n'
 PRJ_NAME="$NAME" PROJECT_ROOT="$TARGET" bash "$TARGET/.agents/tools/cloud/init.sh"
 
-printf '\n== 3/3 检查残留路径 ==\n'
+printf '\n== 4/4 检查残留路径 ==\n'
 if grep -R --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.agents/docs \
   -n "$TEMPLATE_ROOT" "$TARGET" >/dev/null 2>&1; then
   printf 'WARN: 新项目仍有模板绝对路径残留，请检查：\n' >&2

@@ -45,6 +45,7 @@ REQUEST_URL = BASE_URL + "/#/pages/demo/request/request"
 FEEDBACK_URL = BASE_URL + "/#/pages/demo/feedback/feedback"
 COMPONENT_URL = BASE_URL + "/#/pages/demo/component/component"
 UVX_URL = BASE_URL + "/#/pages/demo/uvx/uvx"
+DESIGN_URL = BASE_URL + "/#/pages/demo/design/design"
 PINIA_URL = BASE_URL + "/#/pages/demo/pinia/pinia"
 LOGIN_URL = BASE_URL + "/#/pages/login/index/index"
 WELCOME_URL = BASE_URL + "/#/pages/welcome/welcome"
@@ -162,6 +163,44 @@ def assert_no_horizontal_overflow(cdp: CDP, label: str) -> None:
         values["scroll"] <= values["inner"] + 1 and values["body"] <= values["inner"] + 1,
         f"{label} 出现横向溢出: {values}",
     )
+
+
+def assert_web_header(cdp: CDP, label: str, expect_active: bool = True) -> None:
+    display = cdp.eval(
+        "(() => { const el = document.querySelector('uni-page-head');"
+        " return el ? getComputedStyle(el).display : 'none'; })()"
+    )
+    assert_true(display == "none", f"{label}: 原生导航栏未隐藏 ({display})")
+    box = rect(cdp, ".web-header")
+    assert_true(box is not None, f"{label}: 缺少 Web 导航栏")
+    assert_true(abs(box["top"]) <= 1, f"{label}: Web 导航栏未贴顶 ({box})")
+    assert_true(box["width"] >= 320, f"{label}: Web 导航栏宽度异常 ({box})")
+    if expect_active:
+        active = cdp.eval("document.querySelector('.web-nav-link-active')?.innerText || ''")
+        assert_true(bool(active.strip()), f"{label}: Web 导航栏没有当前栏目")
+    align = cdp.eval(
+        "(() => {"
+        " const brand = document.querySelector('.web-brand');"
+        " const nav = document.querySelector('.web-nav-text');"
+        " const content = document.querySelector('.home-content, .demo-content, .feedback-content, .uvx-demo-content');"
+        " if (!brand || !nav || !content) return null;"
+        " const text = content.firstElementChild || content;"
+        " const b = brand.getBoundingClientRect();"
+        " const n = nav.getBoundingClientRect();"
+        " const t = text.getBoundingClientRect();"
+        " return { brandLeft: b.left, textLeft: t.left,"
+        " brandCenter: b.top + b.height / 2, navCenter: n.top + n.height / 2 };"
+        "})()"
+    )
+    if align:
+        assert_true(
+            abs(align["brandLeft"] - align["textLeft"]) <= 8,
+            f"{label}: 品牌与内容左边缘未对齐 ({align})",
+        )
+        assert_true(
+            abs(align["brandCenter"] - align["navCenter"]) <= 2,
+            f"{label}: 品牌与导航文字未垂直居中 ({align})",
+        )
 
 
 def assert_side_by_side(cdp: CDP, main: str, side: str, label: str) -> None:
@@ -308,15 +347,69 @@ def run() -> int:
         cdp.wait_text("点击次数：1")
         log("PASS uvx-button 点击事件")
 
+        # 设计系统：主题切换、uvx 组件在主题作用域内真实渲染
+        cdp.navigate(DESIGN_URL)
+        cdp.wait_text("先选系统，再换主题")
+        cdp.wait_text("墨白编辑部")
+        cdp.wait_text("uvx-ui 组件")
+        assert_true(
+            cdp.eval("document.querySelectorAll('.design-system-item').length") == 4,
+            "设计页未列出 4 套设计系统",
+        )
+        log("PASS 设计系统页渲染")
+        # 暗色模式：手动深色 / 浅色 / 跟随系统三态
+        cdp.eval("[...document.querySelectorAll('.mode-chip')].find(x => x.innerText.includes('深色')).click(); 'ok'")
+        time.sleep(0.5)
+        assert_true(
+            cdp.eval("document.querySelector('.design-page').classList.contains('mode-dark')"),
+            "设计页未进入深色模式",
+        )
+        assert_true(
+            cdp.eval("document.querySelector('.design-page').classList.contains('uvx-dark')"),
+            "设计页未同步 uvx-dark",
+        )
+        assert_true(
+            cdp.eval("getComputedStyle(document.querySelector('.design-page')).backgroundColor !== 'rgb(255, 255, 255)'"),
+            "深色模式背景仍是白色",
+        )
+        log("PASS 深色模式生效")
+        cdp.eval("[...document.querySelectorAll('.mode-chip')].find(x => x.innerText.includes('浅色')).click(); 'ok'")
+        time.sleep(0.4)
+        assert_true(
+            cdp.eval("document.querySelector('.design-page').classList.contains('mode-light')"),
+            "设计页未恢复浅色模式",
+        )
+        cdp.eval("[...document.querySelectorAll('.mode-chip')].find(x => x.innerText.includes('跟随系统')).click(); 'ok'")
+        time.sleep(0.3)
+        log("PASS 明暗模式切换")
+        cdp.eval("[...document.querySelectorAll('.theme-chip')].find(x => x.innerText.includes('海青')).click(); 'ok'")
+        time.sleep(0.4)
+        assert_true(
+            cdp.eval("document.querySelector('.design-page').classList.contains('theme-ocean')"),
+            "设计页未切换到海青主题",
+        )
+        assert_true(
+            cdp.eval("document.querySelector('.design-page').classList.contains('ds-editorial-ink')"),
+            "设计页未保留设计系统类",
+        )
+        log("PASS 主题切换生效")
+        cdp.eval("document.querySelector('.design-component-row .uvx-button__native').click(); 'ok'")
+        time.sleep(0.4)
+        cdp.wait_text("点了主要按钮")
+        log("PASS 设计页 uvx-button 事件")
+        cdp.eval("[...document.querySelectorAll('.theme-chip')].find(x => x.innerText.includes('墨白')).click(); 'ok'")
+        time.sleep(0.3)
+
         # 桌面宽屏：页面容器限宽 + 关键区域分栏 + 无横向溢出
         set_viewport(cdp, 1440, 900)
         wide_pages = [
-            (HUB_URL, "先看懂，再开始", ".demo-content", 1081),
+            (HUB_URL, "先看懂，再开始", ".demo-content", 1121),
             (REQUEST_URL, "本次请求", ".demo-content", 1121),
-            (COMPONENT_URL, "星级评分组件", ".demo-content", 1081),
-            (FEEDBACK_URL, "说说你的想法", ".feedback-content", 1081),
-            (UVX_URL, "组件库兼容性", ".uvx-demo-content", 1081),
-            (PINIA_URL, "Pinia", ".demo-content", 921),
+            (COMPONENT_URL, "星级评分组件", ".demo-content", 1121),
+            (FEEDBACK_URL, "说说你的想法", ".feedback-content", 1121),
+            (UVX_URL, "组件库兼容性", ".uvx-demo-content", 1121),
+            (DESIGN_URL, "先选系统，再换主题", ".design-content", 821),
+            (PINIA_URL, "Pinia", ".demo-content", 1121),
             (LOGIN_URL, "登录", ".auth-content", 461),
             (WELCOME_URL, "WELCOME", ".welcome-copy", 1081),
         ]
@@ -324,10 +417,24 @@ def run() -> int:
             cdp.navigate(url)
             cdp.wait_text(text)
             assert_no_horizontal_overflow(cdp, url)
+            if "welcome" not in url:
+                assert_web_header(cdp, f"1440 {url}")
             box = rect(cdp, selector)
             assert_true(box is not None, f"宽屏缺少容器 {selector}")
             assert_true(box["width"] <= max_width, f"{url} 宽屏容器过宽: {box}")
         log("PASS 1440 宽屏页面限宽/无横向溢出")
+
+        # Web 导航：品牌回首页、演示区跳转、当前栏目高亮
+        cdp.navigate(HUB_URL)
+        cdp.wait_text("先看懂，再开始")
+        cdp.eval("document.querySelectorAll('.web-nav-link')[1].click(); 'ok'")
+        cdp.wait_text("先看懂，再开始")
+        assert_true("/pages/demo/index/index" in cdp.eval("location.hash"), "演示区导航跳转失败")
+        assert_web_header(cdp, "演示区导航", expect_active=True)
+        cdp.eval("document.querySelector('.web-brand').click(); 'ok'")
+        cdp.wait_text("打开演示区")
+        assert_true("/pages/index/index" in cdp.eval("location.hash"), "品牌回首页失败")
+        log("PASS Web 导航跳转与当前栏目高亮")
 
         cdp.navigate(REQUEST_URL)
         cdp.wait_text("本次请求")
@@ -356,6 +463,8 @@ def run() -> int:
             cdp.navigate(url)
             cdp.wait_text(text)
             assert_no_horizontal_overflow(cdp, f"375 {url}")
+            if "welcome" not in url:
+                assert_web_header(cdp, f"375 {url}", expect_active=False)
         log("PASS 375 移动端无横向溢出")
 
         known = ("应用未关联服务空间",)

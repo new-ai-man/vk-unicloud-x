@@ -1,5 +1,6 @@
 <template>
-  <view class="auth-page">
+  <view class="auth-page" :class="themeClass">
+    <web-header section="auth" />
     <scroll-view class="auth-scroll" direction="vertical" :show-scrollbar="false">
       <view class="auth-content" :style="contentStyle">
         <view class="auth-header">
@@ -49,7 +50,7 @@
                     :keep-running="true"
                     unique-key="vk-client-x-reset-password"
                     change-text="X秒后重试"
-                    custom-style="font-size: 13px; color: var(--main-color, #111111); background-color: #f4f4f4; border-radius: 18px; padding: 5px 12px;"
+                    custom-style="font-size: 14px; color: var(--main-color, #111111); background-color: #f4f4f4; border-radius: 18px; padding: 5px 12px;"
                   ></vk-data-verification-code>
                 </view>
                 <text v-if="requestState.submitting" class="auth-code-disabled">获取验证码</text>
@@ -124,6 +125,10 @@
 </template>
 
 <script setup>
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
+
   import { reactive, ref } from 'vue';
   import { onLoad, onUnload } from '@dcloudio/uni-app';
   // 引入 vk 对象

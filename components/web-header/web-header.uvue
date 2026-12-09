@@ -1,0 +1,190 @@
+<template>
+  <view class="web-header" :style="{ paddingTop: statusBarHeight + 'px' }">
+    <view class="web-header-inner">
+      <view class="web-brand" hover-class="web-brand-hover" @click="goHome">
+        <image class="web-brand-logo" src="@/static/logo.png" mode="aspectFit" />
+        <text class="web-brand-name">vk-unicloud-x</text>
+      </view>
+
+      <view class="web-nav">
+        <view class="web-nav-link" :class="{ 'web-nav-link-active': section === 'home' }" @click="goHome">
+          <text class="web-nav-text">首页</text>
+        </view>
+        <view class="web-nav-link" :class="{ 'web-nav-link-active': section === 'demo' }" @click="goDemo">
+          <text class="web-nav-text">演示区</text>
+        </view>
+        <view class="web-nav-link" :class="{ 'web-nav-link-active': section === 'auth' }" @click="goLogin">
+          <text class="web-nav-text">登录</text>
+        </view>
+      </view>
+
+      <text class="web-meta">uni-app x</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { onMounted, ref } from 'vue';
+  import vk from '@/uni_modules/vk-unicloud';
+
+  const statusBarHeight = ref(0);
+
+  onMounted(() => {
+    try {
+      const info = typeof uni.getWindowInfo === 'function' ? uni.getWindowInfo() : uni.getSystemInfoSync();
+      statusBarHeight.value = Number(info.statusBarHeight || 0);
+    } catch (e) {
+      statusBarHeight.value = 0;
+    }
+  });
+
+  const props = defineProps({
+    section: {
+      type: String,
+      default: '',
+    },
+  });
+
+  function goHome() {
+    uni.reLaunch({ url: '/pages/index/index' });
+  }
+
+  function goDemo() {
+    if (props.section === 'demo') return;
+    vk.navigateTo('/pages/demo/index/index');
+  }
+
+  function goLogin() {
+    if (props.section === 'auth') return;
+    vk.navigateTo('/pages/login/index/index');
+  }
+</script>
+
+<style>
+  .web-header {
+    flex-shrink: 0;
+    width: 100%;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .web-header-inner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    max-width: 1120px;
+    height: 60px;
+    margin: 0 auto;
+    padding: 0 24px;
+    box-sizing: border-box;
+  }
+
+  .web-brand {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .web-brand-hover {
+    opacity: 0.72;
+  }
+
+  .web-brand-logo {
+    width: 24px;
+    height: 24px;
+    margin-right: 10px;
+    border-radius: 6px;
+  }
+
+  .web-brand-name {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .web-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    height: 100%;
+    margin-left: 36px;
+  }
+
+  .web-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 14px;
+    border-bottom: 2px solid transparent;
+    box-sizing: border-box;
+  }
+
+  .web-nav-link-active {
+    border-bottom-color: var(--color-ink);
+  }
+
+  .web-nav-text {
+    font-size: 14px;
+    color: var(--color-muted-strong);
+  }
+
+  .web-nav-link-active .web-nav-text {
+    color: var(--color-ink);
+    font-weight: bold;
+  }
+
+  .web-meta {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--color-muted);
+    letter-spacing: 1px;
+  }
+
+  /* #ifdef MP-WEIXIN */
+  .web-brand-name {
+    display: none;
+  }
+  /* #endif */
+
+  @media (max-width: 640px) {
+    .web-header-inner {
+      height: 54px;
+      padding: 0 24px;
+    }
+
+    .web-brand-name {
+      font-size: 14px;
+    }
+
+    .web-nav {
+      margin-left: 16px;
+    }
+
+    .web-nav-link {
+      padding: 0 9px;
+    }
+
+    .web-nav-text {
+      font-size: 13px;
+    }
+
+    .web-meta {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .web-header-inner {
+      padding: 0 32px;
+    }
+  }
+
+  /* #ifdef MP-WEIXIN */
+  .web-header-inner {
+    padding-right: 196rpx;
+  }
+  /* #endif */
+</style>

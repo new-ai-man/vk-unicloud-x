@@ -1,5 +1,6 @@
 <template>
-  <view class="demo-page">
+  <view class="demo-page" :class="themeClass">
+    <web-header section="demo" />
     <scroll-view class="demo-scroll" direction="vertical" :scroll-into-view="scrollTarget" :scroll-with-animation="true">
       <view class="demo-content">
         <text class="demo-eyebrow">01 / REQUEST</text>
@@ -103,6 +104,10 @@
 </template>
 
 <script setup>
+  import { useTheme } from '@/common/theme';
+
+  const { themeClass } = useTheme();
+
   import { computed, reactive, ref } from 'vue';
   import vk from '@/uni_modules/vk-unicloud';
 
@@ -237,7 +242,7 @@
     margin-bottom: 8px;
   }
   .demo-result-status {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: bold;
     color: #1a7f37;
   }
@@ -245,9 +250,9 @@
     color: #b42318;
   }
   .demo-empty {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 21px;
-    color: #999999;
+    color: #6f6f6f;
     padding: 8px 0 2px;
   }
   .demo-section-head {
@@ -266,8 +271,8 @@
     color: #111111;
   }
   .demo-section-note {
-    font-size: 12px;
-    color: #777777;
+    font-size: 13px;
+    color: #5f6368;
   }
 
   @media (min-width: 1000px) {

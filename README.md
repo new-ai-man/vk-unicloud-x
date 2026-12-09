@@ -36,7 +36,7 @@ CLI 会把模板（含 `.agents/docs`）打包进 npm 包，在任意电脑用 N
 ### 直接开发当前项目
 
 1. 用支持 **uni-app x 蒸汽模式** 的 HBuilderX 打开本目录。
-2. 在 `manifest.json` 中填写自己的应用信息；`appid` 已留空，HBuilderX 首次打开会提示生成/选择，微信小程序 AppID 也填自己的。
+2. 在 `manifest.json` 中填写自己的应用信息；模板保留 DCloud AppID 占位，正式项目请替换为自己的 AppID，微信小程序 AppID 也填自己的。
 3. 右键 `uniCloud-alipay`，选择「云服务空间初始化向导」，绑定自己的服务空间。
 4. 在 HBuilderX 中运行项目；需要完整验收时执行：
 
@@ -50,9 +50,38 @@ bash .agents/evals/scripts/run.sh
 
 当前 `uni_modules/uvx-ui` 为 1.0.2，`package.json` 已锁定 `uvx-ui@1.0.2` 与 `uvx-tools@1.0.0`。如需支付宝小程序支持，请升级到 1.0.3 或更高版本；1.0.3 的 package 平台矩阵仍把 alipay 标为 `-`，上线前要按目标平台实测。
 
+`uvx-icon` 的 `@font-face` 固定引用 `/static/custom-icon.ttf`，模板已放一份 `uvx-icons.ttf` 的副本占位；缺少该文件时 Web 可能不报错，但 `mp-weixin` 会编译失败。需要自定义图标时替换 `static/custom-icon.ttf`。
+
+微信小程序构建可先用 `cli publish mp-weixin --project . --upload false` 验证编译；微信开发者工具预览需要把 `manifest.json` 的 `mp-weixin.appid` 换成自己的真实 AppID，否则会报“不存在此 AppID”。
+
+### 设计系统与主题
+
+- 设计系统包在 `.agents/design-systems/`：`editorial-ink`（墨白编辑部）、`product-console`（产品控制台）、`warm-service`（暖调服务）、`commerce-clean`（清爽货架）；当前选择见 `.agents/design-systems/current`。
+- 包格式对齐 [OpenDesign design-systems v1](https://github.com/nexu-io/open-design/tree/main/design-systems)：`manifest.json` + `DESIGN.md` + `tokens.css` + `USAGE.md`；本项目用 `runtime.json` 存主题和适用场景，不把 151 套 Web 品牌包直接搬进来。详见 `.agents/design-systems/README.md`。
+- 运行时由 `design.sh use` 生成：结构 token 在 `common/css/design-system.css`，语义色在 `common/css/themes.css`，当前系统和全部系统清单在 `common/design/current.js`。
+- 主题入口：`components/theme-switcher`；注册表在 `common/theme/index.js`。页面根节点统一绑定 `themeClass`，它会同时挂 `ds-<design>`、`theme-<id>`、`mode-light`/`mode-dark` 和 `uvx-light`/`uvx-dark`。
+- 明暗模式支持 `auto` / `light` / `dark`：`auto` 跟随系统，手动选择后记住本机；暗色覆盖在同一主题的 `.mode-dark` 下，不新增第四套色板。
+- 新页面先读当前系统的 `DESIGN.md`，只用 `--color-* / --text-* / --space-* / --radius-*` 语义 token；提交前运行 `bash .agents/tools/project/check-design.sh --files <页面>`。
+- 切换系统：`bash .agents/tools/project/design.sh use product-console`；查看：`design.sh list`；校验：`design.sh check`。
+- 可运行示例：`pages/demo/design/design.uvue`。
+
 ### 宽屏与兼容性
 
 模板的 Web 版不是把移动端页面直接拉宽：首页、演示区、请求、组件、反馈、Pinia、登录和欢迎页都做了页面级断点。桌面端使用内容最大宽度 + 两/三栏布局，移动端保持单列；没有引入独立桌面应用壳，也没有依赖 uvx 的 `widescreen` 标记（该字段为 `"x"`）。
+
+Web、手机 H5、微信小程序和 App 统一使用 `components/web-header`：左侧品牌、中间栏目、右侧框架标识，当前栏目有下划线；`pages.json` 的 `globalStyle.navigationStyle` 设为 `custom`，不再显示原生导航。微信小程序下自动读取状态栏高度，并给右侧胶囊留出安全区；不需要该栏时可整体移除。
+
+当前采用组件级响应式布局（CSS 断点 + 页面内分栏），不是 `topWindow/leftWindow` 窗体级方案；页面数量少、导航结构简单时这样改造成本最低。如果后续要做后台式固定侧栏/顶栏，再按官方[宽屏适配](https://doc.dcloud.net.cn/uni-app-x/tutorial/adapt.html)迁移到窗体级方案。
+
+### Web 跨域
+
+H5 页面调用 `uniCloud` 云函数时，浏览器会按来源域名做跨域校验：
+
+- 用 HBuilderX 内置浏览器运行时，官方已处理跨域，可直接调试。
+- 用外部 Chrome 调试时，需要到 uniCloud Web 控制台把当前来源加入云函数跨域白名单，例如本地 `http://localhost:5173`、`http://localhost:5174`，生产环境再加实际域名。
+- 只改前端代码不能绕过浏览器跨域；`browser_smoke.py` 主要验证渲染和交互，不替代白名单配置后的真实云调用验收。
+
+官方说明：[uni-app x 跨域](https://doc.dcloud.net.cn/uni-app-x/tutorial/CORS.html)。
 
 `pages/demo/uvx/uvx.uvue` 是组件兼容性实测页，覆盖主题作用域、开关、按钮事件和组件渲染。运行：
 
@@ -65,11 +94,11 @@ npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与�
 
 ```text
 .
-├── .agents/                  # Agent 规范、技能、文档快照、脚本、验收
+├── .agents/                  # Agent 规范、技能、文档快照、设计系统、脚本、验收
 ├── pages/                    # 欢迎页、首页、登录、注销等真实页面
-├── pages/demo/               # 演示区：请求、Pinia、组件、反馈、uvx（可一键删除）
+├── pages/demo/               # 演示区：请求、Pinia、组件、反馈、uvx、设计系统（可一键删除）
 ├── config/                   # 演示开关等项目配置
-├── common/                   # 公共样式与工具
+├── common/                   # 设计 token、主题运行时与公共工具
 ├── store/                    # Pinia 状态
 ├── static/                   # 静态资源
 ├── uni_modules/vk-unicloud/  # 上游 vk 3.0.0 客户端与云端模块

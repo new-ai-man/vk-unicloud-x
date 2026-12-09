@@ -42,6 +42,7 @@ if [ "$DEMO_PRESENT" = 1 ]; then
   check_file pages/demo/pinia/sync.uvue
   check_file pages/demo/feedback/feedback.uvue
   check_file pages/demo/uvx/uvx.uvue
+  check_file pages/demo/design/design.uvue
   check_contains pages/demo/uvx/uvx.uvue 'uvx-page' 'uvx 页面根'
   check_contains pages/demo/uvx/uvx.uvue 'uvx-button' 'uvx 按钮'
   check_contains pages/demo/uvx/uvx.uvue 'uvx-switch' 'uvx 开关'
@@ -62,6 +63,45 @@ PY
   check_contains pages/demo/feedback/feedback.uvue '<script setup>' 'script setup'
   check_contains pages/demo/index/index.uvue '退出演示' '演示退出入口'
   check_contains pages/demo/request/request.uvue '本次请求' '请求结果区'
+
+  echo '== 主题系统 =='
+  check_file common/theme/index.js
+  check_file common/css/themes.css
+  check_file components/theme-switcher/theme-switcher.uvue
+  check_file .agents/docs/design/README.md
+  check_contains common/theme/index.js 'resolvedMode' '明暗模式解析'
+  check_contains components/theme-switcher/theme-switcher.uvue '跟随系统' '明暗模式入口'
+  check_contains common/css/themes.css '.mode-dark' '暗色变量覆盖'
+  check_contains App.uvue 'initThemeMode' '启动时初始化明暗模式'
+  check_contains pages/index/index.uvue 'themeClass' '首页主题绑定'
+  check_contains pages/index/index.uvue 'theme-switcher' '首页主题切换'
+  check_contains pages/demo/design/design.uvue 'themeClass' '设计页主题绑定'
+  check_contains pages/demo/design/design.uvue 'uvx-button' '设计页 uvx 按钮'
+  check_contains pages/demo/design/design.uvue 'uvx-switch' '设计页 uvx 开关'
+
+  echo '== Web 导航 =='
+  check_file components/web-header/web-header.uvue
+  check_file static/custom-icon.ttf
+  check_contains components/web-header/web-header.uvue 'web-header' 'Web 导航栏'
+  check_contains components/web-header/web-header.uvue 'reLaunch' '品牌回首页'
+  check_contains pages.json '"navigationStyle": "custom"' '全局自定义导航'
+  for file in \
+    pages/index/index.uvue \
+    pages/demo/index/index.uvue \
+    pages/demo/request/request.uvue \
+    pages/demo/pinia/pinia.uvue \
+    pages/demo/pinia/sync.uvue \
+    pages/demo/component/component.uvue \
+    pages/demo/feedback/feedback.uvue \
+    pages/demo/uvx/uvx.uvue \
+    pages/demo/design/design.uvue \
+    pages/login/index/index.uvue \
+    pages/login/register/register.uvue \
+    pages/login/forget/forget.uvue \
+    pages/closeAccount/closeAccount.uvue; do
+    check_contains "$file" '<web-header' 'Web 导航栏挂载'
+  done
+  check_contains common/css/app.css ':global(uni-page-head)' 'H5 原生导航隐藏'
 else
   warn 'pages/demo 不存在（--no-demo），跳过页面场景'
 fi
@@ -117,7 +157,7 @@ import json
 from pathlib import Path
 
 pages = json.loads(Path('pages.json').read_text(encoding='utf-8'))
-expected = {'index/index', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'uvx/uvx'}
+expected = {'index/index', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'uvx/uvx', 'design/design'}
 roots = {p.get('root'): {x.get('path') for x in p.get('pages', [])} for p in pages.get('subPackages', [])}
 missing = expected - roots.get('pages/demo', set())
 if missing:
@@ -125,6 +165,25 @@ if missing:
 print('pages/demo 已注册:', ', '.join(sorted(expected)))
 PY
   then pass 'pages.json 注册 demo 分包'; else fail 'pages.json 未注册 demo 分包'; fi
+fi
+
+echo '== 设计系统 =='
+if bash "$ROOT/.agents/tools/project/design.sh" check; then
+  pass '设计系统包结构'
+else
+  fail '设计系统包结构'
+fi
+if [ -f common/design/current.js ] && [ -f common/css/design-system.css ]; then
+  pass '设计系统运行时文件'
+else
+  fail '缺少 common/design/current.js 或 common/css/design-system.css'
+fi
+if [ "$DEMO_PRESENT" = 1 ] && [ -f pages/demo/design/design.uvue ]; then
+  if bash "$ROOT/.agents/tools/project/check-design.sh" --files pages/demo/design/design.uvue; then
+    pass '设计页 token 门禁'
+  else
+    fail '设计页 token 门禁'
+  fi
 fi
 
 echo '== 云函数门禁 =='

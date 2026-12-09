@@ -104,6 +104,7 @@ uni-app x 官方的宽屏方案是：
 2. 页面根节点统一用 `uvx-page`，保证主题变量生效。
 3. 以项目内源码的 `types/index.uts` 为准核对 Props；文档只做概念入口。
 4. 支付宝小程序必须单独验证；当前 1.0.2 不支持，1.0.3 也只是“新增适配”，平台矩阵仍标 `-`。
+5. `uvx-icon` 的 `@font-face` 固定引用 `/static/custom-icon.ttf`；缺失时 Web 可能不报错、`mp-weixin` 会编译失败。模板已用 `uvx-icons.ttf` 副本占位，自定义图标时替换。
 
 ### 如果 Web / 桌面是重要目标
 

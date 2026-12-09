@@ -1,0 +1,42 @@
+{
+  "version": "1.0.0",
+  "tokenContract": "1.0",
+  "bestFor": [
+    "法律/合规内容",
+    "文档与知识库",
+    "品牌叙事",
+    "长文阅读"
+  ],
+  "avoid": [
+    "高密度数据后台",
+    "强促销商品页",
+    "需要强装饰性的活动页"
+  ],
+  "keywords": [
+    "editorial",
+    "legal",
+    "document",
+    "black-white",
+    "content-first"
+  ],
+  "themes": [
+    {
+      "id": "ink",
+      "name": "墨白",
+      "description": "黑白纸张，信息优先",
+      "swatch": "#111111"
+    },
+    {
+      "id": "ocean",
+      "name": "海青",
+      "description": "低饱和青绿，冷静克制",
+      "swatch": "#0f6b7a"
+    },
+    {
+      "id": "sand",
+      "name": "沙陶",
+      "description": "暖纸与陶土，偏编辑感",
+      "swatch": "#8a5a2b"
+    }
+  ]
+}

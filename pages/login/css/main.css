@@ -79,7 +79,7 @@ page {
 
 .auth-label {
   color: var(--color-ink);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 24px;
 }
 
@@ -156,7 +156,7 @@ page {
   border-radius: 18px;
   background-color: var(--color-subtle);
   color: var(--color-placeholder);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .auth-forgot {
@@ -207,7 +207,7 @@ page {
 .auth-error {
   margin-bottom: 16px;
   color: var(--color-danger);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 21px;
 }
 
@@ -266,7 +266,7 @@ page {
   margin-left: 26px;
   margin-right: 26px;
   color: var(--color-muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 24px;
 }
 
@@ -301,7 +301,7 @@ page {
 .auth-note {
   margin-top: 24px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 20px;
   text-align: center;
 }
