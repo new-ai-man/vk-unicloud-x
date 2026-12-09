@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/form/form" title="Form 表单" />
+<h5-demo src="pages-template/uvx/form/form/form" title="Form 表单" />
 
 # Form 表单
 

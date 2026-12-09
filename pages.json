@@ -15,7 +15,7 @@
   ],
   "subPackages": [
     {
-      "root": "pages/error",
+      "root": "pages-template/vk/error",
       "pages": [
         {
           "path": "404",
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "root": "pages/login",
+      "root": "pages-template/vk/login",
       "pages": [
         {
           "path": "index/index",
@@ -57,7 +57,7 @@
       ]
     },
     {
-      "root": "pages/closeAccount",
+      "root": "pages-template/vk/closeAccount",
       "pages": [
         {
           "path": "closeAccount",
@@ -68,7 +68,36 @@
       ]
     },
     {
-      "root": "pages/demo",
+      "root": "pages-template/vk/docs",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "文档"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "文档详情"
+          }
+        },
+        {
+          "path": "components",
+          "style": {
+            "navigationBarTitleText": "组件库"
+          }
+        },
+        {
+          "path": "search",
+          "style": {
+            "navigationBarTitleText": "搜索"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages-template/vk/demo",
       "pages": [
         {
           "path": "index/index",
@@ -115,7 +144,7 @@
       ]
     },
     {
-      "root": "pages/basic",
+      "root": "pages-template/uvx/basic",
       "pages": [
         {
           "path": "color/color",
@@ -176,7 +205,7 @@
       ]
     },
     {
-      "root": "pages/other",
+      "root": "pages-template/uvx/other",
       "pages": [
         {
           "path": "line/line",
@@ -216,7 +245,7 @@
       ]
     },
     {
-      "root": "pages/data",
+      "root": "pages-template/uvx/data",
       "pages": [
         {
           "path": "loading-icon/loading-icon",
@@ -333,7 +362,7 @@
       ]
     },
     {
-      "root": "pages/form",
+      "root": "pages-template/uvx/form",
       "pages": [
         {
           "path": "form/form",
@@ -485,7 +514,7 @@
       ]
     },
     {
-      "root": "pages/feedback",
+      "root": "pages-template/uvx/feedback",
       "pages": [
         {
           "path": "overlay/overlay",
@@ -553,7 +582,7 @@
       ]
     },
     {
-      "root": "pages/layout",
+      "root": "pages-template/uvx/layout",
       "pages": [
         {
           "path": "float-drawer/float-drawer",
@@ -637,7 +666,7 @@
       ]
     },
     {
-      "root": "pages/navigation",
+      "root": "pages-template/uvx/navigation",
       "pages": [
         {
           "path": "tabbar/tabbar",

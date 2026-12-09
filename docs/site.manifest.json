@@ -1,0 +1,32 @@
+{
+  "guideOrder": ["intro", "install", "quickstart", "config", "theme", "styles", "custom-icon", "notes", "changelog"],
+  "guideGroups": [
+    { "id": "start", "slugs": ["intro", "install", "quickstart", "config"] },
+    { "id": "style", "slugs": ["theme", "styles", "custom-icon"] },
+    { "id": "advanced", "slugs": ["notes", "changelog"] }
+  ],
+  "guideMeta": {
+    "intro": { "enTitle": "Introduction", "enDescription": "What uvx-ui and this template provide." },
+    "install": { "enTitle": "Install", "enDescription": "Install uvx-ui and configure the global styles and locales." },
+    "quickstart": { "enTitle": "Quick start", "enDescription": "Create the first page with uvx-ui components." },
+    "config": { "enTitle": "Configuration", "enDescription": "Font size, popup z-index and application locale." },
+    "theme": { "enTitle": "Theme & styles", "enDescription": "Light and dark themes, brand colors and runtime switching." },
+    "styles": { "enTitle": "Built-in styles", "enDescription": "Utility classes and shared layout styles." },
+    "custom-icon": { "enTitle": "Custom icons", "enDescription": "Add a custom icon font to the project." },
+    "notes": { "enTitle": "Notes", "enDescription": "Cross-platform constraints to know before building." },
+    "changelog": { "enTitle": "Changelog", "enDescription": "Release history and recent changes." }
+  },
+  "componentCategoryOrder": ["basic", "data", "feedback", "form", "layout", "navigation", "other"],
+  "componentCategoryFallback": {
+    "color": "basic",
+    "layout": "basic",
+    "page": "basic",
+    "intro": "other"
+  },
+  "componentTitleEn": {
+    "intro": "Overview",
+    "color": "Color",
+    "layout": "Layout",
+    "page": "Page"
+  }
+}

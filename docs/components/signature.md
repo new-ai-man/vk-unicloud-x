@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/signature/signature" title="Signature 签名板" />
+<h5-demo src="pages-template/uvx/form/signature/signature" title="Signature 签名板" />
 
 # Signature 签名板
 

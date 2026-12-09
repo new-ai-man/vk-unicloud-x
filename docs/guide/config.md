@@ -57,26 +57,23 @@ const switchToEnglish = (): void => {
 
 ### 覆盖或追加词条
 
-项目根目录的业务语言包会在内置语言包之后注册，同名词条以业务侧为准：
-
-```json
-[
-   ["确认", "立即提交"],
-   ["欢迎使用", "欢迎使用 uvx-ui"]
-]
-```
-
-运行时也可以追加词条：
+内置语言包已经覆盖组件运行时文案。需要覆盖时，在 `main.uts` 安装后调用 `appendLocale`：
 
 ```uts
 import { appendLocale } from "@/uni_modules/uvx-ui";
 
-const messages: string[][] = [
-   ["欢迎使用", "Welcome to uvx-ui"],
-];
+appendLocale("zh-cn", [
+   ["确认", "立即提交"],
+   ["欢迎使用", "欢迎使用 uvx-ui"]
+]);
 
-appendLocale("en", messages);
+appendLocale("en", [
+   ["确认", "Submit"],
+   ["欢迎使用", "Welcome to uvx-ui"]
+]);
 ```
+
+词条是 `[原文, 译文]` 二维字符串数组，同名词条以业务侧为准。项目根目录不再读取 `locales/`。
 
 ### 读取译文
 

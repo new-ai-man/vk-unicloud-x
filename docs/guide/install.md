@@ -52,32 +52,25 @@ uvx-ui 依赖 `uvx-tools`。导入时如有依赖安装提示，请按照 HBuild
 </style>
 ```
 
-## 4. 创建业务语言包
+## 4. 覆盖组件文案（可选）
 
-组件库入口会读取项目根目录下的三个业务语言包。即使暂时不覆盖词条，也需要创建这些文件：
+内置语言包已经覆盖组件运行时文案，不需要在项目根目录创建 `locales/`。需要自定义时，在 `main.uts` 安装后调用 `appendLocale`：
 
-```text
-项目根目录/
-└── locales/
-    ├── zh-cn.json
-    ├── zh-tw.json
-    └── en.json
-```
+```uts
+import { appendLocale } from "@/uni_modules/uvx-ui";
 
-暂时没有自定义词条时，三个文件内容均可使用空数组：
-
-```json
-[]
-```
-
-语言包使用二维字符串数组，业务词条会覆盖组件库中的同名词条：
-
-```json
-[
-   ["确认", "提交"],
+appendLocale("zh-cn", [
+   ["确认", "立即提交"],
    ["取消", "返回"]
-]
+]);
+
+appendLocale("en", [
+   ["确认", "Submit"],
+   ["取消", "Back"]
+]);
 ```
+
+词条是 `[原文, 译文]` 二维字符串数组，业务词条会覆盖内置语言包中的同名项。不要在项目根目录创建 `locales/`，入口不再读取它。
 
 ## 5. 安装入口插件
 
@@ -95,7 +88,7 @@ export function createApp() {
 }
 ```
 
-安装过程会初始化主题、读取已保存的字号、注册语言包，并把 `$uvx` 工具对象挂载到应用全局属性。
+安装过程会初始化主题、读取已保存的字号、注册内置语言包，并把 `$uvx` 工具对象挂载到应用全局属性。
 
 ## 6. 验证安装
 
@@ -116,7 +109,7 @@ export function createApp() {
 | 现象 | 检查项 |
 | --- | --- |
 | 找不到 `uvx-*` 组件 | 确认 uvx-ui 已从插件市场导入，检查 `pages.json` 中的 `easycom.custom` 映射，然后重新编译项目 |
-| 找不到语言包 | 确认根目录存在 `locales/zh-cn.json`、`zh-tw.json` 和 `en.json` |
+| 组件文案没有切换 | 确认 `setLocale` 使用 `zh-cn`、`zh-tw` 或 `en`，不要传 `zh-Hans` / `zh-Hant` |
 | SCSS 编译失败 | 在 HBuilderX 插件市场安装或更新 sass/scss 编译插件 |
 | 工具类或主题变量不生效 | 确认 `App.uvue` 已引入 `uvx-ui/index.scss` |
 | 找不到原生工具模块 | 重新从插件市场导入 uvx-ui，并按 HBuilderX 提示安装 `uvx-tools` |

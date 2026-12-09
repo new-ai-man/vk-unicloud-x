@@ -1,4 +1,4 @@
-<h5-demo src="pages/data/skeleton/skeleton" title="Skeleton 骨架屏" />
+<h5-demo src="pages-template/uvx/data/skeleton/skeleton" title="Skeleton 骨架屏" />
 
 # Skeleton 骨架屏
 

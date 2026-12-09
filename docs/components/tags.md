@@ -1,4 +1,4 @@
-<h5-demo src="pages/data/tags/tags" title="Tags 标签" />
+<h5-demo src="pages-template/uvx/data/tags/tags" title="Tags 标签" />
 
 # Tags 标签
 

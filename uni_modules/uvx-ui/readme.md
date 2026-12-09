@@ -22,14 +22,7 @@
 
 访问 [插件市场](https://ext.dcloud.net.cn/plugin?name=uvx-ui)，点击“使用 HBuilderX 导入插件”，选择目标 uni-app x 项目完成安装。如有依赖安装提示，请按照 HBuilderX 的提示一并安装。
 
-当前版本会读取项目根目录中的业务语言包，请同时准备：
-
-```text
-locales/
-├── en.json
-├── zh-cn.json
-└── zh-tw.json
-```
+内置语言包随入口自动注册，无需在项目根目录创建 `locales/`。需要覆盖组件文案时，在 `main.uts` 安装后调用 `appendLocale`。
 
 ## 快速上手
 

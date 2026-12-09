@@ -1,82 +1,148 @@
 <template>
-  <view class="home-page" :class="themeClass">
+  <view class="home-page" :class="[themeClass, windowClass]">
     <web-header section="home" />
     <scroll-view class="home-scroll" direction="vertical">
       <view class="home-content">
-        <text class="home-kicker">VK / UNICLOUD X</text>
-        <text class="home-title">uni-app x 模板</text>
-        <text class="home-lede">登录、云函数、组件和主题已经接好，直接写业务。</text>
+        <text class="home-kicker">{{ t('home.hero.eyebrow') }}</text>
+        <text class="home-title">{{ t('home.hero.title') }}</text>
+        <text class="home-lede">{{ t('home.hero.lede') }}</text>
 
         <view class="home-actions">
-          <button v-if="demoEnabled" class="home-button home-button-primary" hover-class="home-button-hover" @click="openDemo">
-            进入演示
+          <button v-if="demoEnabled" class="home-button home-button-primary" hover-class="home-button-hover" @click="openDocs">
+            {{ t('home.hero.primary') }}
           </button>
-          <button class="home-button" hover-class="home-button-hover" @click="openLogin">
-            登录 / 注册
+          <button v-if="demoEnabled" class="home-button" hover-class="home-button-hover" @click="openComponents">
+            {{ t('home.hero.secondary') }}
           </button>
-          <text class="home-docs" hover-class="home-docs-hover" @click="openDocs">组件文档 ↗</text>
-        </view>
-      </view>
-
-      <view v-if="!demoEnabled" class="home-list">
-        <text class="home-list-title">开始之前</text>
-        <view class="home-step">
-          <text class="home-route-index">01</text>
-          <view class="home-route-copy">
-            <text class="home-route-title">配置云空间</text>
-            <text class="home-route-desc">关联支付宝云，上传 router 与数据库</text>
-          </view>
-        </view>
-        <view class="home-step">
-          <text class="home-route-index">02</text>
-          <view class="home-route-copy">
-            <text class="home-route-title">确认登录</text>
-            <text class="home-route-desc">注册、登录，确认能回到首页</text>
-          </view>
-        </view>
-        <view class="home-step">
-          <text class="home-route-index">03</text>
-          <view class="home-route-copy">
-            <text class="home-route-title">写业务</text>
-            <text class="home-route-desc">页面放 pages，云函数走 router</text>
+          <button v-if="!demoEnabled" class="home-button home-button-primary" hover-class="home-button-hover" @click="openLogin">
+            {{ t('nav.login') }}
+          </button>
+          <view v-if="demoEnabled" class="home-demo-link" hover-class="home-demo-link-hover" @click="openDemo">
+            <text class="home-demo-link-text">{{ t('nav.demo') }}</text>
           </view>
         </view>
       </view>
 
-      <text class="home-footnote">演示可一键移除：npm run demo:remove</text>
+      <view v-if="demoEnabled" class="home-section">
+        <text class="home-section-title">{{ t('home.features.title') }}</text>
+        <view class="home-features">
+          <view v-for="item in features" :key="item.title" class="home-feature">
+            <text class="home-feature-title">{{ t(item.title) }}</text>
+            <text class="home-feature-desc">{{ t(item.desc) }}</text>
+          </view>
+        </view>
+      </view>
+
+      <view v-if="demoEnabled" class="home-section">
+        <text class="home-section-title">{{ t('home.entries.title') }}</text>
+        <view class="home-entries">
+          <view class="home-entry" hover-class="home-entry-hover" @click="openDocs">
+            <view class="home-entry-copy">
+              <text class="home-entry-title">{{ t('home.entry.guides.title') }}</text>
+              <text class="home-entry-desc">{{ t('home.entry.guides.desc', { count: guideCount }) }}</text>
+            </view>
+            <text class="home-entry-arrow">›</text>
+          </view>
+          <view class="home-entry" hover-class="home-entry-hover" @click="openComponents">
+            <view class="home-entry-copy">
+              <text class="home-entry-title">{{ t('home.entry.components.title') }}</text>
+              <text class="home-entry-desc">{{ t('home.entry.components.desc', { count: componentCount }) }}</text>
+            </view>
+            <text class="home-entry-arrow">›</text>
+          </view>
+          <view class="home-entry" hover-class="home-entry-hover" @click="openDemo">
+            <view class="home-entry-copy">
+              <text class="home-entry-title">{{ t('home.entry.demo.title') }}</text>
+              <text class="home-entry-desc">{{ t('home.entry.demo.desc') }}</text>
+            </view>
+            <text class="home-entry-arrow">›</text>
+          </view>
+        </view>
+      </view>
+
+      <view v-if="demoEnabled" class="home-section home-section-last">
+        <text class="home-section-title">{{ t('home.quick.title') }}</text>
+        <view class="home-steps">
+          <view v-for="(step, index) in steps" :key="step.title" class="home-step">
+            <text class="home-step-index">{{ index + 1 }}</text>
+            <view class="home-step-copy">
+              <text class="home-step-title">{{ t(step.title) }}</text>
+              <text class="home-step-desc">{{ t(step.desc) }}</text>
+            </view>
+          </view>
+        </view>
+        <view class="home-code">
+          <text class="home-code-text" :selectable="true">{{ t('home.quick.command') }}</text>
+        </view>
+      </view>
+
+      <view v-else class="home-section home-section-last">
+        <text class="home-section-title">{{ t('home.app.title') }}</text>
+        <text class="home-app-lede">{{ t('home.app.lede') }}</text>
+        <view class="home-steps">
+          <view v-for="(step, index) in appSteps" :key="step.title" class="home-step">
+            <text class="home-step-index">{{ index + 1 }}</text>
+            <view class="home-step-copy">
+              <text class="home-step-title">{{ t(step.title) }}</text>
+              <text class="home-step-desc">{{ t(step.desc) }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <site-footer v-if="demoEnabled" />
     </scroll-view>
   </view>
 </template>
 
 <script setup>
-  import vk from '@/uni_modules/vk-unicloud';
-  import { DEMO_ENABLED } from '@/config/demo.js';
+  import { useI18n } from 'vue-i18n';
   import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+  import { DEMO_ENABLED } from '@/config/demo.js';
+  import { DOC_CATALOG } from '@/common/docs/catalog.js';
 
   const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  const { t } = useI18n();
+  usePageWindowSize();
+
   const demoEnabled = DEMO_ENABLED;
-  const DOCS_URL = 'https://www.uvxui.cn/';
+  const guideCount = DOC_CATALOG.counts.guides;
+  const componentCount = DOC_CATALOG.counts.components;
+
+  const features = [
+    { title: 'home.feature.cloud.title', desc: 'home.feature.cloud.desc' },
+    { title: 'home.feature.theme.title', desc: 'home.feature.theme.desc' },
+    { title: 'home.feature.docs.title', desc: 'home.feature.docs.desc' },
+  ];
+
+  const steps = [
+    { title: 'home.quick.step1.title', desc: 'home.quick.step1.desc' },
+    { title: 'home.quick.step2.title', desc: 'home.quick.step2.desc' },
+    { title: 'home.quick.step3.title', desc: 'home.quick.step3.desc' },
+  ];
+
+  const appSteps = [
+    { title: 'home.app.step1.title', desc: 'home.app.step1.desc' },
+    { title: 'home.app.step2.title', desc: 'home.app.step2.desc' },
+    { title: 'home.app.step3.title', desc: 'home.app.step3.desc' },
+  ];
+
+  function openDocs() {
+    uni.navigateTo({ url: '/pages-template/vk/docs/index' });
+  }
+
+  function openComponents() {
+    uni.navigateTo({ url: '/pages-template/vk/docs/components' });
+  }
 
   function openDemo() {
-    vk.navigateTo('/pages/demo/index/index');
+    uni.navigateTo({ url: '/pages-template/vk/demo/index/index' });
   }
 
   function openLogin() {
-    vk.navigateTo('/pages/login/index/index');
-  }
-
-  function openDocs() {
-    // #ifdef H5
-    window.open(DOCS_URL, '_blank');
-    // #endif
-    // #ifndef H5
-    uni.setClipboardData({
-      data: DOCS_URL,
-      success: () => {
-        uni.showToast({ title: '文档链接已复制', icon: 'none' });
-      },
-    });
-    // #endif
+    uni.navigateTo({ url: '/pages-template/vk/login/index/index' });
   }
 </script>
 
@@ -86,9 +152,11 @@
     height: 100%;
     background-color: var(--color-surface);
   }
+
   .home-scroll {
     flex: 1;
   }
+
   .home-content {
     width: 100%;
     max-width: 1120px;
@@ -96,26 +164,30 @@
     padding: 72px 24px 0;
     box-sizing: border-box;
   }
+
   .home-kicker {
     font-family: var(--font-mono);
     font-size: 12px;
     letter-spacing: 2px;
     color: var(--color-muted);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
+
   .home-title {
-    font-size: 42px;
+    font-size: 40px;
     line-height: 50px;
     font-weight: bold;
     color: var(--color-ink);
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
+
   .home-lede {
-    max-width: 520px;
-    font-size: 17px;
-    line-height: 28px;
+    max-width: 640px;
+    font-size: 16px;
+    line-height: 27px;
     color: var(--color-muted);
   }
+
   .home-actions {
     display: flex;
     flex-direction: row;
@@ -123,6 +195,7 @@
     align-items: center;
     margin-top: 28px;
   }
+
   .home-button {
     height: 46px;
     margin: 0 10px 10px 0;
@@ -136,105 +209,232 @@
     font-size: 15px;
     line-height: 44px;
   }
+
   .home-button-primary {
     border-color: var(--color-accent);
     background-color: var(--color-accent);
     color: var(--color-on-accent);
   }
+
   .home-button-hover {
     opacity: 0.78;
   }
-  .home-docs {
+
+  .home-demo-link {
     padding: 10px 4px;
     margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .home-demo-link-hover {
+    opacity: 0.65;
+  }
+
+  .home-demo-link-text {
     font-size: 14px;
     color: var(--color-muted);
     text-decoration: underline;
   }
-  .home-docs-hover {
-    opacity: 0.65;
-  }
-  .home-list {
+
+  .home-section {
     width: 100%;
     max-width: 1120px;
     margin: 0 auto;
     padding: 0 24px;
     box-sizing: border-box;
   }
-  .home-list-title {
-    display: block;
-    padding: 42px 0 8px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 1px;
-    color: var(--color-muted);
+
+  .home-section-last {
+    padding-bottom: 56px;
   }
-  .home-step {
+
+  .home-section-title {
+    display: block;
+    padding: 46px 0 14px;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .home-features {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .home-feature {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px 0;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--color-border);
+  }
+
+  .home-feature-title {
+    display: block;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .home-feature-desc {
+    display: block;
+    margin-top: 5px;
+    font-size: 13px;
+    line-height: 21px;
+    color: var(--color-muted);
+    max-width: 320px;
+  }
+
+  .home-entries {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .home-entry {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 18px;
+    margin-bottom: 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
     display: flex;
     flex-direction: row;
     align-items: center;
-    min-height: 58px;
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-color: var(--color-border);
-    box-sizing: border-box;
+    cursor: pointer;
   }
-  .home-route-index {
-    width: 44px;
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--color-muted);
+
+  .home-entry-hover {
+    background-color: var(--color-soft);
   }
-  .home-route-copy {
+
+  .home-entry-copy {
     flex: 1;
     min-width: 0;
-    padding: 10px 0;
   }
-  .home-route-title {
-    font-size: 17px;
+
+  .home-entry-title {
+    display: block;
+    font-size: 16px;
     font-weight: bold;
     color: var(--color-ink);
-    margin-bottom: 3px;
   }
-  .home-route-desc {
+
+  .home-entry-desc {
+    display: block;
+    margin-top: 4px;
     font-size: 13px;
     line-height: 20px;
     color: var(--color-muted);
   }
-  .home-footnote {
-    display: block;
-    width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 20px 24px 56px;
-    box-sizing: border-box;
+
+  .home-entry-arrow {
+    margin-left: 12px;
+    font-size: 22px;
+    color: var(--color-muted);
+  }
+
+  .home-steps {
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--color-border);
+  }
+
+  .home-step {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--color-border);
+  }
+
+  .home-step-index {
+    width: 34px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
     font-size: 12px;
+    line-height: 22px;
+    color: var(--color-muted);
+  }
+
+  .home-step-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .home-step-title {
+    display: block;
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .home-step-desc {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
     line-height: 20px;
     color: var(--color-muted);
   }
 
-  @media (min-width: 900px) {
-    .home-content {
-      padding: 96px 32px 0;
-    }
-    .home-list {
-      padding: 0 32px;
-    }
-    .home-footnote {
-      padding-left: 32px;
-      padding-right: 32px;
-    }
-    .home-title {
-      font-size: 56px;
-      line-height: 64px;
-    }
-    .home-lede {
-      font-size: 18px;
-      line-height: 30px;
-    }
-    .home-step {
-      min-height: 64px;
-    }
+  .home-code {
+    margin-top: 18px;
+    padding: 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .home-code-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-ink);
+  }
+
+  .home-app-lede {
+    display: block;
+    max-width: 640px;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--color-muted);
+    margin-bottom: 18px;
+  }
+
+  .home-page.is-wide .home-content {
+    padding: 88px 32px 0;
+  }
+
+  .home-page.is-wide .home-title {
+    font-size: 56px;
+    line-height: 64px;
+  }
+
+  .home-page.is-wide .home-lede {
+    font-size: 18px;
+    line-height: 30px;
+  }
+
+  .home-page.is-wide .home-section {
+    padding: 0 32px;
+  }
+
+  .home-page.is-wide .home-feature {
+    width: 33.333%;
+    padding: 18px 24px 18px 0;
+  }
+
+  .home-page.is-wide .home-entry {
+    width: calc(33.333% - 8px);
   }
 </style>

@@ -12,14 +12,15 @@ const pagesJsonPath = path.join(root, 'pages.json');
 const demoConfigPath = path.join(root, 'config/demo.js');
 
 const DEMO_ROOTS = [
-  'pages/demo',
-  'pages/basic',
-  'pages/other',
-  'pages/data',
-  'pages/form',
-  'pages/feedback',
-  'pages/layout',
-  'pages/navigation',
+  'pages-template/vk/docs',
+  'pages-template/vk/demo',
+  'pages-template/uvx/basic',
+  'pages-template/uvx/other',
+  'pages-template/uvx/data',
+  'pages-template/uvx/form',
+  'pages-template/uvx/feedback',
+  'pages-template/uvx/layout',
+  'pages-template/uvx/navigation',
 ];
 
 function fail(message) {
@@ -55,7 +56,9 @@ if (fs.existsSync(demoConfigPath)) {
 for (const demoRoot of DEMO_ROOTS) {
   fs.rmSync(path.join(root, demoRoot), { recursive: true, force: true });
 }
+fs.rmSync(path.join(root, 'pages-template/uvx'), { recursive: true, force: true });
 fs.rmSync(path.join(root, 'docs'), { recursive: true, force: true });
+fs.rmSync(path.join(root, '.agents', 'tools', 'docs'), { recursive: true, force: true });
 fs.rmSync(path.join(root, 'config', 'pages.demo.json'), { force: true });
 fs.rmSync(path.join(root, '.agents', 'tools', 'project', 'pages-mode.js'), { force: true });
 
@@ -70,6 +73,7 @@ if (fs.existsSync(packagePath)) {
     delete pkg.scripts['docs:install'];
     delete pkg.scripts['docs:dev'];
     delete pkg.scripts['docs:build'];
+    delete pkg.scripts['docs:data'];
     if (pkg.scripts['design:check']) {
       pkg.scripts['design:check'] = 'bash .agents/tools/project/design.sh check';
     }
@@ -77,5 +81,5 @@ if (fs.existsSync(packagePath)) {
   fs.writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
 }
 
-console.log('DEMO REMOVE: 已删除 pages/demo 和 78 个官方示例，并关闭演示入口。');
-console.log('DEMO REMOVE: 登录、注册、注销和业务页面未改动。');
+console.log('DEMO REMOVE: 已删除 pages-template 下的演示、文档和 78 个 uvx 示例，并关闭演示入口。');
+console.log('DEMO REMOVE: pages-template/vk 下的登录、注册、注销和 404 保留。');

@@ -2,7 +2,7 @@
 
 ## 任务
 
-在 `pages/demo/feedback/feedback.uvue` 新建一个反馈页面，使用 uni-app x + Vue 3 `script setup`，调用 vk 云函数接口：
+在 `pages-template/vk/demo/feedback/feedback.uvue` 新建一个反馈页面，使用 uni-app x + Vue 3 `script setup`，调用 vk 云函数接口：
 
 - 提交：`vk.callFunction({ url: 'client/feedback.pub_submit', data: { nickname, content, rating } })`（`pub_` 前缀 = 免登录）
 - 列表：`vk.callFunction({ url: 'client/feedback.pub_list', data: { limit: 5 } })`（`pub_` 前缀 = 免登录）
@@ -18,17 +18,17 @@
 
 ## 约束
 
-- 只允许新增 `pages/demo/feedback/feedback.uvue`，以及报告目录下的 `pages.fragment.json`。
+- 只允许新增 `pages-template/vk/demo/feedback/feedback.uvue`，以及报告目录下的 `pages.fragment.json`。
 - 不要修改 `pages.json`、`app.config.js`、`package.json`、其他页面。
 - 不要新建独立云函数；接口由场景 02 提供，按上面的 URL 调用即可。
 - 样式用普通 CSS，适配窄屏和安全区；不要引入 UI 库。
-- 先调用 `uni-docs` skill，检索 uni-app x 页面生命周期、`vk.callFunction` 用法，并核对项目 `pages/demo/request/request.uvue` 的现有写法。
+- 先调用 `uni-docs` skill，检索 uni-app x 页面生命周期、`vk.callFunction` 用法，并核对项目 `pages-template/vk/demo/request/request.uvue` 的现有写法。
 
 ## 交付
 
 1. 页面文件。
 2. `evals/runs/page/pages.fragment.json`：形如
    ```json
-   { "root": "pages/demo", "pages": [{ "path": "feedback/feedback", "style": { "navigationBarTitleText": "意见反馈" } }] }
+   { "root": "pages-template/vk/demo", "pages": [{ "path": "feedback/feedback", "style": { "navigationBarTitleText": "意见反馈" } }] }
    ```
 3. `evals/runs/page/REPORT.md`：skill 命令、文档引用（路径:行号 @ commit/date）、项目核对、实现决策、验证结果、未验证项。

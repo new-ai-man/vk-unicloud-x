@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/pick-color/pick-color" title="PickColor 颜色选择器" />
+<h5-demo src="pages-template/uvx/form/pick-color/pick-color" title="PickColor 颜色选择器" />
 
 # PickColor 颜色选择器
 

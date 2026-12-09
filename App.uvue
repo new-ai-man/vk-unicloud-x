@@ -2,6 +2,8 @@
   import config from '@/app.config.js';
   import vk from '@/uni_modules/vk-unicloud';
   import { initThemeMode } from '@/common/theme';
+  import { initWindowSize } from '@/common/layout';
+  import { initAppLocale } from '@/i18n';
   // #ifndef APP
   import { version } from './package.json';
   // #endif
@@ -20,7 +22,9 @@
   // #endif
 
   onLaunch((options) => {
+    initAppLocale();
     initThemeMode();
+    initWindowSize();
     // 接收页面 token 参数，用于实现自动登录。
     vk.handleAutoLoginToken(options);
 

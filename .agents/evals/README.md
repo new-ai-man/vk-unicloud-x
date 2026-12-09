@@ -6,11 +6,11 @@
 
 | 编号 | 场景 | 主要产物 |
 |---|---|---|
-| 01 | 新建页面：反馈表单 | `pages/demo/feedback/feedback.uvue` |
+| 01 | 新建页面：反馈表单 | `pages-template/vk/demo/feedback/feedback.uvue` |
 | 02 | 新建云函数接口：反馈提交/列表 | `service/client/feedback.js`、`dao/modules/feedbackDao.js` |
-| 03 | 新建页面组件：星级评分 | `pages/demo/components/star-rating.uvue`、`pages/demo/component/component.uvue` |
+| 03 | 新建页面组件：星级评分 | `pages-template/vk/demo/components/star-rating.uvue`、`pages-template/vk/demo/component/component.uvue` |
 
-三个场景共用 `pages/demo` 分包。子代理**不直接改 `pages.json`**，只输出 `pages.fragment.json`，由主代理合并，避免并发写冲突。
+三个场景共用 `pages-template/vk/demo` 分包。子代理**不直接改 `pages.json`**，只输出 `pages.fragment.json`，由主代理合并，避免并发写冲突。
 
 ## 从模板新建项目
 

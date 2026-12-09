@@ -1,4 +1,4 @@
-<h5-demo src="pages/other/gap/gap" title="Gap 间隔槽" />
+<h5-demo src="pages-template/uvx/other/gap/gap" title="Gap 间隔槽" />
 
 # Gap 间隔槽
 

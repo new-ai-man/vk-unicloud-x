@@ -60,7 +60,7 @@ if [ "$CHANGED" -eq 1 ]; then
     while IFS= read -r rel; do
       [ -f "$ROOT/$rel" ] || continue
       case "$rel" in
-        pages/basic/*|pages/data/*|pages/feedback/*|pages/form/*|pages/layout/*|pages/navigation/*|pages/other/*) continue ;;
+        pages-template/uvx/*) continue ;;
         *.uvue|*.vue|*.css) FILES+=("$ROOT/$rel") ;;
       esac
     done < <({ git -C "$ROOT" diff --name-only HEAD; git -C "$ROOT" ls-files --others --exclude-standard; } | sort -u)
@@ -73,7 +73,7 @@ if [ "$ALL_APP" -eq 1 ]; then
   FILES=()
   while IFS= read -r file; do
     FILES+=("$file")
-  done < <(find "$ROOT/pages" -type f -name '*.uvue' | grep -Ev '/(basic|data|feedback|form|layout|navigation|other)/' || true)
+  done < <({ find "$ROOT/pages" -type f -name '*.uvue'; find "$ROOT/pages-template/vk" -type f -name '*.uvue'; } 2>/dev/null || true)
 fi
 
 if [ ${#FILES[@]} -eq 0 ]; then

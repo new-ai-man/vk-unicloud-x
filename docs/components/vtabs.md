@@ -1,4 +1,4 @@
-<h5-demo src="pages/layout/vtabs/vtabs" title="Vtabs 垂直选项卡" />
+<h5-demo src="pages-template/uvx/layout/vtabs/vtabs" title="Vtabs 垂直选项卡" />
 
 # Vtabs 垂直选项卡
 

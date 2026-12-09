@@ -7,7 +7,7 @@ cd "$ROOT"
 echo '== 密钥扫描 =='
 SCAN_PATHS=(
   App.uvue main.ts app.config.js manifest.json package.json
-  pages common components config store static locales
+  pages pages-template common components config store static
   uniCloud-alipay
   .agents/tools .agents/cli/bin .agents/cli/lib .agents/cli/scripts .agents/cli/package.json
   docs/.vitepress

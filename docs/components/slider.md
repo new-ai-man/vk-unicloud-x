@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/slider/slider" title="Slider 滑动选择器" />
+<h5-demo src="pages-template/uvx/form/slider/slider" title="Slider 滑动选择器" />
 
 # Slider 滑动选择器
 

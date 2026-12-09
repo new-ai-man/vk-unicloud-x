@@ -68,5 +68,8 @@
 	["粗细", "Width"],
 	["清空", "Clear"],
 	["请长按条形码进行保存", "Press and hold the barcode to save"],
-	["选择地区", "Select region"]
+	["选择地区", "Select region"],
+	["展开阅读全文", "Read more"],
+	["收起", "Collapse"],
+	["请长按二维码进行保存", "Long press the QR code to save"]
 ]

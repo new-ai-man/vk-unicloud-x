@@ -1,4 +1,4 @@
-<h5-demo src="pages/basic/text/text" title="Text 文本" />
+<h5-demo src="pages-template/uvx/basic/text/text" title="Text 文本" />
 
 # Text 文本
 

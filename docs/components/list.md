@@ -1,4 +1,4 @@
-<h5-demo src="pages/data/list/list" title="List 列表" />
+<h5-demo src="pages-template/uvx/data/list/list" title="List 列表" />
 
 # List 列表
 
@@ -148,7 +148,7 @@ const handleSwitchChange = (value: boolean): void => {
       <uvx-list-item
          title="打开单元格演示"
          link="navigateTo"
-         to="/pages/layout/cell/cell"
+         to="/pages-template/uvx/layout/cell/cell"
       ></uvx-list-item>
    </uvx-list>
 </template>

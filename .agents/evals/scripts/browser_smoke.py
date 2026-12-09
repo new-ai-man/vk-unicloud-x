@@ -41,10 +41,10 @@ def demo_registered() -> bool:
         pages = json.loads((ROOT / "pages.json").read_text(encoding="utf-8"))
     except Exception:
         return False
-    return any(item.get("root") == "pages/demo" for item in pages.get("subPackages", []))
+    return any(item.get("root") == "pages-template/vk/demo" for item in pages.get("subPackages", []))
 
 if not demo_registered():
-    print("BROWSER SMOKE: SKIP（当前 pages.json 是 app 模式，未注册 pages/demo）")
+    print("BROWSER SMOKE: SKIP（当前 pages.json 是 app 模式，未注册 pages-template/vk/demo）")
     raise SystemExit(0)
 def probe_url(url: str, timeout: float = 1.5) -> bool:
     try:
@@ -69,14 +69,14 @@ def detect_preview() -> tuple[str, bool]:
 BASE_URL, PREVIEW_ALREADY_RUNNING = detect_preview()
 ALLOW_HEADLESS = "--allow-headless" in sys.argv or os.environ.get("ALLOW_HEADLESS") == "1"
 HOME_URL = BASE_URL + "/#/pages/index/index"
-HUB_URL = BASE_URL + "/#/pages/demo/index/index"
-REQUEST_URL = BASE_URL + "/#/pages/demo/request/request"
-FEEDBACK_URL = BASE_URL + "/#/pages/demo/feedback/feedback"
-COMPONENT_URL = BASE_URL + "/#/pages/demo/component/component"
-UVX_URL = BASE_URL + "/#/pages/basic/button/button"
-DESIGN_URL = BASE_URL + "/#/pages/demo/design/design"
-PINIA_URL = BASE_URL + "/#/pages/demo/pinia/pinia"
-LOGIN_URL = BASE_URL + "/#/pages/login/index/index"
+HUB_URL = BASE_URL + "/#/pages-template/vk/demo/index/index"
+REQUEST_URL = BASE_URL + "/#/pages-template/vk/demo/request/request"
+FEEDBACK_URL = BASE_URL + "/#/pages-template/vk/demo/feedback/feedback"
+COMPONENT_URL = BASE_URL + "/#/pages-template/vk/demo/component/component"
+UVX_URL = BASE_URL + "/#/pages-template/uvx/basic/button/button"
+DESIGN_URL = BASE_URL + "/#/pages-template/vk/demo/design/design"
+PINIA_URL = BASE_URL + "/#/pages-template/vk/demo/pinia/pinia"
+LOGIN_URL = BASE_URL + "/#/pages-template/vk/login/index/index"
 
 
 def chrome_path() -> str:
@@ -310,7 +310,7 @@ def run() -> int:
 
         # 演示区：入口、说明与请求页结果区
         cdp.navigate(HUB_URL)
-        cdp.wait_text("先看懂，再开始")
+        cdp.wait_text("演示示例")
         cdp.wait_text("请求调用")
         cdp.wait_text("退出演示")
         log("PASS 演示区渲染")
@@ -428,8 +428,8 @@ def run() -> int:
         # 桌面宽屏：页面容器限宽 + 关键区域分栏 + 无横向溢出
         set_viewport(cdp, 1440, 900)
         wide_pages = [
-            (HOME_URL, "登录、云函数、组件和主题已经接好", ".home-content", 1121),
-            (HUB_URL, "先看懂，再开始", ".demo-content", 1121),
+            (HOME_URL, "uni-app x 全栈模板", ".home-content", 1121),
+            (HUB_URL, "演示示例", ".demo-content", 1121),
             (REQUEST_URL, "本次请求", ".demo-content", 1121),
             (COMPONENT_URL, "星级评分组件", ".demo-content", 1121),
             (FEEDBACK_URL, "说说你的想法", ".feedback-content", 1121),
@@ -441,7 +441,7 @@ def run() -> int:
             cdp.navigate(url)
             cdp.wait_text(text)
             assert_no_horizontal_overflow(cdp, url)
-            assert_web_header(cdp, f"1440 {url}")
+            assert_web_header(cdp, f"1440 {url}", expect_active=(url != LOGIN_URL))
             box = rect(cdp, selector)
             assert_true(box is not None, f"宽屏缺少容器 {selector}")
             assert_true(box["width"] <= max_width, f"{url} 宽屏容器过宽: {box}")
@@ -458,13 +458,13 @@ def run() -> int:
 
         # Web 导航：品牌回首页、演示区跳转、当前栏目高亮
         cdp.navigate(HUB_URL)
-        cdp.wait_text("先看懂，再开始")
-        cdp.eval("document.querySelectorAll('.web-nav-link')[1].click(); 'ok'")
-        cdp.wait_text("先看懂，再开始")
-        assert_true("/pages/demo/index/index" in cdp.eval("location.hash"), "演示区导航跳转失败")
+        cdp.wait_text("演示示例")
+        cdp.eval("[...document.querySelectorAll('.web-nav-link')].find(x => x.innerText.includes('演示')).click(); 'ok'")
+        cdp.wait_text("演示示例")
+        assert_true("/pages-template/vk/demo/index/index" in cdp.eval("location.hash"), "演示区导航跳转失败")
         assert_web_header(cdp, "演示区导航", expect_active=True)
         cdp.eval("document.querySelector('.web-brand').click(); 'ok'")
-        cdp.wait_text("登录、云函数、组件和主题已经接好")
+        cdp.wait_text("uni-app x 全栈模板")
         home_hash = cdp.eval("location.hash")
         assert_true("/pages/index/index" in home_hash or home_hash in ("#/", ""), f"品牌回首页失败: {home_hash}")
         log("PASS Web 导航跳转与当前栏目高亮")
@@ -484,8 +484,8 @@ def run() -> int:
 
         set_viewport(cdp, 375, 812)
         for url, text in [
-            (HOME_URL, "登录、云函数、组件和主题已经接好"),
-            (HUB_URL, "先看懂，再开始"),
+            (HOME_URL, "uni-app x 全栈模板"),
+            (HUB_URL, "演示示例"),
             (REQUEST_URL, "本次请求"),
             (COMPONENT_URL, "星级评分组件"),
             (FEEDBACK_URL, "说说你的想法"),

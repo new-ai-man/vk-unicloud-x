@@ -2,6 +2,7 @@
 # 小程序编译门禁：只编译，不启动微信开发者工具。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+export PROJECT_ROOT="$ROOT"
 source "$ROOT/.agents/tools/cloud/common.sh"
 cd "$ROOT"
 

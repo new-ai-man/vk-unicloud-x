@@ -163,7 +163,7 @@ bash .agents/tools/project/design.sh use <design-id>
 1. **优先用公开 props / events**，不要给组件内部 class 写样式，也不要用 `:deep` 改结构。
 2. 页面根节点的 `themeClass` 必须存在；如果不用 `themeClass`，至少手动加 `mode-light`/`mode-dark` 和 `uvx-light`/`uvx-dark`，否则 `--uvx-*` 变量不完整。
 3. 组件库版本固定为 `1.0.2`，支付宝小程序未适配；上线支付宝前升级到 `1.0.3+` 并实测。
-4. `uvx` 的 `widescreen` 是 `"x"`，不要指望它自动做桌面布局；宽屏由页面 CSS 断点负责。
+4. `uvx` 的 `widescreen` 是 `"x"`，不要指望它自动做桌面布局；宽屏由 `common/layout` 的 `windowClass` 负责。
 5. 图标使用 `uvx-icon` 或项目已有图标，不用 emoji 当图标。
 
 ### 常用组件
@@ -189,7 +189,7 @@ bash .agents/tools/project/design.sh use <design-id>
 </uvx-grid>
 ```
 
-完整可运行示例：`pages/demo/design/design.uvue`。它同时验证设计系统信息、主题切换、按钮、输入、开关和单元格。
+完整可运行示例：`pages-template/vk/demo/design/design.uvue`。它同时验证设计系统信息、主题切换、按钮、输入、开关和单元格。
 
 ## 8. 页面骨架
 
@@ -224,17 +224,77 @@ bash .agents/tools/project/design.sh use <design-id>
 
 ### 演示页
 
-演示页统一放 `pages/demo/`，根节点同样加 `themeClass`；可以 `@import '../../common/demo.css';` 复用按钮、输入、卡片样式。不要复制一套 demo.css。
+演示页统一放 `pages-template/vk/demo/`，根节点同样加 `themeClass`；可以 `@import '../common/demo.css';` 复用按钮、输入、卡片样式。不要复制一套 demo.css。
 
-需要“PC 看文档 + 手机 iframe 预览”时，用 `docs/` 的 VitePress 站点；组件页首行写 `<h5-demo src="pages/...">` 指向示例页：
+组件文档首行写 `<h5-demo src="pages-template/uvx/basic/button/button" />`，由 `.agents/tools/docs/build-docs.mjs` 编译成 demo 块；站点里点击“打开示例”跳到对应 demo 路由，不在文档内嵌 iframe。样板见 `docs/components/button.md` 与 `pages-template/uvx/basic/button/button.uvue`。
 
-```md
-<h5-demo src="pages/basic/button/button" />
+## 9. 窗口等级与宽屏骨架
+
+断点只看窗口宽度，不按设备名或 UA 判断；平台能力差异用 `#ifdef`。
+
+| 等级 / 类名 | 宽度 | 典型场景 | 布局 |
+| --- | --- | --- | --- |
+| compact (`is-compact`) | < 600 | 手机竖屏 | 单列、顶部导航 |
+| medium (`is-medium`) | 600–899 | 大屏手机、平板竖屏 | 单列或两列，仍用顶部导航 |
+| wide (`is-wide`) | ≥ 900 | 平板横屏、桌面浏览器 | 页面外壳 + 侧栏，内容区可多栏 |
+| content (`is-content`) | ≥ 1000 | 宽内容区 | 内容页左右分栏 |
+| contentWide (`is-content-wide`) | ≥ 1200 | 超宽内容区 | 工具页左右分栏、结果常驻 |
+| headerCompact (`is-header-compact`) | < 640 | 紧凑头部 | 缩小头部高度、隐藏次要信息 |
+
+读取窗口等级：
+
+```js
+import { useWindowSize, usePageWindowSize } from '@/common/layout';
+
+const { windowClass, isWideScreen } = useWindowSize();
+usePageWindowSize(); // 页面级调用，处理 App 旋转和分屏
 ```
 
-H5 先运行、并确认是 demo 模式（`npm run pages:demo`），文档站再启动（默认 5175）。手机/窄屏只显示文档正文，iframe 在宽屏显示；不解析 Markdown，不另建演示页面壳。样板见 `docs/components/button.md` 与 `pages/basic/button/button.uvue`。
+`windowClass` 会同时带上 `is-compact` / `is-medium` / `is-wide`，以及 `is-content` / `is-content-wide` / `is-header-compact`。应用页面和组件**不要写 `@media` 宽度查询**：各端支持版本不一致，统一在根节点挂 `windowClass`，CSS 用 `.is-wide .xxx` 这类后代选择器。`@media (hover: hover)` 等非宽度查询仍可使用。
 
-## 9. AI 工作流
+宽屏外壳：
+
+```vue
+<web-header section="demo" />
+<app-shell :items="demoItems" active="request" side-title="演示">
+  <scroll-view class="page-scroll" direction="vertical">
+    <!-- 内容 -->
+  </scroll-view>
+</app-shell>
+```
+
+- `items` 结构：`{ key, label, note, path }`；没有 `path` 的项是静态说明。
+- `side-position` 默认 `left`，可设为 `right`。
+- 侧栏只在 `wide` 且 `items` 非空时出现；`compact` / `medium` 不渲染侧栏。
+- 页面根节点仍保留 `themeClass`、`windowClass` 和 `<web-header>`。
+- 首页不使用 `app-shell`，由分区内容自己组织；文档页使用 `pages-template/vk/docs/detail.uvue` 的 sidebar + 正文 + TOC 骨架。
+
+页面类型规则：
+
+- 内容页：保持单列居中，宽屏不要把正文拉满；用侧栏或辅助信息利用横向空间。
+- 工具页：宽屏左右分栏，结果区常驻；窄屏上下排列。
+- 列表/详情：宽屏左列表右详情（页面当组件）；窄屏列表跳详情。
+- 表单/登录：最大宽度 420–640，居中。
+- 演示目录：宽屏双列卡片，窄屏单列清单。
+- 文档页：`wide` 起左侧目录，`content-wide` 起再加右侧 TOC；窄屏用抽屉目录，组件示例跳转到 uvx demo 页。
+
+交互与密度：
+
+- hover 样式包在 `@media (hover: hover) and (pointer: fine)` 里，不要把功能只挂在 hover 上。
+- 触摸目标不小于 44px；桌面控件可以更紧凑。
+- 宽屏正文行宽控制在 45–75 个字符。
+
+## 10. 站点多语言
+
+- 根目录 `locale/{zh-Hans,zh-Hant,en}.json` 是 vue-i18n 词条；`uni_modules/uvx-ui/locales/` 是组件库词条，两套不要混用。
+- `i18n.ts` 初始化 vue-i18n，`main.ts` 里 `app.use(i18n)`；页面和组件用 `useI18n()` 的 `t()`。
+- 首次启动的语言检测：先读本地 `app-locale`；App 端用 `uni.getAppBaseInfo().appLanguage` / `uni.getDeviceInfo().osLanguage`，Web / 小程序才用 `uni.getLocale()`（该 API 在 Android / iOS / HarmonyOS 不可用）。
+- 切换语言用 `i18n.ts` 的 `setAppLocale(id)`：同步 vue-i18n 和 uvx-ui `setLocale`，并持久化 `app-locale`。不要调用 `uni.setLocale`，uvx-ui 的 `onLocaleChange` 会把它映射成 `zh-Hans`，导致组件语言包失配。
+- uvx-ui 的组件文案走 `uni_modules/uvx-ui/locales/` 内置语言包；需要覆盖时在 `main.uts` 安装后调用 `appendLocale`，项目根目录不再需要 `locales/`。
+- 文档数据由 `.agents/tools/docs/build-docs.mjs` 生成；英文组件正文缺失时回退中文并提示，不要用机翻填充技术文档。
+- 提交前跑 `bash .agents/tools/project/check-platform.sh`（已接入 `npm test`），它检查语言 / 系统主题 API 是否在正确的条件编译分支。
+
+## 11. AI 工作流
 
 1. 读 `AGENTS.md` 和本文件。
 2. 读 `.agents/design-systems/current` 和对应 `DESIGN.md`。
@@ -245,14 +305,15 @@ H5 先运行、并确认是 demo 模式（`npm run pages:demo`），文档站再
 ```bash
 bash .agents/tools/project/design.sh check
 bash .agents/tools/project/check-design.sh --files pages/<新页面>.uvue
+bash .agents/tools/project/check-layout.sh
 npm test
 ```
 
-`check-design.sh` 会拦紫色渐变、硬编码色值、emoji、过小字号和直接写死的圆角/阴影。已知例外用 `--allow <关键词>`。
+`check-design.sh` 会拦紫色渐变、硬编码色值、emoji、过小字号和直接写死的圆角/阴影。`check-layout.sh` 会拦应用页面里的 `@media` 宽度查询、直接读窗口宽度、`rpx` 用在字号/间距/圆角，以及漏掉 `usePageWindowSize()`。已知例外用 `--allow <关键词>`。
 
 6. 新增或改动 UI 后至少跑一次 H5 编译；涉及小程序再跑 `cli publish mp-weixin --project . --upload false`（没有真实 AppID 时以“编译成功”为准）。
 
-## 10. 已知坑
+## 12. 已知坑
 
 - `uvx-page` 会自动加 `uvx-light`/`uvx-dark`；用普通 `<view>` 做根节点时，必须自己加主题类。
 - 只引 `index.scss` 不给根节点主题类，按钮背景和文字变量会缺失。

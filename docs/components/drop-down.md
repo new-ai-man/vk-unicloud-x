@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/drop-down/drop-down" title="DropDown 下拉筛选" />
+<h5-demo src="pages-template/uvx/form/drop-down/drop-down" title="DropDown 下拉筛选" />
 
 # DropDown 下拉筛选
 

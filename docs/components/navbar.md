@@ -1,4 +1,4 @@
-<h5-demo src="pages/navigation/navbar/navbar" title="Navbar 导航栏" />
+<h5-demo src="pages-template/uvx/navigation/navbar/navbar" title="Navbar 导航栏" />
 
 # Navbar 导航栏
 

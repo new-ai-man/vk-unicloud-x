@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/code-input/code-input" title="CodeInput 验证码输入" />
+<h5-demo src="pages-template/uvx/form/code-input/code-input" title="CodeInput 验证码输入" />
 
 # CodeInput 验证码输入
 

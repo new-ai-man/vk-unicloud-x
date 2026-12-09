@@ -1,0 +1,331 @@
+<template>
+  <view class="gallery-page" :class="[themeClass, windowClass]">
+    <web-header section="components" />
+    <scroll-view class="gallery-scroll" direction="vertical">
+      <view class="gallery-content">
+        <text class="gallery-title">{{ t('components.title') }}</text>
+        <text class="gallery-lede">{{ t('components.lede', { count: total }) }}</text>
+
+        <view class="gallery-search">
+          <input
+            v-model="keyword"
+            class="gallery-search-input"
+            placeholder-class="gallery-placeholder"
+            :placeholder="t('components.search.placeholder')"
+          />
+        </view>
+
+        <view class="gallery-tabs">
+          <view
+            class="gallery-tab"
+            :class="{ 'gallery-tab-active': activeCategory === 'all' }"
+            hover-class="gallery-tab-hover"
+            @click="activeCategory = 'all'"
+          >
+            <text class="gallery-tab-text">{{ t('components.all') }}</text>
+          </view>
+          <view
+            v-for="item in categories"
+            :key="item.id"
+            class="gallery-tab"
+            :class="{ 'gallery-tab-active': activeCategory === item.id }"
+            hover-class="gallery-tab-hover"
+            @click="activeCategory = item.id"
+          >
+            <text class="gallery-tab-text">{{ t('category.' + item.id) }}</text>
+          </view>
+        </view>
+
+        <view v-if="filtered.length" class="gallery-grid">
+          <view
+            v-for="item in filtered"
+            :key="item.slug"
+            class="gallery-card"
+            hover-class="gallery-card-hover"
+            @click="openDoc(item.slug)"
+          >
+            <view class="gallery-card-head">
+              <text class="gallery-card-title">{{ localize(item.title) }}</text>
+              <text class="gallery-card-tag">{{ t('category.' + item.category) }}</text>
+            </view>
+            <text class="gallery-card-desc">{{ localize(item.description) }}</text>
+            <view class="gallery-card-foot">
+              <text class="gallery-card-link">{{ t('components.openDocs') }}</text>
+              <view v-if="item.demo" class="gallery-card-demo" hover-class="gallery-card-demo-hover" @click.stop="openDemo(item.demo)">
+                <text class="gallery-card-demo-text">{{ t('components.openDemo') }}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view v-else class="gallery-empty">
+          <text class="gallery-empty-text">{{ t('components.empty') }}</text>
+        </view>
+
+        <site-footer />
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { onLoad } from '@dcloudio/uni-app';
+  import { useI18n } from 'vue-i18n';
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+  import { DOC_CATALOG } from '@/common/docs/catalog.js';
+
+  const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  usePageWindowSize();
+  const { t, locale } = useI18n();
+  const keyword = ref('');
+  const activeCategory = ref('all');
+
+  const total = DOC_CATALOG.counts.components;
+  const categories = (DOC_CATALOG.categories || []).filter((item) => item.count > 0);
+
+  const filtered = computed(() => {
+    const query = keyword.value.trim().toLowerCase();
+    return DOC_CATALOG.components.filter((item) => {
+      if (activeCategory.value !== 'all' && item.category !== activeCategory.value) return false;
+      if (!query) return true;
+      const title = localize(item.title).toLowerCase();
+      const description = localize(item.description).toLowerCase();
+      return title.indexOf(query) > -1 || description.indexOf(query) > -1 || item.slug.indexOf(query) > -1;
+    });
+  });
+
+  function localize(record) {
+    if (!record) return '';
+    return record[locale.value] || record['zh-Hans'] || '';
+  }
+
+  function openDoc(slug) {
+    uni.navigateTo({ url: `/pages-template/vk/docs/detail?slug=${slug}` });
+  }
+
+  function openDemo(src) {
+    if (!src) return;
+    const path = src.startsWith('/') ? src : `/${src}`;
+    // #ifdef H5
+    const base = `${window.location.origin}${window.location.pathname}`;
+    window.open(`${base}#${path}`, '_blank');
+    // #endif
+    // #ifndef H5
+    uni.navigateTo({ url: path });
+    // #endif
+  }
+
+  onLoad((options) => {
+    if (options && options.category) activeCategory.value = options.category;
+  });
+</script>
+
+<style>
+  .gallery-page {
+    flex: 1;
+    height: 100%;
+    background-color: var(--color-surface);
+  }
+
+  .gallery-scroll {
+    flex: 1;
+  }
+
+  .gallery-content {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 24px 0;
+    box-sizing: border-box;
+  }
+
+  .gallery-title {
+    font-size: 34px;
+    line-height: 44px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .gallery-lede {
+    display: block;
+    margin-top: 6px;
+    margin-bottom: 22px;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--color-muted);
+  }
+
+  .gallery-search {
+    margin-bottom: 14px;
+  }
+
+  .gallery-search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+
+  .gallery-placeholder {
+    color: var(--color-muted);
+  }
+
+  .gallery-tabs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .gallery-tab {
+    padding: 6px 12px;
+    margin: 0 8px 8px 0;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .gallery-tab-hover {
+    opacity: 0.72;
+  }
+
+  .gallery-tab-active {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+  }
+
+  .gallery-tab-text {
+    font-size: 13px;
+    color: var(--color-muted-strong);
+  }
+
+  .gallery-tab-active .gallery-tab-text {
+    color: var(--color-on-accent);
+    font-weight: bold;
+  }
+
+  .gallery-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .gallery-card {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .gallery-card-hover {
+    background-color: var(--color-soft);
+  }
+
+  .gallery-card-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gallery-card-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .gallery-card-tag {
+    flex-shrink: 0;
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .gallery-card-desc {
+    display: block;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted);
+  }
+
+  .gallery-card-foot {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .gallery-card-link {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--color-accent);
+  }
+
+  .gallery-card-demo {
+    padding: 6px 10px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .gallery-card-demo-hover {
+    background-color: var(--color-soft);
+  }
+
+  .gallery-card-demo-text {
+    font-size: 12px;
+    color: var(--color-muted-strong);
+  }
+
+  .gallery-empty {
+    padding: 40px 0;
+    text-align: center;
+  }
+
+  .gallery-empty-text {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  .gallery-page.is-wide .gallery-content {
+    padding: 56px 32px 0;
+  }
+
+  .gallery-page.is-wide .gallery-title {
+    font-size: 42px;
+    line-height: 52px;
+  }
+
+  .gallery-page.is-wide .gallery-card {
+    width: calc(50% - 8px);
+  }
+
+  .gallery-page.is-content-wide .gallery-card {
+    width: calc(33.333% - 8px);
+  }
+</style>

@@ -1,4 +1,4 @@
-<h5-demo src="pages/feedback/tooltip/tooltip" title="Tooltip 长按提示" />
+<h5-demo src="pages-template/uvx/feedback/tooltip/tooltip" title="Tooltip 长按提示" />
 
 # Tooltip 长按提示
 

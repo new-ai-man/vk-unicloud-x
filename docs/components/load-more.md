@@ -1,4 +1,4 @@
-<h5-demo src="pages/data/load-more/load-more" title="LoadMore 加载更多" />
+<h5-demo src="pages-template/uvx/data/load-more/load-more" title="LoadMore 加载更多" />
 
 # LoadMore 加载更多
 

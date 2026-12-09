@@ -63,15 +63,24 @@ bash .agents/evals/scripts/run.sh
 - 明暗模式支持 `auto` / `light` / `dark`：`auto` 跟随系统，手动选择后记住本机；暗色覆盖在同一主题的 `.mode-dark` 下，不新增第四套色板。
 - 新页面先读当前系统的 `DESIGN.md`，只用 `--color-* / --text-* / --space-* / --radius-*` 语义 token；提交前运行 `bash .agents/tools/project/check-design.sh --files <页面>`。
 - 切换系统：`bash .agents/tools/project/design.sh use product-console`；查看：`design.sh list`；校验：`design.sh check`。
-- 可运行示例：`pages/demo/design/design.uvue`。
+- 可运行示例：`pages-template/vk/demo/design/design.uvue`。
 
-### 宽屏与兼容性
+### 站点结构与宽屏
 
-模板的 Web 版不是把移动端页面直接拉宽：首页、演示区、请求、组件、反馈、Pinia 和登录页都做了页面级断点。桌面端使用内容最大宽度 + 两/三栏布局，移动端保持单列；没有引入独立桌面应用壳，也没有依赖 uvx 的 `widescreen` 标记（该字段为 `"x"`）。
+H5/Web 现在是一个完整站点：顶部导航包含首页、文档、组件、演示，右侧提供搜索、语言（简 / 繁 / EN）和主题（4 套主题 + 明暗）切换。文档页是 uni-app x 原生页面：宽屏左侧目录、正文和右侧 TOC，窄屏单列 + 抽屉目录。
 
-Web、手机 H5、微信小程序和 App 统一使用 `components/web-header`：左侧品牌、中间栏目、右侧框架标识，当前栏目有下划线；`pages.json` 的 `globalStyle.navigationStyle` 设为 `custom`，不再显示原生导航。微信小程序下自动读取状态栏高度，并给右侧胶囊留出安全区；不需要该栏时可整体移除。
+断点统一在 `common/layout/index.js`：compact `<600`、medium `≥600`、wide `≥900`、content `≥1000`、content-wide `≥1200`。页面根节点绑定 `themeClass + windowClass`，应用页面不写 `@media` 宽度查询；`usePageWindowSize()` 负责 App 端 `onResize` 同步。
 
-当前采用组件级响应式布局（CSS 断点 + 页面内分栏），不是 `topWindow/leftWindow` 窗体级方案；页面数量少、导航结构简单时这样改造成本最低。如果后续要做后台式固定侧栏/顶栏，再按官方[宽屏适配](https://doc.dcloud.net.cn/uni-app-x/tutorial/adapt.html)迁移到窗体级方案。
+文档内容来自 `docs/*.md`，由 `.agents/tools/docs/build-docs.mjs` 生成 `common/docs/catalog.js` 与 `pages-template/vk/docs/data/*.js`。站点 UI、首页、9 篇指南和组件标题/描述支持简 / 繁 / EN；英文组件正文暂未翻译时回退中文，并在页首提示。VitePress 只保留为 Markdown 源和作者预览，不再作为对外站点。
+
+`components/web-header` 仍是唯一顶部导航入口；`pages.json` 的 `globalStyle.navigationStyle` 为 `custom`，微信小程序下自动读取状态栏高度并给右侧胶囊留出安全区。
+
+### 多语言目录
+
+- `locale/`：唯一的业务词条目录，uni-app x 官方推荐；页面通过 `useI18n()` 读取。
+- `i18n.ts`：创建 vue-i18n；切换语言时同步 vue-i18n 和 uvx-ui `setLocale`，并持久化。不要额外调用 `uni.setLocale`，uvx-ui 会监听 `onLocaleChange` 并把组件语言改成 `zh-Hans`，与它的 `zh-cn` 语言包 key 不匹配。
+- 首次启动检测：先读本地 `app-locale`；App 端用 `uni.getAppBaseInfo().appLanguage` / `uni.getDeviceInfo().osLanguage`，Web / 小程序才用 `uni.getLocale()`（Android / iOS / HarmonyOS 不支持该 API）。
+- uvx-ui 的组件文案走它自己的内置语言包；需要覆盖时在 `main.uts` 安装后调用 `appendLocale`，项目根目录不再需要 `locales/`。
 
 ### Web 跨域
 
@@ -83,25 +92,23 @@ H5 页面调用 `uniCloud` 云函数时，浏览器会按来源域名做跨域�
 
 官方说明：[uni-app x 跨域](https://doc.dcloud.net.cn/uni-app-x/tutorial/CORS.html)。
 
-`pages/basic`、`pages/form` 等目录是 uvx-ui 官方 78 个真实示例页（demo 模式才注册）；`docs/` 是 VitePress 组件文档，组件页通过 iframe 指向本地 H5 示例，和 uvx-ui 官方文档同构。先启动 H5，再启动文档站：
+`pages-template/uvx` 下的 basic、form 等目录是 uvx-ui 官方 78 个真实示例页（demo 模式才注册），也是组件文档中“实时示例”的落点。`docs/` 是 Markdown 内容源，不再是对外文档站；修改 Markdown 或 `docs/site.manifest.json` 后重新生成数据：
 
 ```bash
-# 终端 1：HBuilderX 运行到浏览器，默认 http://localhost:5173
-# 终端 2：
-npm run docs:install   # 首次
-npm run docs:dev       # http://localhost:5175
+npm run docs:data      # 生成 catalog 与三语文档数据
+npm run test:docs      # 校验数据可重复生成 + locale key 对齐
 ```
 
-如果 H5 端口不是 5173，在 `docs/.env.local` 写 `VITE_H5_BASE_URL=http://localhost:<端口>/`。文档站单独构建：`npm run docs:build
-npm run test:cli               # 构建模板并创建干净/演示项目
-npm run test:mp                # HBuilderX 编译微信小程序`，产物在 `docs/.vitepress/dist`。
+作者需要预览旧版 VitePress 文档时可继续 `npm run docs:install` 和 `npm run docs:dev`，但它不参与站点发布。
 
 验收命令：
 
 ```bash
-npm test                      # 静态门禁（含页面/Web/设计/依赖/密钥/云函数）
+npm test                      # 静态门禁（含页面/Web/布局/平台 API/设计/依赖/密钥/云函数）
+npm run test:docs             # 文档数据与多语言 key 校验
 npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与交互
-cd docs && npm run build      # 文档站构建
+npm run test:cli               # 构建模板并创建干净/演示项目
+npm run test:mp                # HBuilderX 编译微信小程序
 ```
 
 ## 目录
@@ -109,10 +116,13 @@ cd docs && npm run build      # 文档站构建
 ```text
 .
 ├── .agents/                  # Agent 规范、技能、文档快照、设计系统、脚本、验收
-├── pages/                    # 首页、登录、注销等真实页面
-├── pages/demo/               # 自写导览、请求、Pinia、组件、反馈、设计系统（默认不注册）
-├── pages/basic/ … navigation/ # uvx-ui 官方真实示例页（78 个）
-├── docs/                     # VitePress 组件文档，iframe 指向本地 H5 示例
+├── pages/                    # 只保留 index 首页
+├── pages-template/vk/        # vk 模板：demo、docs、login、closeAccount、error
+├── pages-template/uvx/       # uvx-ui 示例：basic / data / feedback / form / layout / navigation / other
+├── locale/                   # 唯一的业务词条目录（vue-i18n 官方约定）
+├── i18n.ts                   # vue-i18n 初始化、语言切换与 uvx 同步
+├── common/docs/              # 生成的文档 catalog
+├── docs/                     # Markdown 内容源（VitePress 仅作者预览）
 ├── config/                   # 演示开关等项目配置
 ├── common/                   # 设计 token、主题运行时与公共工具
 ├── store/                    # Pinia 状态
@@ -127,7 +137,7 @@ cd docs && npm run build      # 文档站构建
 
 ## 演示与真实项目
 
-`pages/demo`、`pages/basic` 到 `pages/navigation` 是演示资产，默认 **app 模式不注册**，不会进入构建。想体验组件时切到 demo 模式：
+`pages-template/vk/docs`、`pages-template/vk/demo` 和 `pages-template/uvx/*` 是站点与演示资产，默认 **app 模式不注册**，不会进入构建；`pages-template/vk/login`、`closeAccount`、`error` 作为真实业务模板保留。想体验完整站点时切到 demo 模式：
 
 ```bash
 npm run pages:status   # 看当前模式
@@ -135,7 +145,7 @@ npm run pages:demo     # 注册演示页 + 78 个官方示例
 npm run pages:app      # 回到干净项目（代码仍在磁盘，只是不注册）
 ```
 
-`pages/demo` 是自写的导览、请求、Pinia、组件、反馈、设计系统示例；78 个官方示例只作为文档站的 iframe 素材，不从 App 内跳转。
+`pages-template/vk/demo` 是自写的导览、请求、Pinia、组件、反馈、设计系统示例；`pages-template/vk/docs` 是站点文档与组件 Gallery；78 个 uvx 示例既是组件文档的“实时示例”落点，也可以在 H5 直达。
 
 新建项目默认就是干净项目；需要演示时加 `--demo`：
 

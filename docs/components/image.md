@@ -1,4 +1,4 @@
-<h5-demo src="pages/basic/image/image" title="Image 图片" />
+<h5-demo src="pages-template/uvx/basic/image/image" title="Image 图片" />
 
 # Image 图片
 

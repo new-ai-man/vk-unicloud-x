@@ -49,7 +49,9 @@ if missing_files:
 
 # 页面目录下的 components/common 不是路由；其余页面文件必须注册。
 page_files = []
-for path in (root / 'pages').rglob('*.uvue'):
+page_roots = [root / 'pages', root / 'pages-template']
+for base in page_roots:
+  for path in base.rglob('*.uvue'):
     rel = path.relative_to(root).with_suffix('').as_posix()
     parts = rel.split('/')
     if 'components' in parts or 'common' in parts:
@@ -67,7 +69,7 @@ if app_config.is_file():
     marker = text.find('checkTokenPages')
     if marker >= 0:
         tail = text[marker:].split('checkSharePages', 1)[0]
-        paths = re.findall(r'["\'](/pages/[^"\']+)["\']', tail)
+        paths = re.findall(r'["\'](/pages(?:-template)?/[^"\']+)["\']', tail)
         bad = []
         for p in paths:
             route = p.lstrip('/').rstrip('/')
@@ -81,9 +83,10 @@ if app_config.is_file():
             raise SystemExit(f'checkTokenPages 指向不存在的路由: {sorted(set(bad))}')
 
 # 扫描静态导航目标；动态拼接和外部 URL 不在本门禁范围。
-nav_re = re.compile(r'["\'](/pages/[^"\']+)["\']')
+nav_re = re.compile(r'["\'](/pages(?:-template)?/[^"\']+)["\']')
 missing_targets = []
-for path in (root / 'pages').rglob('*.uvue'):
+for base in page_roots:
+  for path in base.rglob('*.uvue'):
     for lineno, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
         for target in nav_re.findall(line):
             clean = target.split('?', 1)[0].split('#', 1)[0].rstrip('/')

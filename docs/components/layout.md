@@ -1,4 +1,4 @@
-<h5-demo src="pages/basic/layout/layout" title="Layout 布局" />
+<h5-demo src="pages-template/uvx/basic/layout/layout" title="Layout 布局" />
 
 # Layout 布局
 

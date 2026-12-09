@@ -1,4 +1,4 @@
-<h5-demo src="pages/basic/icon/icon" title="Icon 图标" />
+<h5-demo src="pages-template/uvx/basic/icon/icon" title="Icon 图标" />
 
 # Icon 图标
 

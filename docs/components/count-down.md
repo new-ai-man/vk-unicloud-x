@@ -1,4 +1,4 @@
-<h5-demo src="pages/data/count-down/count-down" title="CountDown 倒计时" />
+<h5-demo src="pages-template/uvx/data/count-down/count-down" title="CountDown 倒计时" />
 
 # CountDown 倒计时
 

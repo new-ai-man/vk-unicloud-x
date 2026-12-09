@@ -1,4 +1,4 @@
-<h5-demo src="pages/data/qrcode/qrcode" title="QRCode 二维码" />
+<h5-demo src="pages-template/uvx/data/qrcode/qrcode" title="QRCode 二维码" />
 
 # QRCode 二维码
 

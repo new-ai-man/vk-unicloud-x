@@ -1,6 +1,6 @@
 <template>
-  <view class="theme-switcher">
-    <text class="theme-switcher-label">明暗模式</text>
+  <view class="theme-switcher" :class="{ 'theme-switcher-popover': variant === 'popover' }">
+    <text class="theme-switcher-label">{{ t('theme.mode') }}</text>
     <view class="theme-switcher-list">
       <view
         v-for="item in modes"
@@ -10,12 +10,12 @@
         hover-class="theme-chip-hover"
         @click="selectMode(item.id)"
       >
-        <text class="mode-chip-text">{{ item.name }}</text>
+        <text class="mode-chip-text">{{ t('theme.mode.' + item.id) }}</text>
       </view>
     </view>
-    <text class="theme-switcher-hint">自动会跟随系统；手动选择后记住本机。</text>
+    <text class="theme-switcher-hint">{{ t('theme.hint') }}</text>
 
-    <text class="theme-switcher-label theme-switcher-label-gap">界面主题</text>
+    <text class="theme-switcher-label theme-switcher-label-gap">{{ t('theme.color') }}</text>
     <view class="theme-switcher-list">
       <view
         v-for="item in themes"
@@ -33,8 +33,17 @@
 </template>
 
 <script setup>
+  import { useI18n } from 'vue-i18n';
   import { MODES, THEMES, mode, themeId, setBrandTheme, setMode } from '@/common/theme';
 
+  const props = defineProps({
+    variant: {
+      type: String,
+      default: 'inline',
+    },
+  });
+
+  const { t } = useI18n();
   const themes = THEMES;
   const modes = MODES;
 
@@ -50,6 +59,14 @@
 <style>
   .theme-switcher {
     width: 100%;
+  }
+
+  .theme-switcher-popover .theme-switcher-label-gap {
+    margin-top: 10px;
+  }
+
+  .theme-switcher-popover .theme-switcher-hint {
+    margin-bottom: 8px;
   }
 
   .theme-switcher-label {

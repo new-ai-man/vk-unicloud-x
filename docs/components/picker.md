@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/picker/picker" title="Picker 选择器" />
+<h5-demo src="pages-template/uvx/form/picker/picker" title="Picker 选择器" />
 
 # Picker 选择器
 

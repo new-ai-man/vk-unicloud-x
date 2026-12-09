@@ -47,7 +47,7 @@ bash .agents/tools/project/create.sh ../my-app
 
 # 2) 手动确认三处全局配置
 #    dao/config.js 的表名（脚本会打印片段）
-#    pages.json 的 pages/demo 分包
+#    pages.json 的 pages-template/vk/demo 分包
 #    app.config.js 的 checkTokenPages（如果页面需要登录）
 #    脚本故意不自动改全局配置，避免并发覆盖
 

@@ -16,7 +16,7 @@ usage() {
   bash .agents/tools/project/create.sh /Users/me/HBuilderProjects/my-vk-app --name my-vk-app
 
 行为：
-  - 默认生成干净项目：移除 pages/demo 与 78 个 uvx-ui 官方示例
+  - 默认生成干净项目：移除 pages-template 下的演示、文档与 78 个 uvx-ui 官方示例
   - --demo：保留演示页和官方示例
   - 复制模板（排除 .git、unpackage、node_modules、.tmp、本地配置和验收报告）
   - 应用设计系统（字体/密度/圆角/布局 + 主题色）

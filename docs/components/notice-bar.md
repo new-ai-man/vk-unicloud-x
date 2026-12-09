@@ -1,4 +1,4 @@
-<h5-demo src="pages/feedback/notice-bar/notice-bar" title="NoticeBar 滚动通知" />
+<h5-demo src="pages-template/uvx/feedback/notice-bar/notice-bar" title="NoticeBar 滚动通知" />
 
 # NoticeBar 滚动通知
 
@@ -52,7 +52,7 @@
    <uvx-notice-bar
       text="查看标签页面"
       mode="link"
-      url="/pages/data/tags/tags"
+      url="/pages-template/uvx/data/tags/tags"
    ></uvx-notice-bar>
 </template>
 ```

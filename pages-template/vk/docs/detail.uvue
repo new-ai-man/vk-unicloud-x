@@ -1,0 +1,458 @@
+<template>
+  <view class="doc-page" :class="[themeClass, windowClass]">
+    <web-header :section="headerSection" />
+
+    <view class="doc-layout">
+      <view v-if="isWide" class="doc-side">
+        <doc-sidebar :groups="sidebarGroups" :active="slug" @select="openDoc" />
+      </view>
+
+      <scroll-view
+        class="doc-scroll"
+        direction="vertical"
+        :scroll-into-view="scrollTarget"
+        :scroll-with-animation="true"
+      >
+        <view v-if="doc" class="doc-body">
+          <view class="doc-article">
+            <view v-if="!isWide" class="doc-mobile-bar">
+              <view class="doc-mobile-button" hover-class="doc-mobile-button-hover" @click="mobileMenuOpen = true">
+                <text class="doc-mobile-button-text">{{ t('docs.mobileMenu') }}</text>
+              </view>
+            </view>
+
+            <text class="doc-eyebrow">{{ categoryLabel }}</text>
+            <text class="doc-title">{{ doc.title }}</text>
+            <text class="doc-desc">{{ doc.description }}</text>
+
+            <view v-if="fallbackNotice" class="doc-fallback">
+              <text class="doc-fallback-text">{{ t('docs.fallback') }}</text>
+            </view>
+
+            <doc-content :blocks="doc.blocks" @demo="openDemo" @link="openLink" />
+
+            <view class="doc-pager">
+              <view v-if="prevDoc" class="doc-pager-item" hover-class="doc-pager-item-hover" @click="openDoc(prevDoc.slug)">
+                <text class="doc-pager-label">{{ t('common.prev') }}</text>
+                <text class="doc-pager-title">{{ localize(prevDoc.title) }}</text>
+              </view>
+              <view v-else class="doc-pager-item"></view>
+              <view v-if="nextDoc" class="doc-pager-item doc-pager-next" hover-class="doc-pager-item-hover" @click="openDoc(nextDoc.slug)">
+                <text class="doc-pager-label">{{ t('common.next') }}</text>
+                <text class="doc-pager-title">{{ localize(nextDoc.title) }}</text>
+              </view>
+            </view>
+
+            <site-footer />
+          </view>
+
+          <view v-if="showToc" class="doc-toc-wrap">
+            <doc-toc :items="doc.toc" @jump="jumpTo" />
+          </view>
+        </view>
+
+        <view v-else class="doc-empty">
+          <text class="doc-empty-text">{{ t('common.notFound') }}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view v-if="mobileMenuOpen" class="doc-mobile-overlay" @click="mobileMenuOpen = false">
+      <view class="doc-mobile-panel" @click.stop>
+        <view class="doc-mobile-head">
+          <text class="doc-mobile-title">{{ t('docs.sidebar.title') }}</text>
+          <text class="doc-mobile-close" @click="mobileMenuOpen = false">{{ t('action.close') }}</text>
+        </view>
+        <doc-sidebar :groups="sidebarGroups" :active="slug" @select="openDoc" />
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { onLoad } from '@dcloudio/uni-app';
+  import { useI18n } from 'vue-i18n';
+  import vk from '@/uni_modules/vk-unicloud';
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+  import { DOC_CATALOG } from '@/common/docs/catalog.js';
+  import { DOCS as DOCS_HANS } from './data/zhHans.js';
+  import { DOCS as DOCS_HANT } from './data/zhHant.js';
+  import { DOCS as DOCS_EN } from './data/en.js';
+  import DocContent from './components/doc-content.uvue';
+  import DocSidebar from './components/doc-sidebar.uvue';
+  import DocToc from './components/doc-toc.uvue';
+
+  const { themeClass } = useTheme();
+  const { t, locale } = useI18n();
+  const { isWideScreen, isContentWide, windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  const slug = ref('');
+  const mobileMenuOpen = ref(false);
+  const scrollTarget = ref('');
+
+  const DATA_MAP = {
+    'zh-Hans': DOCS_HANS,
+    'zh-Hant': DOCS_HANT,
+    en: DOCS_EN,
+  };
+
+  const showToc = computed(() => isContentWide.value);
+  const headerSection = computed(() => (!slug.value || slug.value.startsWith('guide-') ? 'docs' : 'components'));
+
+  const doc = computed(() => {
+    const map = DATA_MAP[locale.value] || DOCS_HANS;
+    const current = map[slug.value];
+    if (!current) return null;
+    if (current.fallback) {
+      const fallback = DOCS_HANS[slug.value];
+      if (!fallback) return current;
+      return { ...current, blocks: fallback.blocks, toc: fallback.toc };
+    }
+    return current;
+  });
+
+  const currentItem = computed(() => {
+    return (
+      DOC_CATALOG.guides.find((item) => item.slug === slug.value) ||
+      DOC_CATALOG.components.find((item) => item.slug === slug.value) ||
+      null
+    );
+  });
+
+  const categoryLabel = computed(() => {
+    const item = currentItem.value;
+    if (!item) return t('docs.title');
+    if (item.sourceSlug) return t(`group.${item.group}`);
+    return t(`category.${item.category}`);
+  });
+
+  const sidebarGroups = computed(() => {
+    const groups = [];
+    for (const group of DOC_CATALOG.guideGroups || []) {
+      const items = (group.slugs || [])
+        .map((sourceSlug) => DOC_CATALOG.guides.find((item) => item.sourceSlug === sourceSlug))
+        .filter(Boolean)
+        .map((item) => ({ slug: item.slug, title: localize(item.title) }));
+      if (items.length) groups.push({ id: group.id, title: t(`group.${group.id}`), items });
+    }
+    for (const category of DOC_CATALOG.categories || []) {
+      if (!category.count) continue;
+      const items = DOC_CATALOG.components
+        .filter((item) => item.category === category.id)
+        .map((item) => ({ slug: item.slug, title: localize(item.title) }));
+      if (items.length) groups.push({ id: category.id, title: t(`category.${category.id}`), items });
+    }
+    return groups;
+  });
+
+  const pagerList = computed(() => {
+    return slug.value.startsWith('guide-') ? DOC_CATALOG.guides : DOC_CATALOG.components;
+  });
+
+  const pagerIndex = computed(() => pagerList.value.findIndex((item) => item.slug === slug.value));
+
+  const prevDoc = computed(() => {
+    return pagerIndex.value > 0 ? pagerList.value[pagerIndex.value - 1] : null;
+  });
+
+  const nextDoc = computed(() => {
+    const index = pagerIndex.value;
+    return index > -1 && index < pagerList.value.length - 1 ? pagerList.value[index + 1] : null;
+  });
+
+  const fallbackNotice = computed(() => locale.value === 'en' && doc.value && doc.value.fallback);
+
+  onLoad((options) => {
+    slug.value = options && options.slug ? options.slug : '';
+  });
+
+  function localize(record) {
+    if (!record) return '';
+    return record[locale.value] || record['zh-Hans'] || '';
+  }
+
+  function openDoc(nextSlug) {
+    if (!nextSlug) return;
+    mobileMenuOpen.value = false;
+    if (nextSlug === slug.value) return;
+    uni.redirectTo({ url: `/pages-template/vk/docs/detail?slug=${nextSlug}` });
+  }
+
+  function jumpTo(id) {
+    scrollTarget.value = '';
+    setTimeout(() => {
+      scrollTarget.value = id;
+    }, 60);
+  }
+
+  function openDemo(src) {
+    if (!src) return;
+    const path = src.startsWith('/') ? src : `/${src}`;
+    // #ifdef H5
+    const base = `${window.location.origin}${window.location.pathname}`;
+    window.open(`${base}#${path}`, '_blank');
+    // #endif
+    // #ifndef H5
+    vk.navigateTo(path);
+    // #endif
+  }
+
+  function openLink(href) {
+    const value = String(href || '').trim();
+    if (!value) return;
+    if (value.startsWith('#')) {
+      jumpTo(value.slice(1));
+      return;
+    }
+    if (value.startsWith('/guide/')) {
+      openDoc(`guide-${value.split('/').pop().split('#')[0]}`);
+      return;
+    }
+    if (value.startsWith('/components/')) {
+      openDoc(value.split('/').pop().split('#')[0]);
+      return;
+    }
+    if (value.startsWith('/pages/')) {
+      uni.navigateTo({ url: value });
+      return;
+    }
+    if (value.startsWith('http')) {
+      // #ifdef H5
+      window.open(value, '_blank');
+      // #endif
+      // #ifndef H5
+      uni.setClipboardData({
+        data: value,
+        success: () => {
+          uni.showToast({ title: t('action.copied'), icon: 'none' });
+        },
+      });
+      // #endif
+      return;
+    }
+    const guess = value.replace(/^\//, '').split('#')[0];
+    if (guess) openDoc(guess);
+  }
+</script>
+
+<style>
+  .doc-page {
+    flex: 1;
+    height: 100%;
+    background-color: var(--color-surface);
+  }
+
+  .doc-layout {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .doc-side {
+    display: flex;
+    flex-direction: column;
+    width: 240px;
+    flex-shrink: 0;
+    height: 100%;
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: var(--color-border);
+  }
+
+  .doc-scroll {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .doc-body {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 28px 0;
+    box-sizing: border-box;
+  }
+
+  .doc-article {
+    flex: 1;
+    min-width: 0;
+    max-width: 780px;
+  }
+
+  .doc-toc-wrap {
+    width: 200px;
+    flex-shrink: 0;
+    margin-left: 32px;
+    padding-top: 8px;
+  }
+
+  .doc-mobile-bar {
+    margin-bottom: 14px;
+  }
+
+  .doc-mobile-button {
+    display: inline-flex;
+    padding: 7px 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .doc-mobile-button-hover {
+    background-color: var(--color-soft);
+  }
+
+  .doc-mobile-button-text {
+    font-size: 13px;
+    color: var(--color-muted-strong);
+  }
+
+  .doc-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .doc-title {
+    display: block;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    font-size: 32px;
+    line-height: 42px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .doc-desc {
+    display: block;
+    margin-bottom: 22px;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--color-muted);
+  }
+
+  .doc-fallback {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-left-width: 3px;
+    border-left-style: solid;
+    border-left-color: var(--color-danger);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .doc-fallback-text {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted-strong);
+  }
+
+  .doc-pager {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--color-border);
+  }
+
+  .doc-pager-item {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .doc-pager-item-hover {
+    background-color: var(--color-soft);
+  }
+
+  .doc-pager-next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .doc-pager-label {
+    display: block;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .doc-pager-title {
+    display: block;
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .doc-empty {
+    padding: 60px 24px;
+    text-align: center;
+  }
+
+  .doc-empty-text {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  .doc-mobile-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 90;
+    background-color: var(--color-overlay);
+  }
+
+  .doc-mobile-panel {
+    display: flex;
+    flex-direction: column;
+    width: 84%;
+    height: 100%;
+    background-color: var(--color-surface);
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: var(--color-border);
+  }
+
+  .doc-mobile-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px 8px;
+  }
+
+  .doc-mobile-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .doc-mobile-close {
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  .doc-page.is-wide .doc-body {
+    padding: 40px 32px 0;
+  }
+
+  .doc-page.is-wide .doc-title {
+    font-size: 38px;
+    line-height: 48px;
+  }
+</style>

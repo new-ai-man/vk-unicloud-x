@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/textarea/textarea" title="Textarea 文本域" />
+<h5-demo src="pages-template/uvx/form/textarea/textarea" title="Textarea 文本域" />
 
 # Textarea 文本域
 

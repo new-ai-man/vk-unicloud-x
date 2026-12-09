@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/rate/rate" title="Rate 评分" />
+<h5-demo src="pages-template/uvx/form/rate/rate" title="Rate 评分" />
 
 # Rate 评分
 

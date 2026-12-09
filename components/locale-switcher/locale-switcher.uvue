@@ -1,0 +1,74 @@
+<template>
+  <view class="locale-switcher">
+    <view
+      v-for="item in locales"
+      :key="item.id"
+      class="locale-item"
+      :class="{ 'locale-item-active': locale === item.id }"
+      hover-class="locale-item-hover"
+      @click="select(item.id)"
+    >
+      <text class="locale-label">{{ item.label }}</text>
+      <view class="locale-dot" :class="{ 'locale-dot-active': locale === item.id }"></view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { useLocale } from '@/i18n';
+
+  const emit = defineEmits(['change']);
+  const { locale, locales, setAppLocale } = useLocale();
+
+  function select(id) {
+    if (locale.value === id) return;
+    setAppLocale(id);
+    emit('change', id);
+  }
+</script>
+
+<style>
+  .locale-switcher {
+    width: 100%;
+  }
+
+  .locale-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .locale-item-hover {
+    opacity: 0.72;
+  }
+
+  .locale-item-active {
+    border-color: var(--color-accent);
+    background-color: var(--color-soft);
+  }
+
+  .locale-label {
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+
+  .locale-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-border);
+  }
+
+  .locale-dot-active {
+    background-color: var(--color-accent);
+  }
+</style>

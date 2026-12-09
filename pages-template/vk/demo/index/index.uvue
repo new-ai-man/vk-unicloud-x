@@ -1,0 +1,237 @@
+<template>
+  <view class="demo-page" :class="[themeClass, windowClass]">
+    <web-header section="demo" />
+    <scroll-view class="demo-scroll" direction="vertical">
+      <view class="demo-content">
+        <view class="hub-topline">
+          <view class="hub-tag"><text class="hub-tag-text">{{ t('demo.title') }}</text></view>
+          <view class="hub-exit" hover-class="hub-exit-hover" @click="exitDemo">
+            <text class="hub-exit-text">{{ t('demo.exit') }}</text>
+          </view>
+        </view>
+
+        <text class="hub-title">{{ t('demo.hub.title') }}</text>
+        <text class="hub-lede">{{ t('demo.lede') }}</text>
+        <text class="hub-status">{{ loginText }}</text>
+
+        <view class="hub-list" :class="{ 'hub-list-wide': isWideScreen }">
+          <view
+            v-for="item in examples"
+            :key="item.path"
+            class="hub-row"
+            hover-class="hub-row-hover"
+            @click="openExample(item.path)"
+          >
+            <text class="hub-index">{{ item.number }}</text>
+            <view class="hub-row-copy">
+              <view class="hub-row-title-line">
+                <text class="hub-row-title">{{ t(item.titleKey) }}</text>
+                <text v-if="item.tagKey" class="hub-row-tag">{{ t(item.tagKey) }}</text>
+              </view>
+              <text class="hub-row-desc">{{ t(item.descKey) }}</text>
+            </view>
+            <text class="hub-row-arrow">›</text>
+          </view>
+        </view>
+
+        <text class="hub-footnote">{{ t('demo.removeHint') }}</text>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { onShow } from '@dcloudio/uni-app';
+  import { useI18n } from 'vue-i18n';
+  import vk from '@/uni_modules/vk-unicloud';
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+
+  const { themeClass } = useTheme();
+  const { t } = useI18n();
+  const { isWideScreen, windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  const isLogin = ref(false);
+  const userInfo = computed(() => vk.getVuex('$user.userInfo', {}));
+  const loginText = computed(() => {
+    if (!isLogin.value) return t('demo.status.guest');
+    if (vk.pubfn.isNotNull(userInfo.value.nickname)) return t('demo.status.loggedIn', { name: userInfo.value.nickname });
+    if (vk.pubfn.isNotNull(userInfo.value.username)) return t('demo.status.loggedIn', { name: userInfo.value.username });
+    return t('demo.status.loggedInShort');
+  });
+
+  const examples = [
+    { number: '01', titleKey: 'demo.item.request.title', descKey: 'demo.item.request.desc', path: '/pages-template/vk/demo/request/request' },
+    { number: '02', titleKey: 'demo.item.pinia.title', descKey: 'demo.item.pinia.desc', path: '/pages-template/vk/demo/pinia/pinia' },
+    { number: '03', titleKey: 'demo.item.component.title', descKey: 'demo.item.component.desc', path: '/pages-template/vk/demo/component/component' },
+    { number: '04', titleKey: 'demo.item.login.title', descKey: 'demo.item.login.desc', tagKey: 'tag.realPage', path: '/pages-template/vk/login/index/index' },
+    { number: '05', titleKey: 'demo.item.feedback.title', descKey: 'demo.item.feedback.desc', tagKey: 'tag.cloud', path: '/pages-template/vk/demo/feedback/feedback' },
+    { number: '06', titleKey: 'demo.item.design.title', descKey: 'demo.item.design.desc', path: '/pages-template/vk/demo/design/design' },
+    { number: '07', titleKey: 'demo.item.closeAccount.title', descKey: 'demo.item.closeAccount.desc', tagKey: 'tag.advanced', path: '/pages-template/vk/closeAccount/closeAccount' },
+  ];
+
+  onShow(() => {
+    isLogin.value = vk.checkToken();
+  });
+
+  function openExample(path) {
+    vk.navigateTo(path);
+  }
+
+  function exitDemo() {
+    vk.redirectTo('/pages/index/index');
+  }
+</script>
+
+<style>
+  @import '../common/demo.css';
+
+  .hub-topline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .hub-tag {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-ink);
+  }
+  .hub-tag-text {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: var(--color-on-accent);
+  }
+  .hub-exit {
+    padding: 6px 0;
+  }
+  .hub-exit-hover {
+    opacity: 0.55;
+  }
+  .hub-exit-text {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+  .hub-title {
+    font-size: 30px;
+    font-weight: bold;
+    line-height: 40px;
+    color: var(--color-ink);
+    margin-bottom: 8px;
+  }
+  .hub-lede {
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--color-muted);
+    margin-bottom: 6px;
+  }
+  .hub-status {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted);
+    margin-bottom: 20px;
+  }
+  .hub-list {
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--color-border);
+  }
+  .hub-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 2px;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--color-border);
+  }
+  .hub-row-hover {
+    background-color: var(--color-soft);
+  }
+  .hub-list-wide {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-top-width: 0;
+  }
+  .hub-list-wide .hub-row {
+    width: calc(50% - 8px);
+    box-sizing: border-box;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--color-border);
+    border-left-width: 1px;
+    border-left-style: solid;
+    border-left-color: var(--color-border);
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: var(--color-border);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--color-border);
+    border-radius: var(--radius-md);
+  }
+  .hub-index {
+    width: 38px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .hub-row-copy {
+    flex: 1;
+    min-width: 0;
+  }
+  .hub-row-title-line {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+  .hub-row-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--color-ink);
+    margin-right: 8px;
+  }
+  .hub-row-tag {
+    font-size: 12px;
+    color: var(--color-muted);
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-subtle);
+  }
+  .hub-row-desc {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted);
+  }
+  .hub-row-arrow {
+    margin-left: 14px;
+    font-size: 22px;
+    color: var(--color-muted);
+  }
+  .hub-footnote {
+    display: block;
+    margin-top: 24px;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-muted);
+  }
+
+  .is-wide .demo-content {
+    max-width: 1120px;
+    padding: 40px 32px 56px;
+  }
+  .is-wide .hub-title {
+    font-size: 40px;
+    line-height: 52px;
+  }
+</style>

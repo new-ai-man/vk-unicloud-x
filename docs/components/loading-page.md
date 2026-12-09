@@ -1,4 +1,4 @@
-<h5-demo src="pages/data/loading-page/loading-page" title="LoadingPage 加载页" />
+<h5-demo src="pages-template/uvx/data/loading-page/loading-page" title="LoadingPage 加载页" />
 
 # LoadingPage 加载页
 

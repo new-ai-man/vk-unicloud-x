@@ -1,4 +1,4 @@
-<h5-demo src="pages/other/line/line" title="Line 线条" />
+<h5-demo src="pages-template/uvx/other/line/line" title="Line 线条" />
 
 # Line 线条
 

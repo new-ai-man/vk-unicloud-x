@@ -52,11 +52,11 @@ for f in "${changed[@]}"; do
   case "$f" in
     __full__) NEED_CLOUD=1 NEED_DOCS=1 NEED_CLI=1 NEED_DESIGN=1 NEED_PAGES=1 NEED_DEPS=1 APP_CHANGED=1 NEED_MP=1 ;;
     uniCloud-*|.agents/db/*|uni_modules/vk-unicloud/*) NEED_CLOUD=1 ;;
-    docs/*) NEED_DOCS=1 ;;
+    docs/*|locale/*|i18n.ts|common/docs/*) NEED_DOCS=1 ;;
     .agents/cli/*|.agents/templates/*|.agents/tools/project/create.sh) NEED_CLI=1 ;;
     package.json|pnpm-lock.yaml|package-lock.json|uni_modules/*) NEED_DEPS=1 ;;
     pages.json|app.config.*|manifest.json) NEED_PAGES=1; APP_CHANGED=1 ;;
-    pages/*|components/*|common/*|App.uvue|main.ts|index.html|static/*) NEED_DESIGN=1 NEED_PAGES=1 APP_CHANGED=1 ;;
+    pages/*|pages-template/*|components/*|common/*|App.uvue|main.ts|index.html|static/*) NEED_DESIGN=1 NEED_PAGES=1 APP_CHANGED=1 ;;
     *.uvue|*.vue|*.css|*.scss) NEED_DESIGN=1; APP_CHANGED=1 ;;
     README.md|AGENTS.md|.agents/*) : ;;
   esac
@@ -76,6 +76,8 @@ selected=()
 add() { selected+=("$1"); }
 # 静态检查便宜且防回归；设计只查改动文件。
 add "check-web"
+add "check-layout"
+add "check-platform"
 add "check-pages"
 add "check-deps"
 add "check-secrets"
@@ -106,6 +108,8 @@ fi
 for item in "${selected[@]}"; do
   case "$item" in
     check-web) echo '== Web =='; bash "$ROOT/.agents/tools/project/check-web.sh" ;;
+    check-layout) echo '== 布局 =='; bash "$ROOT/.agents/tools/project/check-layout.sh" ;;
+    check-platform) echo '== 平台 API =='; bash "$ROOT/.agents/tools/project/check-platform.sh" ;;
     check-pages) echo '== 页面 =='; bash "$ROOT/.agents/tools/project/check-pages.sh" ;;
     check-deps) echo '== 依赖 =='; bash "$ROOT/.agents/tools/project/check-deps.sh" ;;
     check-secrets) echo '== 密钥 =='; bash "$ROOT/.agents/tools/project/check-secrets.sh" ;;

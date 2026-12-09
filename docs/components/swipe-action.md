@@ -1,4 +1,4 @@
-<h5-demo src="pages/layout/swipe-action/swipe-action" title="SwipeAction 滑动单元格" />
+<h5-demo src="pages-template/uvx/layout/swipe-action/swipe-action" title="SwipeAction 滑动单元格" />
 
 # SwipeAction 滑动单元格
 

@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/input/input" title="Input 输入框" />
+<h5-demo src="pages-template/uvx/form/input/input" title="Input 输入框" />
 
 # Input 输入框
 

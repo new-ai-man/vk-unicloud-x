@@ -1,4 +1,4 @@
-<h5-demo src="pages/basic/link/link" title="Link 超链接" />
+<h5-demo src="pages-template/uvx/basic/link/link" title="Link 超链接" />
 
 # Link 超链接
 

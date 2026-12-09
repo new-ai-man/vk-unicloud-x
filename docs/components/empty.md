@@ -1,4 +1,4 @@
-<h5-demo src="pages/data/empty/empty" title="Empty 内容为空" />
+<h5-demo src="pages-template/uvx/data/empty/empty" title="Empty 内容为空" />
 
 # Empty 内容为空
 

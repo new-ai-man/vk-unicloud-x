@@ -83,8 +83,8 @@ raise SystemExit(proc.returncode)
 PY
 fi
 
-if ! python3 -c "import json; d=json.load(open('pages.json')); raise SystemExit(0 if any(x.get('root')=='pages/demo' for x in d.get('subPackages',[])) else 1)"; then
-  echo '== 6/7 浏览器冒烟（跳过：当前是 app 模式，未注册 pages/demo）=='
+if ! python3 -c "import json; d=json.load(open('pages.json')); raise SystemExit(0 if any(x.get('root')=='pages-template/vk/demo' for x in d.get('subPackages',[])) else 1)"; then
+  echo '== 6/7 浏览器冒烟（跳过：当前是 app 模式，未注册 pages-template/vk/demo）=='
   echo '== 7/7 小程序编译 =='
   bash "$ROOT/.agents/tools/project/check-mp.sh"
   echo 'FULL CHECK: PASS'

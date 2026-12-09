@@ -1,4 +1,4 @@
-<h5-demo src="pages/form/code/code" title="Code 验证码倒计时" />
+<h5-demo src="pages-template/uvx/form/code/code" title="Code 验证码倒计时" />
 
 # Code 验证码倒计时
 

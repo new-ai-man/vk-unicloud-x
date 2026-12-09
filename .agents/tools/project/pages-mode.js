@@ -13,14 +13,15 @@ const pagesPath = path.join(root, 'pages.json');
 const demoConfigPath = path.join(root, 'config/demo.js');
 
 const DEMO_ROOTS = new Set([
-  'pages/demo',
-  'pages/basic',
-  'pages/other',
-  'pages/data',
-  'pages/form',
-  'pages/feedback',
-  'pages/layout',
-  'pages/navigation',
+  'pages-template/vk/docs',
+  'pages-template/vk/demo',
+  'pages-template/uvx/basic',
+  'pages-template/uvx/other',
+  'pages-template/uvx/data',
+  'pages-template/uvx/form',
+  'pages-template/uvx/feedback',
+  'pages-template/uvx/layout',
+  'pages-template/uvx/navigation',
 ]);
 
 function fail(message) {
@@ -64,7 +65,7 @@ function currentMode() {
   if (!fs.existsSync(pagesPath)) return 'missing';
   const pages = readJson(pagesPath);
   const roots = new Set((pages.subPackages || []).map((item) => item && item.root));
-  return roots.has('pages/demo') ? 'demo' : 'app';
+  return roots.has('pages-template/vk/demo') ? 'demo' : 'app';
 }
 
 function main() {
@@ -89,7 +90,7 @@ function main() {
 
   console.log(`PAGES MODE: ${mode} 已生成 pages.json（${(next.pages || []).length} 个主页面，${(next.subPackages || []).length} 个分包）`);
   if (mode === 'app') {
-    console.log('PAGES MODE: pages/demo 与官方示例未注册；页面代码仍在磁盘，但不会进入 App 构建。');
+    console.log('PAGES MODE: pages-template 下的演示与 uvx 示例未注册；登录、注销与 404 保留。');
   }
 }
 

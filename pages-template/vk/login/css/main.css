@@ -1,0 +1,353 @@
+page {
+  --main-color: var(--color-ink);
+  background-color: var(--color-surface);
+}
+
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+  background-color: var(--color-surface);
+}
+
+.auth-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.auth-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 24px 30px 24px;
+  box-sizing: border-box;
+}
+
+.auth-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 30px;
+  flex-shrink: 0;
+}
+
+.auth-heading {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-logo {
+  width: 56px;
+  height: 56px;
+  margin-right: 16px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.auth-title {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 44px;
+  color: var(--color-ink);
+}
+
+.auth-subtitle {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--color-muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.auth-field-last {
+  margin-bottom: 0;
+}
+
+.auth-label {
+  color: var(--color-ink);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.auth-input-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 46px;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.auth-input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  color: var(--main-color, var(--color-ink));
+  font-size: 17px;
+}
+
+.auth-placeholder {
+  color: var(--color-muted-strong);
+  font-size: 16px;
+}
+
+.auth-country-code {
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 26px;
+  flex-shrink: 0;
+}
+
+.auth-input-divider {
+  width: 1px;
+  height: 17px;
+  margin-left: 18px;
+  margin-right: 18px;
+  background-color: var(--color-divider);
+  flex-shrink: 0;
+}
+
+.auth-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  margin: 0 -4px 0 4px;
+  border-width: 0;
+  background-color: transparent;
+  flex-shrink: 0;
+}
+
+.auth-code {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left-width: 1px;
+  border-left-style: solid;
+  border-left-color: var(--color-divider);
+  flex-shrink: 0;
+}
+
+.auth-code-disabled {
+  padding: 5px 12px;
+  border-radius: 18px;
+  background-color: var(--color-subtle);
+  color: var(--color-placeholder);
+  font-size: 14px;
+}
+
+.auth-forgot {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.auth-actions {
+  display: flex;
+  flex-direction: column;
+  margin-top: 44px;
+}
+
+.auth-login-actions {
+  margin-top: 48px;
+}
+
+.auth-submit {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 54px;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+  border-radius: 28px;
+  /* 保留主题色，避免平台 loading / disabled 默认颜色覆盖。 */
+  background-color: var(--main-color, var(--color-ink)) !important;
+  color: var(--color-surface) !important;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 54px;
+}
+
+.auth-button-hover {
+  opacity: 0.75;
+}
+
+.auth-button-disabled {
+  /* 跟随当前主色淡化，不单独写死禁用色。 */
+  opacity: 0.55;
+}
+
+.auth-error {
+  margin-bottom: 16px;
+  color: var(--color-danger);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.auth-footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: 18px;
+  flex-shrink: 0;
+}
+
+.auth-agreement-area {
+  margin-top: auto;
+  padding-top: 36px;
+  flex-shrink: 0;
+}
+
+.auth-muted {
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 28px;
+  margin-right: 4px;
+}
+
+.auth-link {
+  color: var(--main-color, var(--color-ink));
+  font-size: 16px;
+  line-height: 28px;
+}
+
+.auth-other-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 32px;
+  flex-shrink: 0;
+}
+
+.auth-other-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+
+.auth-other-line {
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-track);
+}
+
+.auth-other-label {
+  margin-left: 26px;
+  margin-right: 26px;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.auth-wechat {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-top: 22px;
+  padding: 0;
+  border-width: 0;
+  background-color: transparent;
+}
+
+.auth-wechat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  background-color: var(--color-subtle);
+}
+
+.auth-wechat-label {
+  margin-left: 14px;
+  color: var(--main-color, var(--color-ink));
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.auth-note {
+  margin-top: 24px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* #ifndef APP */
+.auth-submit::after {
+  border-width: 0;
+}
+/* #endif */
+
+/* #ifdef WEB */
+.auth-submit[loading]::before {
+  width: 20px;
+  height: 20px;
+  margin: 0 8px 0 0;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  background-image: none !important;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: auth-submit-loading 0.8s linear infinite;
+}
+@keyframes auth-submit-loading {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* #endif */
+
+.is-wide .auth-content {
+  width: 100%;
+  max-width: 460px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 48px 36px 36px;
+}
+.is-wide .auth-title {
+  font-size: 36px;
+  line-height: 46px;
+}
+.is-wide .auth-submit {
+  height: 52px;
+  line-height: 52px;
+  font-size: 18px;
+}

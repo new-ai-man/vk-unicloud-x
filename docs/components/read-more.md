@@ -1,4 +1,4 @@
-<h5-demo src="pages/other/read-more/read-more" title="ReadMore 展开阅读更多" />
+<h5-demo src="pages-template/uvx/other/read-more/read-more" title="ReadMore 展开阅读更多" />
 
 # ReadMore 展开阅读更多
 

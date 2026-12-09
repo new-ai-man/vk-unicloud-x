@@ -1,4 +1,4 @@
-<h5-demo src="pages/basic/transition/transition" title="Transition 动画" />
+<h5-demo src="pages-template/uvx/basic/transition/transition" title="Transition 动画" />
 
 # Transition 动画
 

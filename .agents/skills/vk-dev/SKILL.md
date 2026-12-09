@@ -29,7 +29,7 @@ bash .agents/tools/project/create.sh ../my-app --design product-console
 
 > 下面的 `uniCloud-alipay` 是当前项目示例；脚本默认自动探测 `uniCloud-*` 目录、router 与 HBuilderX CLI，只有需要覆盖时才用 `.agents/config.local.json`。
 
-平台 API 和版本限制先查 `uni-docs` skill，不要拿旧版 uni-app 文档套 uni-app x。
+平台 API 和版本限制先查 `uni-docs` skill，不要拿旧版 uni-app 文档套 uni-app x。多语言、系统主题、系统信息等平台 API 要先确认兼容性：`uni.getLocale` / `uni.setLocale` / `uni.onLocaleChange` 仅 Web / 小程序，App 端用 `uni.getAppBaseInfo().appLanguage` / `uni.getDeviceInfo().osLanguage`；系统主题监听放 `#ifdef APP` / `#ifdef MP`。
 
 ## 新建页面
 
@@ -39,7 +39,8 @@ bash .agents/tools/project/create.sh ../my-app --design product-console
 4. 在 `pages.json` 的 `pages` 或对应 `subPackages` 注册；并发任务只产出片段，由主代理合并。
 5. 云函数调用统一用 `vk.callFunction`，域名相关配置从 `config.js` 读，不写死。
 6. 页面要有 loading、错误、空状态；`onUnload` 清理定时器和监听。
-7. 提交前跑 `bash .agents/tools/project/check-design.sh --files pages/<模块>/<页面>/<页面>.uvue`。
+7. 跨端布局：需要响应宽度时从 `@/common/layout` 引入 `useWindowSize`，并在页面顶层调用 `usePageWindowSize()`；用 `windowClass` / `isWideScreen` 切结构，不按平台写多套模板。尺寸优先 `px`，`rpx` 只用于宽/高；应用页面不要写 `@media` 宽度查询。
+8. 提交前跑 `bash .agents/tools/project/check-design.sh --files pages/<模块>/<页面>/<页面>.uvue`、`bash .agents/tools/project/check-layout.sh` 和 `bash .agents/tools/project/check-platform.sh`。
 
 ## 新建云函数接口
 
@@ -87,6 +88,8 @@ bash .agents/tools/project/create.sh ../my-app --design product-console
 
    ```bash
    bash .agents/tools/project/check-web.sh
+   bash .agents/tools/project/check-layout.sh
+   bash .agents/tools/project/check-platform.sh
    bash .agents/tools/project/check-pages.sh
    bash .agents/tools/project/check-design.sh --all-app
    bash .agents/tools/project/check-deps.sh
@@ -105,6 +108,7 @@ bash .agents/tools/project/dev.sh status
 
 - 有 `PREVIEW: RUNNING`：直接复用；不要重跑 `launch web`，不要停止它。
 - 没有预览：先问用户；用户同意后才用 `--allow-headless` 临时启动。
+- 如果 HBuilderX 相关 node 进程持续 100% CPU：先跑 `bash .agents/tools/project/dev.sh doctor` 查看失联进程，确认后再跑 `dev.sh clean`；不要直接 `kill -9` HBuilderX 主进程。
 
 日常改动只跑增量：
 
@@ -119,6 +123,8 @@ bash .agents/evals/scripts/run.sh
 ```
 
 - 云函数改动额外跑：`./.agents/tools/cloud/check-cloud.sh`。
+- 页面/组件布局改动额外跑：`bash .agents/tools/project/check-layout.sh`。
+- 多语言、系统主题或平台 API 改动额外跑：`bash .agents/tools/project/check-platform.sh`。
 - 设计系统改动额外跑：`bash .agents/tools/project/design.sh check`。
 - 改 CLI/模板才跑 `check-cli.sh`；改 docs 才跑 `check-docs.sh`；要验小程序才跑 `check-mp.sh`。
 - 云函数门禁通过不等于真实数据库写入成功；`run.sh` 才是真运行。

@@ -1,4 +1,4 @@
-<h5-demo src="pages/feedback/overlay/overlay" title="Overlay 遮罩层" />
+<h5-demo src="pages-template/uvx/feedback/overlay/overlay" title="Overlay 遮罩层" />
 
 # Overlay 遮罩层
 

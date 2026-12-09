@@ -1,4 +1,4 @@
-<h5-demo src="pages/layout/grid/grid" title="Grid 宫格布局" />
+<h5-demo src="pages-template/uvx/layout/grid/grid" title="Grid 宫格布局" />
 
 # Grid 宫格布局
 

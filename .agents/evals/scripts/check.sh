@@ -10,7 +10,7 @@ cd "$ROOT"
 
 FAIL=0
 DEMO_PRESENT=0
-if [ -f pages.json ] && python3 -c "import json; d=json.load(open('pages.json')); raise SystemExit(0 if any(x.get('root')=='pages/demo' for x in d.get('subPackages',[])) else 1)" 2>/dev/null; then
+if [ -f pages.json ] && python3 -c "import json; d=json.load(open('pages.json')); raise SystemExit(0 if any(x.get('root')=='pages-template/vk/demo' for x in d.get('subPackages',[])) else 1)" 2>/dev/null; then
   DEMO_PRESENT=1
 fi
 pass() { printf '  PASS  %s\n' "$1"; }
@@ -42,6 +42,18 @@ else
   fail 'Web/样式隔离门禁'
 fi
 
+if bash "$ROOT/.agents/tools/project/check-layout.sh"; then
+  pass '跨端布局门禁'
+else
+  fail '跨端布局门禁'
+fi
+
+if bash "$ROOT/.agents/tools/project/check-platform.sh"; then
+  pass '跨端平台 API 门禁'
+else
+  fail '跨端平台 API 门禁'
+fi
+
 if bash "$ROOT/.agents/tools/project/check-pages.sh"; then
   pass '页面注册与路由门禁'
 else
@@ -62,21 +74,29 @@ fi
 
 if [ "$DEMO_PRESENT" = 1 ]; then
   echo '== 场景 01 页面 =='
-  check_file pages/demo/index/index.uvue
-  check_file pages/demo/request/request.uvue
-  check_file pages/demo/pinia/pinia.uvue
-  check_file pages/demo/pinia/sync.uvue
-  check_file pages/demo/feedback/feedback.uvue
-  check_file pages/demo/design/design.uvue
-  check_file pages/basic/button/button.uvue
-  check_file pages/form/input/input.uvue
-  check_file pages/feedback/toast/toast.uvue
+  check_file pages-template/vk/demo/index/index.uvue
+  check_file pages-template/vk/docs/index.uvue
+  check_file pages-template/vk/docs/detail.uvue
+  check_file pages-template/vk/docs/components.uvue
+  check_file pages-template/vk/docs/search.uvue
+  check_file common/docs/catalog.js
+  check_file pages-template/vk/docs/components/doc-content.uvue
+  check_file pages-template/vk/docs/components/doc-sidebar.uvue
+  check_file pages-template/vk/docs/components/doc-toc.uvue
+  check_file pages-template/vk/demo/request/request.uvue
+  check_file pages-template/vk/demo/pinia/pinia.uvue
+  check_file pages-template/vk/demo/pinia/sync.uvue
+  check_file pages-template/vk/demo/feedback/feedback.uvue
+  check_file pages-template/vk/demo/design/design.uvue
+  check_file pages-template/uvx/basic/button/button.uvue
+  check_file pages-template/uvx/form/input/input.uvue
+  check_file pages-template/uvx/feedback/toast/toast.uvue
   check_file common/demo.scss
   check_file docs/components/button.md
   check_file docs/.vitepress/theme/components/h5-demo.vue
   check_contains docs/.vitepress/theme/components/h5-demo.vue 'VITE_H5_BASE_URL' '文档 iframe 地址'
   check_contains docs/.vitepress/config.ts 'port: 5175' '文档端口'
-  check_contains pages.json '"root": "pages/basic"' 'uvx 基础示例分包'
+  check_contains pages.json '"root": "pages-template/uvx/basic"' 'uvx 基础示例分包'
   if python3 - <<'PY'
 import json
 from pathlib import Path
@@ -88,12 +108,12 @@ print('uvx 版本已锁定')
 PY
   then pass 'uvx 版本锁定'; else fail 'uvx 版本未锁定'; fi
   check_optional .agents/evals/runs/page/pages.fragment.json
-  check_contains pages/demo/feedback/feedback.uvue 'client/feedback.pub_submit' '提交接口'
-  check_contains pages/demo/feedback/feedback.uvue 'client/feedback.pub_list' '列表接口'
-  check_contains pages/demo/feedback/feedback.uvue 'vk.callFunction' 'vk 调用'
-  check_contains pages/demo/feedback/feedback.uvue '<script setup>' 'script setup'
-  check_contains pages/demo/index/index.uvue '退出演示' '演示退出入口'
-  check_contains pages/demo/request/request.uvue '本次请求' '请求结果区'
+  check_contains pages-template/vk/demo/feedback/feedback.uvue 'client/feedback.pub_submit' '提交接口'
+  check_contains pages-template/vk/demo/feedback/feedback.uvue 'client/feedback.pub_list' '列表接口'
+  check_contains pages-template/vk/demo/feedback/feedback.uvue 'vk.callFunction' 'vk 调用'
+  check_contains pages-template/vk/demo/feedback/feedback.uvue '<script setup>' 'script setup'
+  check_contains pages-template/vk/demo/index/index.uvue 'demo.exit' '演示退出入口'
+  check_contains pages-template/vk/demo/request/request.uvue '本次请求' '请求结果区'
 
   echo '== 主题系统 =='
   check_file common/theme/index.js
@@ -101,13 +121,13 @@ PY
   check_file components/theme-switcher/theme-switcher.uvue
   check_file .agents/docs/design/README.md
   check_contains common/theme/index.js 'resolvedMode' '明暗模式解析'
-  check_contains components/theme-switcher/theme-switcher.uvue '跟随系统' '明暗模式入口'
+  check_contains components/theme-switcher/theme-switcher.uvue 'theme.mode.' '明暗模式入口'
   check_contains common/css/themes.css '.mode-dark' '暗色变量覆盖'
   check_contains App.uvue 'initThemeMode' '启动时初始化明暗模式'
   check_contains pages/index/index.uvue 'themeClass' '首页主题绑定'
-  check_contains pages/demo/design/design.uvue 'themeClass' '设计页主题绑定'
-  check_contains pages/demo/design/design.uvue 'uvx-button' '设计页 uvx 按钮'
-  check_contains pages/demo/design/design.uvue 'uvx-switch' '设计页 uvx 开关'
+  check_contains pages-template/vk/demo/design/design.uvue 'themeClass' '设计页主题绑定'
+  check_contains pages-template/vk/demo/design/design.uvue 'uvx-button' '设计页 uvx 按钮'
+  check_contains pages-template/vk/demo/design/design.uvue 'uvx-switch' '设计页 uvx 开关'
 
   echo '== Web 导航 =='
   check_file components/web-header/web-header.uvue
@@ -117,22 +137,26 @@ PY
   check_contains pages.json '"navigationStyle": "custom"' '全局自定义导航'
   for file in \
     pages/index/index.uvue \
-    pages/demo/index/index.uvue \
-    pages/demo/request/request.uvue \
-    pages/demo/pinia/pinia.uvue \
-    pages/demo/pinia/sync.uvue \
-    pages/demo/component/component.uvue \
-    pages/demo/feedback/feedback.uvue \
-    pages/demo/design/design.uvue \
-    pages/login/index/index.uvue \
-    pages/login/register/register.uvue \
-    pages/login/forget/forget.uvue \
-    pages/closeAccount/closeAccount.uvue; do
+    pages-template/vk/docs/index.uvue \
+    pages-template/vk/docs/detail.uvue \
+    pages-template/vk/docs/components.uvue \
+    pages-template/vk/docs/search.uvue \
+    pages-template/vk/demo/index/index.uvue \
+    pages-template/vk/demo/request/request.uvue \
+    pages-template/vk/demo/pinia/pinia.uvue \
+    pages-template/vk/demo/pinia/sync.uvue \
+    pages-template/vk/demo/component/component.uvue \
+    pages-template/vk/demo/feedback/feedback.uvue \
+    pages-template/vk/demo/design/design.uvue \
+    pages-template/vk/login/index/index.uvue \
+    pages-template/vk/login/register/register.uvue \
+    pages-template/vk/login/forget/forget.uvue \
+    pages-template/vk/closeAccount/closeAccount.uvue; do
     check_contains "$file" '<web-header' 'Web 导航栏挂载'
   done
   check_contains common/css/app.css ':global(uni-page-head)' 'H5 原生导航隐藏'
 else
-  warn 'pages/demo 不存在（--no-demo），跳过页面场景'
+  warn 'pages-template/vk/demo 不存在（--no-demo），跳过页面场景'
 fi
 
 echo '== 场景 02 云函数 =='
@@ -147,15 +171,15 @@ if node --check $CLOUD_PATH/dao/modules/feedbackDao.js >/dev/null 2>&1; then pas
 
 if [ "$DEMO_PRESENT" = 1 ]; then
   echo '== 场景 03 组件 =='
-  check_file pages/demo/components/star-rating.uvue
-  check_file pages/demo/component/component.uvue
+  check_file pages-template/vk/demo/components/star-rating.uvue
+  check_file pages-template/vk/demo/component/component.uvue
   check_optional .agents/evals/runs/component/pages.fragment.json
-  check_contains pages/demo/components/star-rating.uvue 'defineProps' 'props'
-  check_contains pages/demo/components/star-rating.uvue 'defineEmits' 'emits'
-  check_contains pages/demo/components/star-rating.uvue 'update:modelValue' 'v-model 事件'
-  check_contains pages/demo/component/component.uvue 'star-rating' '组件引用'
+  check_contains pages-template/vk/demo/components/star-rating.uvue 'defineProps' 'props'
+  check_contains pages-template/vk/demo/components/star-rating.uvue 'defineEmits' 'emits'
+  check_contains pages-template/vk/demo/components/star-rating.uvue 'update:modelValue' 'v-model 事件'
+  check_contains pages-template/vk/demo/component/component.uvue 'star-rating' '组件引用'
 else
-  warn 'pages/demo 不存在（--no-demo），跳过组件场景'
+  warn 'pages-template/vk/demo 不存在（--no-demo），跳过组件场景'
 fi
 
 echo '== 报告与引用 =='
@@ -188,10 +212,10 @@ from pathlib import Path
 pages = json.loads(Path('pages.json').read_text(encoding='utf-8'))
 expected = {'index/index', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'design/design'}
 roots = {p.get('root'): {x.get('path') for x in p.get('pages', [])} for p in pages.get('subPackages', [])}
-missing = expected - roots.get('pages/demo', set())
+missing = expected - roots.get('pages-template/vk/demo', set())
 if missing:
-    raise SystemExit(f"pages/demo 缺少: {sorted(missing)}")
-print('pages/demo 已注册:', ', '.join(sorted(expected)))
+    raise SystemExit(f"pages-template/vk/demo 缺少: {sorted(missing)}")
+print('pages-template/vk/demo 已注册:', ', '.join(sorted(expected)))
 PY
   then pass 'pages.json 注册 demo 分包'; else fail 'pages.json 未注册 demo 分包'; fi
 fi

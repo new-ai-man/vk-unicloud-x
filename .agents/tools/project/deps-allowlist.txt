@@ -7,3 +7,7 @@ sass
 typescript
 vitepress
 vue
+# 文档数据编译：Markdown → uni-app x 可渲染 JSON
+markdown-it
+markdown-it-container
+opencc-js

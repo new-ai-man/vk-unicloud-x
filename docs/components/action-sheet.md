@@ -1,4 +1,4 @@
-<h5-demo src="pages/navigation/action-sheet/action-sheet" title="ActionSheet 上拉菜单" />
+<h5-demo src="pages-template/uvx/navigation/action-sheet/action-sheet" title="ActionSheet 上拉菜单" />
 
 # ActionSheet 上拉菜单
 

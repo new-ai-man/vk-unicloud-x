@@ -1,0 +1,150 @@
+<template>
+  <view class="app-shell" :class="shellClass">
+    <view v-if="showSide" class="app-shell-side">
+      <text v-if="sideTitle" class="app-shell-side-title">{{ sideTitle }}</text>
+      <view
+        v-for="item in items"
+        :key="item.key"
+        class="app-shell-item"
+        :class="{ 'app-shell-item-active': item.key === active, 'app-shell-item-static': !item.path }"
+        :hover-class="item.path && item.key !== active ? 'app-shell-item-hover' : 'none'"
+        @click="openItem(item)"
+      >
+        <text class="app-shell-item-label">{{ item.label }}</text>
+        <text v-if="item.note" class="app-shell-item-note">{{ item.note }}</text>
+      </view>
+    </view>
+
+    <view class="app-shell-main">
+      <slot />
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { computed } from 'vue';
+  import vk from '@/uni_modules/vk-unicloud';
+  import { useWindowSize } from '@/common/layout';
+
+  const props = defineProps({
+    items: {
+      type: Array,
+      default() {
+        return [];
+      },
+    },
+    active: {
+      type: String,
+      default: '',
+    },
+    sideTitle: {
+      type: String,
+      default: '',
+    },
+    sidePosition: {
+      type: String,
+      default: 'left',
+    },
+  });
+
+  const { windowClass, isWideScreen } = useWindowSize();
+
+  const showSide = computed(() => isWideScreen.value && props.items.length > 0);
+  const shellClass = computed(() => [windowClass.value, props.sidePosition === 'right' ? 'is-side-right' : 'is-side-left']);
+
+  function openItem(item) {
+    if (!item || !item.path || item.key === props.active) return;
+    vk.navigateTo(item.path);
+  }
+</script>
+
+<style>
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .app-shell.is-wide {
+    flex-direction: row;
+  }
+
+  .app-shell.is-wide.is-side-right {
+    flex-direction: row-reverse;
+  }
+
+  .app-shell-side {
+    width: 200px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    padding: 28px 14px;
+  }
+
+  .app-shell.is-wide.is-side-left .app-shell-side {
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: var(--color-border);
+  }
+
+  .app-shell.is-wide.is-side-right .app-shell-side {
+    border-left-width: 1px;
+    border-left-style: solid;
+    border-left-color: var(--color-border);
+  }
+
+  .app-shell-side-title {
+    display: block;
+    padding-left: 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .app-shell-item {
+    display: flex;
+    flex-direction: column;
+    padding: 9px 10px;
+    margin-bottom: 4px;
+    border-left-width: 2px;
+    border-left-style: solid;
+    border-left-color: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .app-shell-item-hover {
+    background-color: var(--color-soft);
+  }
+
+  .app-shell-item-active {
+    background-color: var(--color-soft);
+    border-left-color: var(--color-accent);
+  }
+
+  .app-shell-item-static {
+    cursor: default;
+  }
+
+  .app-shell-item-label {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .app-shell-item-note {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-muted);
+  }
+
+  .app-shell-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+</style>

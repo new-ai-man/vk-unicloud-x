@@ -1,4 +1,4 @@
-<h5-demo src="pages/basic/color/color" title="Color 色彩" />
+<h5-demo src="pages-template/uvx/basic/color/color" title="Color 色彩" />
 
 # Color 色彩
 
