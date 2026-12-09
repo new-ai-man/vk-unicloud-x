@@ -22,6 +22,10 @@
     "test:mp": "bash .agents/tools/project/check-mp.sh",
     "test:docs": "bash .agents/tools/project/check-docs.sh",
     "test:platform": "bash .agents/tools/project/check-platform.sh",
+    "handoff": "bash .agents/tools/project/handoff.sh new",
+    "handoff:check": "bash .agents/tools/project/handoff.sh check",
+    "handoff:stale": "bash .agents/tools/project/handoff.sh stale",
+    "handoff:archive": "bash .agents/tools/project/handoff.sh archive",
     "test:changed": "bash .agents/tools/project/check-changed.sh",
     "preview:status": "bash .agents/tools/project/dev.sh status",
     "preview:start": "bash .agents/tools/project/dev.sh start"

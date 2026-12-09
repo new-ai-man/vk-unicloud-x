@@ -16,6 +16,7 @@
 │   └── project/              # create / design / 页面/Web/依赖/密钥/CLI/文档/MP 门禁
 ├── cli/                      # npm create-vk-unicloud-x 发布包（不进入模板）
 ├── templates/cloud/          # 新建云函数/页面骨架
+├── handoff/                  # 单活跃交接 HANDOFF.md + TEMPLATE + archive
 └── evals/                    # 项目级验收场景与报告
 ```
 
@@ -28,6 +29,7 @@
 - 新项目：`bash .agents/tools/project/create.sh <目标目录> [--name 项目名] [--design <id>] [--demo]`（默认干净项目，会移除演示页、官方示例和 `docs/`；`--demo` 保留）
 - 页面模式：`npm run pages:status` / `npm run pages:app` / `npm run pages:demo`
 - 初始化当前项目：`bash .agents/tools/cloud/init.sh`
+- 交接：`.agents/handoff/HANDOFF.md`，命令 `npm run handoff[:check|:stale|:archive]`
 - 验收：`bash .agents/evals/scripts/run.sh`（全量，发版/阶段收尾用）
 - 日常增量：`bash .agents/evals/scripts/run.sh --changed`（只跑改动相关门禁）
 
@@ -73,6 +75,7 @@
 - `check-cli.sh`：构建模板并创建干净/演示项目，各跑一遍静态门禁。
 - `check-docs.sh`：docs 依赖存在时构建 VitePress。
 - `check-mp.sh`：HBuilderX 编译 mp-weixin（只编译，不启动开发者工具）。
+- `handoff.sh check`：交接 frontmatter、章节、密钥、下一步数量；已接入 `check.sh`。
 
 全量入口：`bash .agents/evals/scripts/run.sh`；日常增量：`bash .agents/tools/project/check-changed.sh`（`run.sh --changed` 同义）。
 

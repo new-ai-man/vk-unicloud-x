@@ -111,11 +111,22 @@ npm run test:cli               # 构建模板并创建干净/演示项目
 npm run test:mp                # HBuilderX 编译微信小程序
 ```
 
+交接（换模型、换窗口或让其他 agent 接手前）：
+
+```bash
+npm run handoff                    # 生成/查看 .agents/handoff/HANDOFF.md
+npm run handoff:check              # 校验 frontmatter、章节、密钥、下一步数量
+npm run handoff:stale              # 对比 base_commit / HEAD / 工作区
+npm run handoff:archive -- <slug>  # 归档当前交接并生成空交接
+```
+
+交接只保留一个活跃文件，写清目标/非目标、当前状态、验证结果、最多 3 条下一步和“不要重试”的坑；历史放 `.agents/handoff/archive/`。`npm test` 会跑结构校验，`stale` 用于人工判断交接是否过期。
+
 ## 目录
 
 ```text
 .
-├── .agents/                  # Agent 规范、技能、文档快照、设计系统、脚本、验收
+├── .agents/                  # Agent 规范、技能、文档快照、设计系统、脚本、验收、交接
 ├── pages/                    # 只保留 index 首页
 ├── pages-template/vk/        # vk 模板：demo、docs、login、closeAccount、error
 ├── pages-template/uvx/       # uvx-ui 示例：basic / data / feedback / form / layout / navigation / other

@@ -241,6 +241,13 @@ else
   fail '应用页面 token 门禁'
 fi
 
+echo '== 交接文件 =='
+if bash "$ROOT/.agents/tools/project/handoff.sh" check; then
+  pass '交接内容完整'
+else
+  fail '交接文件缺失或内容不完整'
+fi
+
 echo '== 云函数门禁 =='
 if bash "$ROOT/.agents/tools/cloud/check-cloud.sh"; then
   pass '云函数门禁'
