@@ -269,8 +269,12 @@ PY
     failures=0
     echo "status=${status:-未知} base=${base:-未知} head=${head_commit:-未知} dirty=${dirty}"
     if [ "$status" != "done" ] && [ -n "$base" ] && [ "$base" != "无" ] && [ -n "$head_commit" ] && [ "$base" != "$head_commit" ]; then
-      echo "WARN 交接基于 ${base}，当前 HEAD 是 ${head_commit}，确认是否需要更新" >&2
-      warnings=1
+      changed="$(git_value diff --name-only "${base}..${head_commit}")"
+      outside="$(printf '%s\n' "$changed" | grep -v '^\.agents/handoff/' | grep -v '^$' || true)"
+      if [ -n "$outside" ]; then
+        echo "WARN 交接基于 ${base}，之后有交接目录外的改动，确认是否需要更新" >&2
+        warnings=1
+      fi
     fi
     if [ "$status" = "done" ] && [ "$dirty" -gt 0 ]; then
       echo "FAIL 状态是 done，但工作区还有 ${dirty} 个改动" >&2

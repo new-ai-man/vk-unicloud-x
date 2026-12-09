@@ -120,7 +120,9 @@ npm run handoff:stale              # 对比 base_commit / HEAD / 工作区
 npm run handoff:archive -- <slug>  # 归档当前交接并生成空交接
 ```
 
-交接只保留一个活跃文件，写清目标/非目标、当前状态、验证结果、最多 3 条下一步和“不要重试”的坑；历史放 `.agents/handoff/archive/`。`npm test` 会跑结构校验，`stale` 用于人工判断交接是否过期。
+交接只保留一个活跃文件，写清目标/非目标、当前状态、验证结果、最多 3 条下一步和“不要重试”的坑；历史放 `.agents/handoff/archive/`。推荐顺序：先提交工作，再用新提交的 hash 写交接并单独提交，最后一次 push；`stale` 只对 `.agents/handoff/` 之外的后续改动提示。
+
+`npm test` 会跑结构校验，`stale` 用于人工判断交接是否过期。
 
 ## 目录
 
