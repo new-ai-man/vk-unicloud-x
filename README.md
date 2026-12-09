@@ -145,7 +145,7 @@ npm run pages:demo     # 注册演示页 + 78 个官方示例
 npm run pages:app      # 回到干净项目（代码仍在磁盘，只是不注册）
 ```
 
-`pages-template/vk/demo` 是自写的导览、请求、Pinia、组件、反馈、设计系统示例；`pages-template/vk/docs` 是站点文档与组件 Gallery；78 个 uvx 示例既是组件文档的“实时示例”落点，也可以在 H5 直达。
+`pages-template/vk/demo/index` 是演示中心：顶部按「组件 / 区块 / 模板」三类切换，卡片网格展示，每张卡片进入具体演示；宽屏进入 `detail` 三栏详情（左菜单 / 中间说明 / 右侧 iframe 预览），窄屏直接打开演示页。`pages-template/vk/docs` 保留指南与组件文档；78 个 uvx 示例是组件演示的落点。
 
 新建项目默认就是干净项目；需要演示时加 `--demo`：
 

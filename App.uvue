@@ -22,6 +22,19 @@
   // #endif
 
   onLaunch((options) => {
+    // #ifdef H5
+    // 演示详情页的 iframe 预览使用 embed=1，隐藏 uvx 页面的 H5 原生导航，只保留手机外壳。
+    try {
+      if (window.location.href.indexOf('embed=1') > -1) {
+        document.documentElement.classList.add('demo-embed');
+        document.body.classList.add('demo-embed');
+        const style = document.createElement('style');
+        style.textContent = 'uni-page-head{display:none!important;}uni-page-body{background-color:var(--color-surface)!important;}body::-webkit-scrollbar,uni-page-body::-webkit-scrollbar{display:none!important;}html,body{scrollbar-width:none;}';
+        document.head.appendChild(style);
+      }
+    } catch (e) {}
+    // #endif
+
     initAppLocale();
     initThemeMode();
     initWindowSize();

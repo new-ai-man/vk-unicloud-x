@@ -1,40 +1,75 @@
 <template>
   <view class="demo-page" :class="[themeClass, windowClass]">
-    <web-header section="demo" />
+    <web-header section="demo" :show-back="false" />
     <scroll-view class="demo-scroll" direction="vertical">
       <view class="demo-content">
-        <view class="hub-topline">
-          <view class="hub-tag"><text class="hub-tag-text">{{ t('demo.title') }}</text></view>
-          <view class="hub-exit" hover-class="hub-exit-hover" @click="exitDemo">
-            <text class="hub-exit-text">{{ t('demo.exit') }}</text>
-          </view>
-        </view>
+        <text class="demo-kicker">COMPONENTS / BLOCKS / TEMPLATES</text>
+        <text class="demo-title">{{ t('demo.center.title') }}</text>
+        <text class="demo-lede">{{ t('demo.center.lede') }}</text>
 
-        <text class="hub-title">{{ t('demo.hub.title') }}</text>
-        <text class="hub-lede">{{ t('demo.lede') }}</text>
-        <text class="hub-status">{{ loginText }}</text>
-
-        <view class="hub-list" :class="{ 'hub-list-wide': isWideScreen }">
+        <view class="demo-tabs">
           <view
-            v-for="item in examples"
-            :key="item.path"
-            class="hub-row"
-            hover-class="hub-row-hover"
-            @click="openExample(item.path)"
+            v-for="type in types"
+            :key="type.id"
+            class="demo-tab"
+            :class="{ 'demo-tab-active': activeType === type.id }"
+            hover-class="demo-tab-hover"
+            @click="selectType(type.id)"
           >
-            <text class="hub-index">{{ item.number }}</text>
-            <view class="hub-row-copy">
-              <view class="hub-row-title-line">
-                <text class="hub-row-title">{{ t(item.titleKey) }}</text>
-                <text v-if="item.tagKey" class="hub-row-tag">{{ t(item.tagKey) }}</text>
-              </view>
-              <text class="hub-row-desc">{{ t(item.descKey) }}</text>
-            </view>
-            <text class="hub-row-arrow">›</text>
+            <text class="demo-tab-text">{{ t(type.labelKey) }}</text>
+            <text class="demo-tab-count">{{ counts[type.id] }}</text>
           </view>
         </view>
 
-        <text class="hub-footnote">{{ t('demo.removeHint') }}</text>
+        <view class="demo-toolbar">
+          <input
+            v-model="keyword"
+            class="demo-search"
+            placeholder-class="demo-search-placeholder"
+            :placeholder="t('demo.center.search')"
+          />
+        </view>
+
+        <view class="demo-chips">
+          <view
+            class="demo-chip"
+            :class="{ 'demo-chip-active': activeCategory === 'all' }"
+            hover-class="demo-chip-hover"
+            @click="activeCategory = 'all'"
+          >
+            <text class="demo-chip-text">{{ t('components.all') }}</text>
+          </view>
+          <view
+            v-for="category in categories"
+            :key="category.id"
+            class="demo-chip"
+            :class="{ 'demo-chip-active': activeCategory === category.id }"
+            hover-class="demo-chip-hover"
+            @click="activeCategory = category.id"
+          >
+            <text class="demo-chip-text">{{ t('category.' + category.id) }}</text>
+          </view>
+        </view>
+
+        <view v-if="filtered.length" class="demo-grid">
+          <view
+            v-for="item in filtered"
+            :key="item.type + '-' + item.slug"
+            class="demo-card"
+            hover-class="demo-card-hover"
+            @click="openItem(item)"
+          >
+            <text class="demo-card-title">{{ localize(item.title) }}</text>
+            <text class="demo-card-category">{{ t('category.' + item.category) }}</text>
+            <text class="demo-card-arrow">›</text>
+          </view>
+        </view>
+
+        <view v-else class="demo-empty">
+          <text class="demo-empty-text">{{ t('demo.center.empty') }}</text>
+        </view>
+
+        <site-footer />
       </view>
     </scroll-view>
   </view>
@@ -42,196 +77,290 @@
 
 <script setup>
   import { computed, ref } from 'vue';
-  import { onShow } from '@dcloudio/uni-app';
+  import { onLoad } from '@dcloudio/uni-app';
   import { useI18n } from 'vue-i18n';
-  import vk from '@/uni_modules/vk-unicloud';
   import { useTheme } from '@/common/theme';
   import { usePageWindowSize, useWindowSize } from '@/common/layout';
+  import { DEMO_TYPES, DEMO_ITEMS, DEMO_CATEGORIES, localizeDemo } from '@/common/demo/catalog.js';
 
   const { themeClass } = useTheme();
-  const { t } = useI18n();
-  const { isWideScreen, windowClass } = useWindowSize();
+  const { windowClass, isContentWide } = useWindowSize();
   usePageWindowSize();
+  const { t, locale } = useI18n();
 
-  const isLogin = ref(false);
-  const userInfo = computed(() => vk.getVuex('$user.userInfo', {}));
-  const loginText = computed(() => {
-    if (!isLogin.value) return t('demo.status.guest');
-    if (vk.pubfn.isNotNull(userInfo.value.nickname)) return t('demo.status.loggedIn', { name: userInfo.value.nickname });
-    if (vk.pubfn.isNotNull(userInfo.value.username)) return t('demo.status.loggedIn', { name: userInfo.value.username });
-    return t('demo.status.loggedInShort');
+  const types = DEMO_TYPES;
+  const activeType = ref('component');
+  const activeCategory = ref('all');
+  const keyword = ref('');
+
+  const counts = computed(() => {
+    const map = {};
+    for (const type of types) {
+      map[type.id] = DEMO_ITEMS.filter((item) => item.type === type.id).length;
+    }
+    return map;
   });
 
-  const examples = [
-    { number: '01', titleKey: 'demo.item.request.title', descKey: 'demo.item.request.desc', path: '/pages-template/vk/demo/request/request' },
-    { number: '02', titleKey: 'demo.item.pinia.title', descKey: 'demo.item.pinia.desc', path: '/pages-template/vk/demo/pinia/pinia' },
-    { number: '03', titleKey: 'demo.item.component.title', descKey: 'demo.item.component.desc', path: '/pages-template/vk/demo/component/component' },
-    { number: '04', titleKey: 'demo.item.login.title', descKey: 'demo.item.login.desc', tagKey: 'tag.realPage', path: '/pages-template/vk/login/index/index' },
-    { number: '05', titleKey: 'demo.item.feedback.title', descKey: 'demo.item.feedback.desc', tagKey: 'tag.cloud', path: '/pages-template/vk/demo/feedback/feedback' },
-    { number: '06', titleKey: 'demo.item.design.title', descKey: 'demo.item.design.desc', path: '/pages-template/vk/demo/design/design' },
-    { number: '07', titleKey: 'demo.item.closeAccount.title', descKey: 'demo.item.closeAccount.desc', tagKey: 'tag.advanced', path: '/pages-template/vk/closeAccount/closeAccount' },
-  ];
+  const categories = computed(() => (DEMO_CATEGORIES[activeType.value] || []).filter((item) => item.count > 0));
 
-  onShow(() => {
-    isLogin.value = vk.checkToken();
+  const filtered = computed(() => {
+    const query = keyword.value.trim().toLowerCase();
+    return DEMO_ITEMS.filter((item) => {
+      if (item.type !== activeType.value) return false;
+      if (activeCategory.value !== 'all' && item.category !== activeCategory.value) return false;
+      if (!query) return true;
+      const text = `${localizeDemo(item.title, locale.value)} ${localizeDemo(item.description, locale.value)} ${item.slug}`;
+      return text.toLowerCase().indexOf(query) > -1;
+    });
   });
 
-  function openExample(path) {
-    vk.navigateTo(path);
+  function localize(record) {
+    return localizeDemo(record, locale.value);
   }
 
-  function exitDemo() {
-    vk.redirectTo('/pages/index/index');
+  function selectType(id) {
+    if (activeType.value === id) return;
+    activeType.value = id;
+    activeCategory.value = 'all';
+    keyword.value = '';
   }
+
+  function openItem(item) {
+    if (isContentWide.value) {
+      uni.navigateTo({ url: `/pages-template/vk/demo/detail?type=${item.type}&slug=${item.slug}` });
+      return;
+    }
+    const path = item.demo.startsWith('/') ? item.demo : `/${item.demo}`;
+    uni.navigateTo({ url: path });
+  }
+
+  onLoad((options) => {
+    if (options && options.type && DEMO_TYPES.some((item) => item.id === options.type)) {
+      activeType.value = options.type;
+    }
+  });
 </script>
 
 <style>
-  @import '../common/demo.css';
+  .demo-page {
+    flex: 1;
+    height: 100%;
+    background-color: var(--color-surface);
+  }
 
-  .hub-topline {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 24px;
+  .demo-scroll {
+    flex: 1;
   }
-  .hub-tag {
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    background-color: var(--color-ink);
+
+  .demo-content {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 48px 24px 0;
+    box-sizing: border-box;
   }
-  .hub-tag-text {
+
+  .demo-kicker {
+    font-family: var(--font-mono);
     font-size: 12px;
-    font-weight: bold;
     letter-spacing: 2px;
-    color: var(--color-on-accent);
-  }
-  .hub-exit {
-    padding: 6px 0;
-  }
-  .hub-exit-hover {
-    opacity: 0.55;
-  }
-  .hub-exit-text {
-    font-size: 14px;
     color: var(--color-muted);
+    margin-bottom: 14px;
   }
-  .hub-title {
-    font-size: 30px;
+
+  .demo-title {
+    font-size: 34px;
+    line-height: 44px;
     font-weight: bold;
-    line-height: 40px;
     color: var(--color-ink);
-    margin-bottom: 8px;
   }
-  .hub-lede {
+
+  .demo-lede {
+    display: block;
+    max-width: 680px;
+    margin-top: 6px;
+    margin-bottom: 24px;
     font-size: 15px;
-    line-height: 23px;
+    line-height: 24px;
     color: var(--color-muted);
-    margin-bottom: 6px;
   }
-  .hub-status {
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--color-muted);
-    margin-bottom: 20px;
-  }
-  .hub-list {
-    border-top-width: 1px;
-    border-top-style: solid;
-    border-top-color: var(--color-border);
-  }
-  .hub-row {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 16px 2px;
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-color: var(--color-border);
-  }
-  .hub-row-hover {
-    background-color: var(--color-soft);
-  }
-  .hub-list-wide {
+
+  .demo-tabs {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: space-between;
-    border-top-width: 0;
+    margin-bottom: 18px;
   }
-  .hub-list-wide .hub-row {
-    width: calc(50% - 8px);
-    box-sizing: border-box;
-    padding: 16px;
-    margin-bottom: 16px;
-    border-top-width: 1px;
-    border-top-style: solid;
-    border-top-color: var(--color-border);
-    border-left-width: 1px;
-    border-left-style: solid;
-    border-left-color: var(--color-border);
-    border-right-width: 1px;
-    border-right-style: solid;
-    border-right-color: var(--color-border);
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-color: var(--color-border);
-    border-radius: var(--radius-md);
+
+  .demo-tab {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 14px;
+    margin: 0 8px 8px 0;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    cursor: pointer;
   }
-  .hub-index {
-    width: 38px;
-    flex-shrink: 0;
+
+  .demo-tab-active {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+  }
+
+  .demo-tab-hover {
+    opacity: 0.72;
+  }
+
+  .demo-tab-text {
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+
+  .demo-tab-active .demo-tab-text {
+    color: var(--color-on-accent);
+    font-weight: bold;
+  }
+
+  .demo-tab-count {
+    margin-left: 6px;
     font-family: var(--font-mono);
     font-size: 12px;
     color: var(--color-muted);
   }
-  .hub-row-copy {
-    flex: 1;
-    min-width: 0;
+
+  .demo-tab-active .demo-tab-count {
+    color: var(--color-on-accent);
   }
-  .hub-row-title-line {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: 3px;
+
+  .demo-toolbar {
+    margin-bottom: 12px;
   }
-  .hub-row-title {
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--color-ink);
-    margin-right: 8px;
-  }
-  .hub-row-tag {
-    font-size: 12px;
-    color: var(--color-muted);
-    padding: 2px 6px;
+
+  .demo-search {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
     border-radius: var(--radius-sm);
-    background-color: var(--color-subtle);
+    background-color: var(--color-surface);
+    font-size: 14px;
+    color: var(--color-ink);
   }
-  .hub-row-desc {
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--color-muted);
-  }
-  .hub-row-arrow {
-    margin-left: 14px;
-    font-size: 22px;
-    color: var(--color-muted);
-  }
-  .hub-footnote {
-    display: block;
-    margin-top: 24px;
-    font-size: 12px;
-    line-height: 20px;
+
+  .demo-search-placeholder {
     color: var(--color-muted);
   }
 
-  .is-wide .demo-content {
-    max-width: 1120px;
-    padding: 40px 32px 56px;
+  .demo-chips {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
   }
-  .is-wide .hub-title {
-    font-size: 40px;
-    line-height: 52px;
+
+  .demo-chip {
+    padding: 5px 10px;
+    margin: 0 6px 6px 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .demo-chip-active {
+    background-color: var(--color-soft);
+  }
+
+  .demo-chip-hover {
+    opacity: 0.65;
+  }
+
+  .demo-chip-text {
+    font-size: 13px;
+    color: var(--color-muted-strong);
+  }
+
+  .demo-chip-active .demo-chip-text {
+    color: var(--color-ink);
+    font-weight: bold;
+  }
+
+  .demo-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .demo-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+
+  .demo-card-hover {
+    border-color: var(--color-muted);
+    background-color: var(--color-soft);
+  }
+
+  .demo-card-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .demo-card-category {
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .demo-card-arrow {
+    margin-left: 10px;
+    font-size: 16px;
+    color: var(--color-muted);
+  }
+
+  .demo-empty {
+    padding: 48px 0;
+    align-items: center;
+  }
+
+  .demo-empty-text {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  .demo-page.is-wide .demo-card {
+    width: calc(50% - 8px);
+  }
+
+  .demo-page.is-content .demo-card {
+    width: calc(33.333% - 11px);
+  }
+
+  .demo-page.is-content-wide .demo-card {
+    width: calc(25% - 12px);
+  }
+
+  .demo-page.is-wide .demo-content {
+    padding: 56px 32px 0;
   }
 </style>

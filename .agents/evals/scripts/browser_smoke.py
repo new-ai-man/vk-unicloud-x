@@ -312,7 +312,7 @@ def run() -> int:
 
         # 演示区：入口、说明与请求页结果区
         cdp.navigate(HUB_URL)
-        cdp.wait_text("演示示例")
+        cdp.wait_text("演示中心")
         cdp.wait_text("请求调用")
         cdp.wait_text("退出演示")
         log("PASS 演示区渲染")
@@ -431,7 +431,7 @@ def run() -> int:
         set_viewport(cdp, 1440, 900)
         wide_pages = [
             (HOME_URL, "uni-app x 全栈模板", ".home-content", 1121),
-            (HUB_URL, "演示示例", ".demo-content", 1121),
+            (HUB_URL, "演示中心", ".demo-content", 1121),
             (REQUEST_URL, "本次请求", ".demo-content", 1121),
             (COMPONENT_URL, "星级评分组件", ".demo-content", 1121),
             (FEEDBACK_URL, "说说你的想法", ".feedback-content", 1121),
@@ -487,7 +487,7 @@ def run() -> int:
         set_viewport(cdp, 375, 812)
         for url, text in [
             (HOME_URL, "uni-app x 全栈模板"),
-            (HUB_URL, "演示示例"),
+            (HUB_URL, "演示中心"),
             (REQUEST_URL, "本次请求"),
             (COMPONENT_URL, "星级评分组件"),
             (FEEDBACK_URL, "说说你的想法"),

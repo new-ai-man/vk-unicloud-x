@@ -8,8 +8,9 @@ page {
 }
 
 /* #ifdef WEB */
-/* Web 端使用 components/web-header，小程序保留原生导航栏 */
-:global(uni-page-head) {
+/* 自定义导航页面统一用 components/web-header；
+   uvx 示例页使用原生导航栏，保留 H5 的标题和返回按钮。 */
+.demo-embed uni-page-head {
   display: none !important;
 }
 
@@ -26,6 +27,30 @@ button,
 view,
 text {
   touch-action: manipulation;
+}
+
+/* 细滚动条：宽屏内容区和侧栏统一使用 6px 细条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background-color: var(--color-border);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-muted);
+}
+
+uni-scroll-view {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
 }
 /* #endif */
 

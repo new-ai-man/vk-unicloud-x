@@ -13,6 +13,9 @@ page {
   --color-accent: #111111;
   --color-on-accent: #ffffff;
   --color-accent-soft: #f0f0f0;
+  --shadow-device: 0 24px 64px rgba(0, 0, 0, 0.32);
+  --radius-device: 46px;
+  --radius-device-screen: 34px;
 
   --text-meta: 12px;
   --text-caption: 13px;

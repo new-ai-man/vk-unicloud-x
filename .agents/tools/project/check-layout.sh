@@ -125,11 +125,27 @@ for path in page_files:
             'App 端 onResize 不会同步布局'
         )
 
+# 5) uvx-page 在 H5 是普通 view，必须允许内容撑开页面；
+#    否则 uni-view 默认 overflow:hidden 会把超过一屏的内容直接裁掉，页面无法滚动。
+uvx_page = root / 'uni_modules/uvx-ui/components/uvx-page/uvx-page.uvue'
+if uvx_page.is_file():
+    try:
+        uvx_content = uvx_page.read_text(encoding='utf-8')
+    except UnicodeDecodeError:
+        uvx_content = ''
+    for needle, note in (
+        ('overflow: visible', 'H5 内容溢出被裁切'),
+        ('flex-shrink: 0', 'H5 页面被 flex 压回一屏'),
+        ('min-height: calc(100vh - 44px)', 'H5 页面最小高度缺失'),
+    ):
+        if needle not in uvx_content:
+            errors.append(f'{uvx_page}: 缺少 {needle}（{note}）')
+
 if errors:
     for message in errors:
         print(f'  - {message}')
     raise SystemExit(1)
-print(f'扫描 {len(set(scan_files))} 个文件，断点/尺寸读取/rpx 用法符合规范')
+print(f'扫描 {len(set(scan_files))} 个文件，断点/尺寸读取/rpx/滚动用法符合规范')
 PY
 then pass '应用页面响应式规则'; else fail '应用页面响应式规则'; fi
 

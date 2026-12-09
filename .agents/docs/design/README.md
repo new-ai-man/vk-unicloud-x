@@ -94,7 +94,7 @@ bash .agents/tools/project/create.sh ../my-app --design warm-service
 </script>
 ```
 
-`pages.json` 的 `globalStyle.navigationStyle` 已是 `custom`，新页面必须放 `web-header`，不要再依赖原生导航栏。演示区页面用 `section="demo"`，登录相关用 `section="auth"`。
+`pages.json` 的 `globalStyle.navigationStyle` 已是 `custom`，新页面必须放 `web-header`，不要再依赖原生导航栏。演示区页面用 `section="demo"`，登录相关用 `section="auth"`。uvx 官方示例页例外：显式设置 `navigationStyle: default`，保留 H5 / App 原生返回按钮。
 
 ## 5. 只引用语义 token
 
@@ -277,6 +277,12 @@ usePageWindowSize(); // 页面级调用，处理 App 旋转和分屏
 - 表单/登录：最大宽度 420–640，居中。
 - 演示目录：宽屏双列卡片，窄屏单列清单。
 - 文档页：`wide` 起左侧目录，`content-wide` 起再加右侧 TOC；窄屏用抽屉目录，组件示例跳转到 uvx demo 页。
+
+滚动规则：
+
+- H5 页面高度 `100%` 时，页面根节点不要写 `overflow: hidden`，否则超过一屏的内容会被直接裁掉。
+- 应用页面用 `scroll-view` 承载长内容；`uvx-page` 的 H5 分支必须保持 `overflow: visible` + `flex-shrink: 0`，让内容撑开页面。
+- 提交前跑 `bash .agents/tools/project/check-layout.sh`，它会检查 `uvx-page` 的滚动保护。
 
 交互与密度：
 

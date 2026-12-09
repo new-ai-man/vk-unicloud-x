@@ -59,6 +59,33 @@ defineOptions({ name: 'uvx-page', options: { virtualHost: true } });
 const theme = computed(() : string => isDark.value ? 'uvx-dark' : 'uvx-light');
 
 /**
+ * H5 原生导航栏跟随 uvx 明暗模式
+ */
+function syncNavigationBar() {
+	// #ifdef H5
+	try {
+		const bg = isDark.value ? '#0a0a0a' : '#ffffff';
+		const styleId = 'uvx-page-background';
+		let style = document.getElementById(styleId);
+		if (style == null) {
+			const created = document.createElement('style');
+			created.id = styleId;
+			document.head.appendChild(created);
+			style = created;
+		}
+		style.textContent = 'body,uni-page-wrapper,uni-page-body{background-color:' + bg + '!important;}';
+		uni.setNavigationBarColor({
+			frontColor: isDark.value ? '#ffffff' : '#000000',
+			backgroundColor: bg
+		});
+	} catch (e) {}
+	// #endif
+}
+
+onMounted(syncNavigationBar);
+watch(isDark, syncNavigationBar);
+
+/**
  * 属性
  */
 const props = withDefaults(defineProps<Props>(), {
@@ -136,6 +163,9 @@ defineExpose({ toast });
 	// #endif
 	/* #ifdef WEB */
 	min-height: calc(100vh - 44px);
+	height: auto;
+	flex-shrink: 0;
+	overflow: visible;
 	/* #endif */
 	/* #ifdef MP */
 	min-height: 100vh;

@@ -1,10 +1,36 @@
 <template>
-  <view class="web-header-wrap" :class="windowClass">
+  <view v-if="!embed" class="web-header-wrap" :class="windowClass">
     <view class="web-header" :style="{ paddingTop: statusBarHeight + 'px' }">
       <view class="web-header-inner">
-        <view class="web-brand" hover-class="web-brand-hover" @click="goHome">
-          <image class="web-brand-logo" src="@/static/logo.png" mode="aspectFit" />
-          <text class="web-brand-name">{{ t('brand.name') }}</text>
+        <view class="web-header-left">
+          <view class="web-brand" hover-class="web-brand-hover" @click="goHome">
+            <image class="web-brand-logo" src="@/static/logo.png" mode="aspectFit" />
+            <text class="web-brand-name">{{ t('brand.name') }}</text>
+          </view>
+
+          <view v-if="showBackButton" class="web-back" hover-class="web-back-hover" @click="goBack">
+            <text class="web-back-arrow">‹</text>
+            <text class="web-back-text">{{ t('action.back') }}</text>
+          </view>
+        </view>
+
+        <view v-if="isWide" class="web-header-center">
+          <view
+            class="web-center-link"
+            :class="{ 'web-center-link-active': section === 'home' }"
+            hover-class="web-center-link-hover"
+            @click="goHome"
+          >
+            <text class="web-center-text">{{ t('nav.home') }}</text>
+          </view>
+          <view
+            class="web-center-link"
+            :class="{ 'web-center-link-active': section === 'demo' }"
+            hover-class="web-center-link-hover"
+            @click="goDemoCenter"
+          >
+            <text class="web-center-text">{{ t('demo.center.title') }}</text>
+          </view>
         </view>
 
         <view class="web-actions">
@@ -21,7 +47,7 @@
 </template>
 
 <script setup>
-  import { onMounted, ref } from 'vue';
+  import { computed, onMounted, ref } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { useWindowSize } from '@/common/layout';
 
@@ -30,11 +56,23 @@
       type: String,
       default: '',
     },
+    showBack: {
+      type: Boolean,
+      default: true,
+    },
   });
 
   const { t } = useI18n();
-  const { windowClass } = useWindowSize();
+  const { isWideScreen: isWide, windowClass } = useWindowSize();
   const statusBarHeight = ref(0);
+  const embed = ref(false);
+  const showBackButton = computed(() => props.showBack && props.section !== 'home' && !isWide.value && !embed.value);
+
+  // #ifdef H5
+  try {
+    embed.value = window.location.href.indexOf('embed=1') > -1;
+  } catch (e) {}
+  // #endif
 
   onMounted(() => {
     try {
@@ -48,6 +86,28 @@
   function goHome() {
     if (props.section === 'home') return;
     uni.reLaunch({ url: '/pages/index/index' });
+  }
+
+  function goDemoCenter() {
+    const pages = getCurrentPages();
+    const current = pages.length ? pages[pages.length - 1] : null;
+    if (current && current.route === 'pages-template/vk/demo/index/index') return;
+    uni.reLaunch({ url: '/pages-template/vk/demo/index/index' });
+  }
+
+  function goBack() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      uni.navigateBack();
+      return;
+    }
+    let fallback = '/pages/index/index';
+    if (props.section === 'demo') {
+      fallback = '/pages-template/vk/demo/index/index';
+    } else if (props.section === 'docs' || props.section === 'components') {
+      fallback = '/pages-template/vk/docs/index';
+    }
+    uni.reLaunch({ url: fallback });
   }
 </script>
 
@@ -67,6 +127,7 @@
   }
 
   .web-header-inner {
+    position: relative;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -76,6 +137,69 @@
     margin: 0 auto;
     padding: 0 24px;
     box-sizing: border-box;
+  }
+
+  .web-header-left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .web-back {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 0;
+    margin-left: 12px;
+    cursor: pointer;
+  }
+
+  .web-back-hover {
+    opacity: 0.6;
+  }
+
+  .web-back-arrow {
+    font-size: 20px;
+    line-height: 20px;
+    color: var(--color-muted-strong);
+  }
+
+  .web-back-text {
+    margin-left: 2px;
+    font-size: 13px;
+    color: var(--color-muted-strong);
+  }
+
+  .web-header-center {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    transform: translateX(-50%);
+  }
+
+  .web-center-link {
+    padding: 6px 10px;
+    margin: 0 4px;
+    cursor: pointer;
+  }
+
+  .web-center-link-hover {
+    opacity: 0.65;
+  }
+
+  .web-center-text {
+    font-size: 14px;
+    color: var(--color-muted-strong);
+  }
+
+  .web-center-link-active .web-center-text {
+    color: var(--color-ink);
+    font-weight: bold;
   }
 
   .web-brand {
@@ -119,6 +243,10 @@
 
   .is-header-compact .web-brand-name {
     font-size: 14px;
+  }
+
+  .is-header-compact .web-back-text {
+    display: none;
   }
 
   .is-wide .web-header-inner {

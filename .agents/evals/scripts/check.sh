@@ -75,6 +75,7 @@ fi
 if [ "$DEMO_PRESENT" = 1 ]; then
   echo '== 场景 01 页面 =='
   check_file pages-template/vk/demo/index/index.uvue
+  check_file pages-template/vk/demo/detail.uvue
   check_file pages-template/vk/docs/index.uvue
   check_file pages-template/vk/docs/detail.uvue
   check_file pages-template/vk/docs/components.uvue
@@ -112,7 +113,9 @@ PY
   check_contains pages-template/vk/demo/feedback/feedback.uvue 'client/feedback.pub_list' '列表接口'
   check_contains pages-template/vk/demo/feedback/feedback.uvue 'vk.callFunction' 'vk 调用'
   check_contains pages-template/vk/demo/feedback/feedback.uvue '<script setup>' 'script setup'
-  check_contains pages-template/vk/demo/index/index.uvue 'demo.exit' '演示退出入口'
+  check_contains pages-template/vk/demo/index/index.uvue 'demo.center.title' '演示中心标题'
+  check_contains pages-template/vk/demo/index/index.uvue 'demo-tabs' '演示分类 Tab'
+  check_contains pages-template/vk/demo/detail.uvue 'demo-preview-host' '宽屏预览容器'
   check_contains pages-template/vk/demo/request/request.uvue '本次请求' '请求结果区'
 
   echo '== 主题系统 =='
@@ -142,6 +145,7 @@ PY
     pages-template/vk/docs/components.uvue \
     pages-template/vk/docs/search.uvue \
     pages-template/vk/demo/index/index.uvue \
+    pages-template/vk/demo/detail.uvue \
     pages-template/vk/demo/request/request.uvue \
     pages-template/vk/demo/pinia/pinia.uvue \
     pages-template/vk/demo/pinia/sync.uvue \
@@ -154,7 +158,7 @@ PY
     pages-template/vk/closeAccount/closeAccount.uvue; do
     check_contains "$file" '<web-header' 'Web 导航栏挂载'
   done
-  check_contains common/css/app.css ':global(uni-page-head)' 'H5 原生导航隐藏'
+  check_contains components/web-header/web-header.uvue 'navigateBack' 'Web 返回上一页'
 else
   warn 'pages-template/vk/demo 不存在（--no-demo），跳过页面场景'
 fi
@@ -210,7 +214,7 @@ import json
 from pathlib import Path
 
 pages = json.loads(Path('pages.json').read_text(encoding='utf-8'))
-expected = {'index/index', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'design/design'}
+expected = {'index/index', 'detail', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'design/design'}
 roots = {p.get('root'): {x.get('path') for x in p.get('pages', [])} for p in pages.get('subPackages', [])}
 missing = expected - roots.get('pages-template/vk/demo', set())
 if missing:

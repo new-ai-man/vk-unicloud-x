@@ -102,7 +102,13 @@
         {
           "path": "index/index",
           "style": {
-            "navigationBarTitleText": "演示 · 演示区"
+            "navigationBarTitleText": "演示中心"
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationBarTitleText": "演示详情"
           }
         },
         {
