@@ -82,6 +82,7 @@ LOGIN_URL = BASE_URL + "/#/pages-template/templates/auth/index/index"
 DETAIL_BLOCK_URL = BASE_URL + "/#/pages-template/blocks/detail?slug=request-form"
 DETAIL_TEMPLATE_URL = BASE_URL + "/#/pages-template/templates/detail?slug=login"
 DOC_DETAIL_URL = BASE_URL + "/#/pages-template/docs/detail?slug=guide-install"
+DOC_COMPONENT_URL = BASE_URL + "/#/pages-template/docs/detail?slug=button"
 
 
 def current_route(cdp: CDP) -> str:
@@ -159,9 +160,13 @@ class CDP:
             time.sleep(0.3)
         raise AssertionError(f"页面未出现: {text}；当前文本: {body[:300]!r}")
 
-    def navigate(self, url: str) -> None:
+    def navigate(self, url: str, force_reload: bool = False) -> None:
         self.send("Page.navigate", {"url": url})
         time.sleep(0.8)
+        if force_reload:
+            # 同一路由仅 query 变化时 H5 不会重新触发 onLoad，需要整页刷新。
+            self.send("Page.reload", {})
+            time.sleep(1.2)
 
     def close(self) -> None:
         try:
@@ -210,6 +215,10 @@ def assert_web_header(cdp: CDP, label: str, expect_active: bool = True) -> None:
         " return el ? getComputedStyle(el).display : 'none'; })()"
     )
     assert_true(display == "none", f"{label}: 原生导航栏未隐藏 ({display})")
+    assert_true(
+        cdp.eval("document.querySelectorAll('.web-back').length") == 0,
+        f"{label}: 顶部导航仍显示返回按钮",
+    )
     box = rect(cdp, ".web-header")
     assert_true(box is not None, f"{label}: 缺少 Web 导航栏")
     assert_true(abs(box["top"]) <= 1, f"{label}: Web 导航栏未贴顶 ({box})")
@@ -331,10 +340,17 @@ def run() -> int:
             cdp.eval("document.querySelectorAll('.demo-card-cover').length") > 0,
             "组件卡片没有预览图",
         )
-        assert_true(
-            cdp.eval("[...document.querySelectorAll('.demo-card-cover img')].filter((img) => img.naturalWidth > 0).length") > 10,
-            "组件卡片预览图未真正加载",
-        )
+        deadline = time.time() + 25
+        loaded = 0
+        while time.time() < deadline:
+            loaded = cdp.eval(
+                "[...document.querySelectorAll('.demo-card-cover img')]"
+                ".filter((img) => img.naturalWidth > 0).length"
+            ) or 0
+            if loaded > 10:
+                break
+            time.sleep(0.5)
+        assert_true(loaded > 10, f"组件卡片预览图未真正加载（已加载 {loaded} 张）")
         cdp.navigate(BLOCKS_URL)
         cdp.wait_text("请求调用")
         cdp.navigate(TEMPLATES_URL)
@@ -483,7 +499,7 @@ def run() -> int:
         cdp.wait_text("安装")
         assert_true(cdp.eval("!!document.querySelector('.split-side .doc-sidebar')"), "文档详情缺少左侧目录")
         assert_true(cdp.eval("!!document.querySelector('.doc-toc-side')"), "文档详情缺少右侧大纲")
-        assert_true(cdp.eval("!document.querySelector('.doc-mobile-bar')"), "宽屏文档详情仍显示目录按钮")
+        assert_true(cdp.eval("!document.querySelector('.doc-fab')"), "宽屏文档详情仍显示悬浮球")
         assert_true(cdp.eval("!document.querySelector('.doc-desc')"), "文档详情重复渲染描述")
         assert_true(
             cdp.eval("getComputedStyle(document.querySelector('.doc-eyebrow')).fontSize") == "14px",
@@ -527,6 +543,20 @@ def run() -> int:
         )
         log("PASS 文档详情三栏布局")
 
+        cdp.navigate(DOC_COMPONENT_URL, force_reload=True)
+        cdp.wait_text("Button 按钮")
+        deadline = time.time() + 10
+        while time.time() < deadline and not cdp.eval("!!document.querySelector('.split-aside .demo-preview')"):
+            time.sleep(0.3)
+        assert_true(cdp.eval("!!document.querySelector('.split-aside .demo-preview')"), "宽屏组件文档缺少右侧实时预览")
+        assert_true(cdp.eval("!!document.querySelector('.doc-breadcrumb')"), "宽屏组件文档缺少面包屑")
+        assert_true(
+            cdp.eval("document.querySelectorAll('.doc-demo').length") == 0,
+            "宽屏组件文档仍显示打开示例卡片",
+        )
+        assert_true(cdp.eval("!document.querySelector('.doc-fab')"), "宽屏组件文档仍显示悬浮球")
+        log("PASS 1440 组件文档面包屑/无重复示例卡片")
+
         cdp.navigate(HUB_URL)
         cdp.wait_text("组件")
         assert_true(
@@ -538,7 +568,6 @@ def run() -> int:
             ".find((card) => card.innerText.includes('Button')).click(); 'ok'"
         )
         cdp.wait_text("Button 按钮")
-        cdp.wait_text("打开示例")
         assert_true(
             "/pages-template/docs/detail?slug=button" in current_route(cdp),
             "组件卡片未进入文档详情",
@@ -629,6 +658,129 @@ def run() -> int:
             assert_no_horizontal_overflow(cdp, f"375 {url}")
             assert_web_header(cdp, f"375 {url}", expect_active=False)
         log("PASS 375 移动端无横向溢出")
+
+        # 移动端组件文档：不显示三栏和手机壳预览，直接展示正文
+        cdp.navigate(DOC_COMPONENT_URL)
+        cdp.wait_text("Button 按钮")
+        assert_true(
+            cdp.eval("document.querySelectorAll('.split-aside').length") == 0,
+            "375 组件文档不应显示右侧预览栏",
+        )
+        assert_true(cdp.eval("!!document.querySelector('.doc-article')"), "375 组件文档缺少正文")
+        assert_true(cdp.eval("!!document.querySelector('.doc-breadcrumb')"), "375 组件文档缺少面包屑")
+        assert_true(cdp.eval("document.querySelectorAll('.doc-fab-ball').length == 1"), "375 组件文档悬浮球不是单个")
+        assert_true(cdp.eval("!!document.querySelector('.doc-demo')"), "375 组件文档缺少打开示例卡片")
+        assert_no_horizontal_overflow(cdp, "375 组件文档")
+        log("PASS 375 组件文档直接展示正文")
+
+        scroll_js = (
+            "(() => { const el = [...document.querySelectorAll('.doc-scroll .uni-scroll-view')]"
+            ".find((e) => getComputedStyle(e).overflowY === 'auto');"
+            " return el ? el.scrollTop : -1; })()"
+        )
+        before = cdp.eval(scroll_js)
+        assert_true(before >= 0, "375 组件文档缺少可滚动容器")
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 200, "y": 620}]})
+        for y in (580, 540, 500, 460, 420):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": 200, "y": y}]})
+            time.sleep(0.05)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        time.sleep(0.8)
+        after = cdp.eval(scroll_js)
+        assert_true(after > before + 40, f"375 组件文档触摸无法滚动: {before} -> {after}")
+        cdp.eval(
+            "(() => { const el = [...document.querySelectorAll('.doc-scroll .uni-scroll-view')]"
+            ".find((e) => getComputedStyle(e).overflowY === 'auto');"
+            " if (el) el.scrollTop = 99999; })()"
+        )
+        time.sleep(0.4)
+        bottom = cdp.eval(
+            "(() => { const el = [...document.querySelectorAll('.doc-scroll .uni-scroll-view')]"
+            ".find((e) => getComputedStyle(e).overflowY === 'auto');"
+            " return el ? { top: el.scrollTop, max: el.scrollHeight - el.clientHeight } : null; })()"
+        )
+        assert_true(bottom is not None and bottom["top"] >= bottom["max"] - 2, f"375 组件文档无法滚到底: {bottom}")
+        log("PASS 375 组件文档可正常滚动")
+
+        # 悬浮球支持拖拽并吸附边缘
+        ball = cdp.eval(
+            "(() => { const el = document.querySelector('.doc-fab-ball'); if (!el) return null;"
+            " const r = el.getBoundingClientRect();"
+            " return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; })()"
+        )
+        assert_true(ball is not None, "375 组件文档缺少悬浮球")
+        cdp.send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": ball["x"], "y": ball["y"], "button": "left", "clickCount": 1})
+        cdp.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 60, "y": 480, "button": "left", "buttons": 1})
+        time.sleep(0.2)
+        cdp.send("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": 60, "y": 480, "button": "left", "clickCount": 1})
+        time.sleep(0.5)
+        assert_true(
+            "doc-fab-left" in (cdp.eval("document.querySelector('.doc-fab')?.className") or ""),
+            "悬浮球拖拽后未吸附左边缘",
+        )
+        left_ball = cdp.eval(
+            "(() => { const el = document.querySelector('.doc-fab-ball'); if (!el) return null;"
+            " const r = el.getBoundingClientRect(); return Math.round(r.x); })()"
+        )
+        assert_true(left_ball is not None and left_ball <= 16, f"悬浮球未移动到左边缘: {left_ball}")
+        log("PASS 375 悬浮球拖拽吸边")
+
+        # 悬浮球：单个球向上展开菜单，目录抽屉可用，闲置后自动隐藏
+        cdp.eval("document.querySelector('.doc-fab-ball').click(); 'ok'")
+        time.sleep(0.3)
+        if not cdp.eval("!!document.querySelector('.doc-fab-actions')"):
+            cdp.eval("document.querySelector('.doc-fab-ball').click(); 'ok'")
+            time.sleep(0.3)
+        assert_true(cdp.eval("!!document.querySelector('.doc-fab-actions')"), "悬浮球菜单未打开")
+        assert_true(
+            cdp.eval("document.querySelectorAll('.doc-fab-action').length == 2"),
+            "悬浮球菜单缺少目录/示例",
+        )
+        assert_true(
+            cdp.eval("document.querySelectorAll('.doc-fab-bars-open').length == 1"),
+            "悬浮球图标未切换为关闭态",
+        )
+        cdp.eval(
+            "[...document.querySelectorAll('.doc-fab-action')]"
+            ".find((el) => el.innerText.includes('目录')).click(); 'ok'"
+        )
+        time.sleep(0.4)
+        assert_true(cdp.eval("!!document.querySelector('.doc-mobile-overlay')"), "悬浮球目录未打开抽屉")
+        cdp.eval("document.querySelector('.doc-mobile-close').click(); 'ok'")
+        time.sleep(5.6)
+        assert_true(
+            cdp.eval("!!document.querySelector('.doc-fab-hidden-left, .doc-fab-hidden-right')"),
+            "悬浮球闲置后未自动隐藏",
+        )
+        log("PASS 375 悬浮球菜单/抽屉/自动隐藏")
+
+        # 示例页从文档入栈，返回后应回到组件文档而不是首页
+        cdp.eval("document.querySelector('.doc-fab-ball').click(); 'ok'")
+        time.sleep(0.3)
+        cdp.eval("document.querySelector('.doc-fab-ball').click(); 'ok'")
+        time.sleep(0.3)
+        cdp.eval(
+            "[...document.querySelectorAll('.doc-fab-action')]"
+            ".find((el) => el.innerText.includes('示例')).click(); 'ok'"
+        )
+        deadline = time.time() + 12
+        while time.time() < deadline and "/pages-template/components/basic/button/button" not in current_route(cdp):
+            time.sleep(0.3)
+        assert_true(
+            "/pages-template/components/basic/button/button" in current_route(cdp),
+            f"示例页未打开: {current_route(cdp)}",
+        )
+        cdp.wait_text("按钮类型")
+        cdp.eval("history.back()")
+        deadline = time.time() + 12
+        while time.time() < deadline and "/pages-template/docs/detail" not in current_route(cdp):
+            time.sleep(0.3)
+        assert_true(
+            "/pages-template/docs/detail" in current_route(cdp),
+            f"示例返回未回到组件文档: {current_route(cdp)}",
+        )
+        cdp.wait_text("Button 按钮")
+        log("PASS 375 示例页返回组件文档")
 
         # 官方 uvx 示例：H5 手机视口可直接渲染
         cdp.navigate(UVX_URL)

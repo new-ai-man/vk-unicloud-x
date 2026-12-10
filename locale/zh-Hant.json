@@ -88,6 +88,7 @@
   "docs.sidebar.title": "文檔目錄",
   "docs.toc.title": "本頁目錄",
   "docs.mobileMenu": "目錄",
+  "docs.fab.demo": "示例",
   "docs.fallback": "English documentation is being translated. The Chinese version is shown below.",
   "docs.demo.title": "即時示例",
   "docs.demo.desc": "在完整示例頁中查看這個組件的互動與樣式。",

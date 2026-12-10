@@ -88,6 +88,7 @@
   "docs.sidebar.title": "文档目录",
   "docs.toc.title": "本页目录",
   "docs.mobileMenu": "目录",
+  "docs.fab.demo": "示例",
   "docs.fallback": "English documentation is being translated. The Chinese version is shown below.",
   "docs.demo.title": "实时示例",
   "docs.demo.desc": "在完整示例页中查看这个组件的交互与样式。",

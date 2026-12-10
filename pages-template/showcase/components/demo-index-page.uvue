@@ -1,6 +1,6 @@
 <template>
   <view class="demo-index-page" :class="[themeClass, windowClass]">
-    <web-header :section="section" :show-back="false" />
+    <web-header :section="section" />
     <scroll-view class="demo-index-scroll" direction="vertical">
       <view class="demo-index-content">
         <text class="demo-index-kicker">{{ kicker }}</text>

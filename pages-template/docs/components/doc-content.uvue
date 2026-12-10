@@ -18,7 +18,7 @@
             <text v-if="item.spans.length" class="doc-p">
               <text v-for="(span, si) in item.spans" :key="si" :class="spanClass(span)" @click.stop="onSpan(span)">{{ span.text }}</text>
             </text>
-            <doc-content v-if="item.blocks.length" :blocks="item.blocks" @demo="onDemo" @link="onLink" />
+            <doc-content v-if="item.blocks.length" :blocks="item.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" />
           </view>
         </view>
       </view>
@@ -54,10 +54,10 @@
 
       <view v-else-if="block.type === 'callout'" class="doc-callout" :class="'doc-callout-' + block.kind">
         <text v-if="block.title" class="doc-callout-title">{{ block.title }}</text>
-        <doc-content :blocks="block.blocks" @demo="onDemo" @link="onLink" />
+        <doc-content :blocks="block.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" />
       </view>
 
-      <view v-else-if="block.type === 'demo'" class="doc-demo">
+      <view v-else-if="block.type === 'demo' && !hideDemo" class="doc-demo">
         <view class="doc-demo-copy">
           <text class="doc-demo-title">{{ block.title || t('docs.demo.title') }}</text>
           <text class="doc-demo-desc">{{ t('docs.demo.desc') }}</text>
@@ -68,7 +68,7 @@
       </view>
 
       <view v-else-if="block.type === 'quote'" class="doc-quote">
-        <doc-content :blocks="block.blocks" @demo="onDemo" @link="onLink" />
+        <doc-content :blocks="block.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" />
       </view>
 
       <image v-else-if="block.type === 'image'" class="doc-image" :src="block.src" mode="widthFix" />
@@ -95,6 +95,11 @@
       default() {
         return [];
       },
+    },
+    // Web 宽屏右侧已有实时预览时，隐藏正文里的“打开示例”卡片。
+    hideDemo: {
+      type: Boolean,
+      default: false,
     },
   });
 

@@ -10,6 +10,8 @@
       storage-key="demo-side-width"
       resizer-id="demo-side-resizer"
       :aside-width="390"
+      :show-side="useWideLayout"
+      :show-aside="useWideLayout"
     >
       <template #side>
         <text class="detail-side-title">{{ t('demo.detail.menu') }}</text>
@@ -116,8 +118,15 @@
   });
 
   const { themeClass } = useTheme();
-  const { windowClass, isContentWide } = useWindowSize();
+  const { windowClass, isWideScreen: isWide, isContentWide } = useWindowSize();
   const { t, locale } = useI18n();
+
+  // 仅 Web 宽屏使用三栏；小程序、App、手机 H5 不再渲染左右栏。
+  let isWeb = false;
+  // #ifdef H5
+  isWeb = true;
+  // #endif
+  const useWideLayout = computed(() => isWeb && isWide.value);
 
   const SECTIONS = {
     component: 'components',

@@ -1,8 +1,8 @@
 ---
 status: active
-updated: 2026-12-10T22:00:00+0800
+updated: 2026-12-10T23:00:00+0800
 branch: main
-base_commit: 8457f1e
+base_commit: d76f2bb
 next: "无；继续使用 hash 静态站，遇到 SSR 先读本文件"
 ---
 
@@ -16,10 +16,10 @@ next: "无；继续使用 hash 静态站，遇到 SSR 先读本文件"
 
 ## 当前状态
 
-- 更新时间：2026-12-10 22:00
+- 更新时间：2026-12-10 23:00
 - 分支：main
-- 最近提交：8457f1e feat: 新增文档站 SEO 与前端托管部署配置
-- 工作区：干净
+- 最近提交：本轮移动端文档布局与悬浮球优化
+- 工作区：干净（本轮改动已提交）
 - 能否运行：静态、文档、浏览器、CLI、小程序编译全部 PASS；hash 静态部署已在线验证
 - 静态地址：`https://env-00jy5y14aq5l-static.normal.cloudstatic.cn/`（服务空间 `mytest002` / `env-00jy5y14aq5l`）
 - SSR 结论：已探索并标记不可用；相关实现已移除，记录见下方
@@ -44,6 +44,13 @@ next: "无；继续使用 hash 静态站，遇到 SSR 先读本文件"
 - 部署配置收敛到 `config/deploy.js`（mode / hosting / base / origin / ssrBase）：`vite.config.js` 据此计算路由资源基址，`build-seo.mjs` 校验 origin 与 base 一致；新增 `check-deploy.mjs`、`npm run deploy:check` 并接入 `npm test`，按云厂商与托管方式校验路由模式，并输出 uniCloud / Nginx / Apache 回退配置
 - Web 路由改为 `hash`：支付宝云前端网页托管不支持 history 深链回退，子路径会被 302 到 `index.html`/`404.html` 且原始路径丢失（`document.referrer` 为空），无法用脚本还原；hash 路由下刷新和分享均可用。`index.html` 把 `/index.html` 归一化为 `/`；前端托管「网站首页」「404 页面」均配置为 `index.html`。需要 history 与更强 SEO 时改用 Nginx/Apache、预渲染或独立文档站
 - 已用 `cli publish web --webHosting true --provider alipay --spaceId env-00jy5y14aq5l` 上传 370 个文件到前端托管，线上验证首页、文档 hash 深链、canonical、组件 iframe 预览与 sitemap 均正常
+- 文档页布局按平台区分：仅 Web 宽屏（`#ifdef H5` + `isWide >= 900`，`useWideLayout`）保留左目录 / 正文 / 右预览三栏；小程序、App、手机 H5 不再渲染 side/aside，正文直接展示。修复了手机 H5 被 390px 手机壳预览挤占页面的问题
+- 组件文档恢复面包屑：`‹ 返回组件 / 分类` 跳回组件汇总页；有面包屑时不再重复渲染分组 eyebrow
+- Web 宽屏组件文档右侧已有实时预览，正文隐藏重复的「打开示例」卡片（`doc-content` 新增 `hideDemo`）；移动端仍保留该卡片
+- 顶部 Web 导航栏移除移动端返回按钮（`web-back`）：窄屏只保留品牌入口回首页，避免与文档面包屑/悬浮球重复；`web-header` 删除 `showBack` 属性与 `goBack`
+- 移动端（小程序 / App / 手机 H5）右下角单个悬浮球改为向上展开的 speed-dial：汉堡图标点击后变 X，操作项「示例 / 目录」以胶囊形态向上浮出（带过渡动画）；支持拖拽（H5 用 pointer 同时兼容鼠标/触摸，小程序与 App 用 touch）、松手吸附左右边缘，闲置 5 秒自动隐藏为边缘窄条，点击窄条恢复。移除顶部原「目录」按钮
+- 移动端 H5 打开示例改为 `uni.navigateTo` 同页入栈，示例页返回会回到当前组件文档；宽屏 H5 仍用新标签页打开。App / 小程序继续用 `vk.navigateTo` 保留页面栈
+- 修复窄屏内容无法滚动：H5 窄窗口给 `doc-stage` 明确高度 `calc(100vh - 61px)`，避免 flex 高度链失效；`common/layout` 新增 `viewportSize` / `windowHeight` 并随窗口尺寸同步
 - SSR 探索（已标记不可用，相关实现已移除）：
   - 尝试 uni-app x Web SSR：服务端能输出正确 HTML（title/description/canonical/正文），但客户端 `router.isReady()` 始终不 resolve，`#app.__vue_app__` 不存在，页面不 hydration
   - 已排除：router base `/site/` 与 `/`、安装/跳过 vk、Pinia store 适配、`onAppRoute` 延后注册、CORS 与资源 404
@@ -91,6 +98,9 @@ app.config.js / package.json / README.md
 - `npm test`：PASS（含 manifest 生成物校验）
 - `npm run test:docs`：PASS（163 个 key 三语对齐）
 - `npm run test:browser`：PASS（三入口切换、封面加载、组件卡片直达文档页、组件文档右侧预览、文档三栏与左栏拖拽、1440/375）
+- 移动端布局回归：375 组件文档断言 `.split-aside` 不存在、正文/面包屑/单个悬浮球存在、无横向溢出；触摸滑动可滚动并能滚到底；悬浮球可拖拽吸边、菜单可打开目录抽屉、闲置后自动隐藏；示例页打开后返回仍停留在组件文档；所有页面顶部导航不再出现 `.web-back`
+- 1440 组件文档断言右侧预览、面包屑存在且无「打开示例」卡片、无悬浮球
+- 注意：H5 同一路由仅 query 变化（如 docs/detail 换 slug）不会重新触发 `onLoad`，浏览器冒烟用 `navigate(force_reload=True)` 整页刷新规避
 - Web 发行：`cli publish web` 成功（370 文件）；线上 `/#/pages-template/docs/detail?slug=guide-install` 标题/描述/canonical 正确，`/index.html#/...` 会归一化为 `/#/...`，组件文档 iframe 预览正常
 - SEO：`SITE_ORIGIN=... npm run seo:build` 生成 hash 路由的 sitemap/robots，并已验证构建复制到 Web 发行目录根部与线上可访问
 - 回退验证：hash 静态站重新上传 371 文件；`#/pages-template/docs/detail?slug=guide-install` 标题/正文正常，`#app.__vue_app__` 存在，桌面宽屏布局生效

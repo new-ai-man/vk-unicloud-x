@@ -7,11 +7,6 @@
             <image class="web-brand-logo" src="@/static/logo.png" mode="aspectFit" />
             <text class="web-brand-name">{{ t('brand.name') }}</text>
           </view>
-
-          <view v-if="showBackButton" class="web-back" hover-class="web-back-hover" @click="goBack">
-            <text class="web-back-arrow">‹</text>
-            <text class="web-back-text">{{ t('action.back') }}</text>
-          </view>
         </view>
 
         <view v-if="isWide" class="web-header-center">
@@ -41,7 +36,7 @@
 </template>
 
 <script setup>
-  import { computed, onMounted, ref } from 'vue';
+  import { onMounted, ref } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { useWindowSize } from '@/common/layout';
 
@@ -50,17 +45,12 @@
       type: String,
       default: '',
     },
-    showBack: {
-      type: Boolean,
-      default: true,
-    },
   });
 
   const { t } = useI18n();
   const { isWideScreen: isWide, windowClass } = useWindowSize();
   const statusBarHeight = ref(0);
   const embed = ref(false);
-  const showBackButton = computed(() => props.showBack && props.section !== 'home' && !isWide.value && !embed.value);
 
   const NAV_ROUTES = {
     home: '/pages/index/index',
@@ -103,19 +93,6 @@
     if (!route || props.section === id) return;
     uni.reLaunch({ url: route });
   }
-
-  function goBack() {
-    const pages = getCurrentPages();
-    if (pages.length > 1) {
-      uni.navigateBack();
-      return;
-    }
-    let fallback = NAV_ROUTES[props.section] || '/pages/index/index';
-    if (props.section === 'templates') fallback = NAV_ROUTES.home;
-    if (props.section === 'docs') fallback = NAV_ROUTES.home;
-    if (props.section === 'demo') fallback = NAV_ROUTES.components;
-    uni.reLaunch({ url: fallback });
-  }
 </script>
 
 <style>
@@ -151,31 +128,6 @@
     flex-direction: row;
     align-items: center;
     min-width: 0;
-  }
-
-  .web-back {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 4px 0;
-    margin-left: 12px;
-    cursor: pointer;
-  }
-
-  .web-back-hover {
-    opacity: 0.6;
-  }
-
-  .web-back-arrow {
-    font-size: 20px;
-    line-height: 20px;
-    color: var(--color-muted-strong);
-  }
-
-  .web-back-text {
-    margin-left: 2px;
-    font-size: 13px;
-    color: var(--color-muted-strong);
   }
 
   .web-header-center {
@@ -259,10 +211,6 @@
 
   .is-header-compact .web-brand-name {
     font-size: 14px;
-  }
-
-  .is-header-compact .web-back-text {
-    display: none;
   }
 
   .is-wide .web-header-inner {

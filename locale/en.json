@@ -88,6 +88,7 @@
   "docs.sidebar.title": "Docs",
   "docs.toc.title": "On this page",
   "docs.mobileMenu": "Contents",
+  "docs.fab.demo": "Demo",
   "docs.fallback": "English documentation is being translated. The Chinese version is shown below.",
   "docs.demo.title": "Live example",
   "docs.demo.desc": "Open the full example page to see this component in action.",

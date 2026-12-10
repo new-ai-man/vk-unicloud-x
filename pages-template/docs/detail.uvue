@@ -19,16 +19,17 @@
   <view class="doc-page" :class="[themeClass, windowClass]">
     <web-header :section="headerSection" />
 
-    <split-layout
-      :side-default="240"
-      :side-min="200"
-      :side-max="360"
-      storage-key="doc-side-width"
-      resizer-id="doc-side-resizer"
-      :aside-width="asideWidth"
-      :show-side="isWide"
-      :show-aside="showAside"
-    >
+    <view class="doc-stage">
+      <split-layout
+        :side-default="240"
+        :side-min="200"
+        :side-max="360"
+        storage-key="doc-side-width"
+        resizer-id="doc-side-resizer"
+        :aside-width="asideWidth"
+        :show-side="useWideLayout"
+        :show-aside="showAside"
+      >
       <template #side>
         <doc-sidebar :groups="sidebarGroups" :active="slug" @select="openDoc" />
       </template>
@@ -42,20 +43,28 @@
         >
           <view v-if="doc" class="doc-body">
             <view class="doc-article">
-              <view v-if="!isWide" class="doc-mobile-bar">
-                <view class="doc-mobile-button" hover-class="doc-mobile-button-hover" @click="mobileMenuOpen = true">
-                  <text class="doc-mobile-button-text">{{ t('docs.mobileMenu') }}</text>
+              <view v-if="isComponentDoc" class="doc-breadcrumb">
+                <view class="doc-breadcrumb-link" hover-class="doc-breadcrumb-hover" @click="goComponents">
+                  <text class="doc-breadcrumb-arrow">‹</text>
+                  <text class="doc-breadcrumb-text">{{ t('demo.detail.back') }}{{ t('demo.type.component') }}</text>
                 </view>
+                <text class="doc-breadcrumb-sep">/</text>
+                <text class="doc-breadcrumb-current">{{ categoryLabel }}</text>
               </view>
 
-              <text class="doc-eyebrow">{{ categoryLabel }}</text>
+              <text v-if="!isComponentDoc" class="doc-eyebrow">{{ categoryLabel }}</text>
               <text class="doc-title">{{ doc.title }}</text>
 
               <view v-if="fallbackNotice" class="doc-fallback">
                 <text class="doc-fallback-text">{{ t('docs.fallback') }}</text>
               </view>
 
-              <doc-content :blocks="doc.blocks" @demo="openDemo" @link="openLink" />
+              <doc-content
+                :blocks="doc.blocks"
+                :hide-demo="hideInlineDemo"
+                @demo="openDemo"
+                @link="openLink"
+              />
 
               <view v-if="prevDoc || nextDoc" class="doc-pager">
                 <view v-if="prevDoc" class="doc-pager-item" hover-class="doc-pager-item-hover" @click="openDoc(prevDoc.slug)">
@@ -85,12 +94,50 @@
         </scroll-view>
       </template>
     </split-layout>
+    </view>
 
-    <view v-if="mobileMenuOpen" class="doc-mobile-overlay" @click="mobileMenuOpen = false">
+    <view v-if="fabMenuOpen" class="doc-fab-mask" @click="closeFabMenu"></view>
+
+    <view
+      v-if="!useWideLayout && doc"
+      class="doc-fab"
+      :class="['doc-fab-' + fabSide, fabHidden ? 'doc-fab-hidden-' + fabSide : '']"
+      :style="fabStyle"
+    >
+      <view v-if="fabMenuOpen" class="doc-fab-actions" :class="'doc-fab-' + fabSide">
+        <view
+          v-if="previewSrc"
+          class="doc-fab-action"
+          hover-class="doc-fab-action-hover"
+          @click="openFabDemo"
+        >
+          <text class="doc-fab-action-text">{{ t('docs.fab.demo') }}</text>
+        </view>
+        <view class="doc-fab-action" hover-class="doc-fab-action-hover" @click="openFabToc">
+          <text class="doc-fab-action-text">{{ t('docs.mobileMenu') }}</text>
+        </view>
+      </view>
+      <view
+        class="doc-fab-ball"
+        hover-class="doc-fab-ball-hover"
+        @touchstart="onFabTouchStart"
+        @touchmove.stop.prevent="onFabTouchMove"
+        @touchend="onFabTouchEnd"
+        @touchcancel="onFabTouchEnd"
+        @click="onFabTap"
+      >
+        <view class="doc-fab-bars" :class="fabMenuOpen ? 'doc-fab-bars-open' : ''">
+          <view class="doc-fab-bar doc-fab-bar-top"></view>
+          <view class="doc-fab-bar doc-fab-bar-bottom"></view>
+        </view>
+      </view>
+    </view>
+
+    <view v-if="mobileMenuOpen" class="doc-mobile-overlay" @click="closeMobileMenu">
       <view class="doc-mobile-panel" @click.stop>
         <view class="doc-mobile-head">
           <text class="doc-mobile-title">{{ t('docs.sidebar.title') }}</text>
-          <text class="doc-mobile-close" @click="mobileMenuOpen = false">{{ t('action.close') }}</text>
+          <text class="doc-mobile-close" @click="closeMobileMenu">{{ t('action.close') }}</text>
         </view>
         <doc-sidebar :groups="sidebarGroups" :active="slug" :sticky="false" @select="openDoc" />
       </view>
@@ -99,7 +146,7 @@
 </template>
 
 <script setup>
-  import { computed, onMounted, ref, watch } from 'vue';
+  import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
   import { useI18n } from 'vue-i18n';
   import vk from '@/uni_modules/vk-unicloud';
@@ -119,12 +166,227 @@
 
   const { themeClass } = useTheme();
   const { t, locale } = useI18n();
-  const { isWideScreen: isWide, isContentWide, windowClass } = useWindowSize();
+  const { isWideScreen: isWide, isContentWide, windowClass, viewportSize } = useWindowSize();
   usePageWindowSize();
 
   const slug = ref('');
   const mobileMenuOpen = ref(false);
   const scrollTarget = ref('');
+
+  // 移动端悬浮球：单球菜单、拖拽吸边、闲置自动隐藏
+  const FAB_SIZE = 54;
+  const FAB_MARGIN = 12;
+  const FAB_HIDE_DELAY = 5000;
+
+  function readWindowSize() {
+    return {
+      width: viewportSize.value.width || 375,
+      height: viewportSize.value.height || 700,
+    };
+  }
+
+  const initialWindow = readWindowSize();
+  const fabSide = ref('right');
+  const fabHidden = ref(false);
+  const fabMenuOpen = ref(false);
+  const fabPos = ref({
+    x: initialWindow.width - FAB_SIZE - 18,
+    y: initialWindow.height - FAB_SIZE - 96,
+  });
+
+  const fabStyle = computed(() => {
+    const size = readWindowSize();
+    const top = fabPos.value.y + 'px';
+    // 右侧停靠时用 right 锚定，菜单展开后向左延伸，不会被视口裁切
+    if (fabPos.value.x + FAB_SIZE / 2 >= size.width / 2) {
+      return { right: Math.max(0, size.width - fabPos.value.x - FAB_SIZE) + 'px', top };
+    }
+    return { left: fabPos.value.x + 'px', top };
+  });
+
+  let fabTimer = null;
+  let fabDragging = false;
+  let fabMoved = false;
+  let fabWasHidden = false;
+  let fabStart = { x: 0, y: 0, left: 0, top: 0 };
+
+  function clearFabTimer() {
+    if (fabTimer) {
+      clearTimeout(fabTimer);
+      fabTimer = null;
+    }
+  }
+
+  function scheduleFabHide(delay = FAB_HIDE_DELAY) {
+    clearFabTimer();
+    fabTimer = setTimeout(() => {
+      fabTimer = null;
+      fabMenuOpen.value = false;
+      if (!mobileMenuOpen.value) fabHidden.value = true;
+    }, delay);
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function beginFabDrag(clientX, clientY) {
+    fabWasHidden = fabHidden.value;
+    if (fabHidden.value) fabHidden.value = false;
+    clearFabTimer();
+    fabDragging = true;
+    fabMoved = false;
+    fabStart = { x: clientX, y: clientY, left: fabPos.value.x, top: fabPos.value.y };
+  }
+
+  function moveFab(clientX, clientY) {
+    if (!fabDragging) return;
+    const dx = clientX - fabStart.x;
+    const dy = clientY - fabStart.y;
+    if (!fabMoved && Math.abs(dx) + Math.abs(dy) > 6) {
+      fabMoved = true;
+      fabMenuOpen.value = false;
+    }
+    if (!fabMoved) return;
+    const size = readWindowSize();
+    fabPos.value = {
+      x: clamp(fabStart.left + dx, FAB_MARGIN, size.width - FAB_SIZE - FAB_MARGIN),
+      y: clamp(fabStart.top + dy, FAB_MARGIN, size.height - FAB_SIZE - FAB_MARGIN),
+    };
+  }
+
+  function endFabDrag() {
+    if (!fabDragging) return;
+    fabDragging = false;
+    if (!fabMoved) return;
+    const size = readWindowSize();
+    const snapRight = fabPos.value.x + FAB_SIZE / 2 >= size.width / 2;
+    fabSide.value = snapRight ? 'right' : 'left';
+    fabPos.value = {
+      x: snapRight ? size.width - FAB_SIZE - FAB_MARGIN : FAB_MARGIN,
+      y: fabPos.value.y,
+    };
+    fabHidden.value = false;
+    scheduleFabHide();
+  }
+
+  function onFabTouchStart(event) {
+    // #ifdef H5
+    return; // H5 统一走 pointer 事件，鼠标和触摸都能拖
+    // #endif
+    const touch = event.touches && event.touches[0];
+    if (!touch) return;
+    beginFabDrag(touch.clientX, touch.clientY);
+  }
+
+  function onFabTouchMove(event) {
+    // #ifdef H5
+    return;
+    // #endif
+    const touch = event.touches && event.touches[0];
+    if (!touch) return;
+    moveFab(touch.clientX, touch.clientY);
+  }
+
+  function onFabTouchEnd() {
+    // #ifdef H5
+    return;
+    // #endif
+    endFabDrag();
+  }
+
+  // #ifdef H5
+  function onFabPointerDown(event) {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function' || !target.closest('.doc-fab-ball')) return;
+    beginFabDrag(event.clientX, event.clientY);
+    document.addEventListener('pointermove', onFabPointerMove);
+    document.addEventListener('pointerup', onFabPointerUp);
+    document.addEventListener('pointercancel', onFabPointerUp);
+  }
+
+  function onFabPointerMove(event) {
+    moveFab(event.clientX, event.clientY);
+  }
+
+  function onFabPointerUp() {
+    endFabDrag();
+    removeFabPointerListeners();
+  }
+
+  function removeFabPointerListeners() {
+    try {
+      document.removeEventListener('pointermove', onFabPointerMove);
+      document.removeEventListener('pointerup', onFabPointerUp);
+      document.removeEventListener('pointercancel', onFabPointerUp);
+    } catch (e) {}
+  }
+  // #endif
+
+  function onFabTap() {
+    if (fabMoved) {
+      fabMoved = false;
+      return;
+    }
+    if (fabWasHidden || fabHidden.value) {
+      fabWasHidden = false;
+      fabHidden.value = false;
+      fabMenuOpen.value = false;
+      scheduleFabHide();
+      return;
+    }
+    fabMenuOpen.value = !fabMenuOpen.value;
+    scheduleFabHide(fabMenuOpen.value ? 6000 : FAB_HIDE_DELAY);
+  }
+
+  function closeFabMenu() {
+    fabMenuOpen.value = false;
+    scheduleFabHide();
+  }
+
+  function openFabToc() {
+    fabMenuOpen.value = false;
+    clearFabTimer();
+    mobileMenuOpen.value = true;
+  }
+
+  function openFabDemo() {
+    fabMenuOpen.value = false;
+    scheduleFabHide();
+    openDemo(previewSrc.value);
+  }
+
+  function closeMobileMenu() {
+    mobileMenuOpen.value = false;
+    scheduleFabHide();
+  }
+
+  onMounted(() => {
+    scheduleFabHide();
+    // #ifdef H5
+    try {
+      document.addEventListener('pointerdown', onFabPointerDown);
+    } catch (e) {}
+    // #endif
+  });
+
+  onUnmounted(() => {
+    clearFabTimer();
+    // #ifdef H5
+    try {
+      document.removeEventListener('pointerdown', onFabPointerDown);
+      removeFabPointerListeners();
+    } catch (e) {}
+    // #endif
+  });
+
+  watch(viewportSize, () => {
+    const size = readWindowSize();
+    fabPos.value = {
+      x: fabSide.value === 'left' ? FAB_MARGIN : size.width - FAB_SIZE - FAB_MARGIN,
+      y: clamp(fabPos.value.y, FAB_MARGIN, size.height - FAB_SIZE - FAB_MARGIN),
+    };
+  });
 
   const DATA_MAP = {
     'zh-Hans': DOCS_HANS,
@@ -134,6 +396,13 @@
 
   const showToc = computed(() => isContentWide.value);
   const headerSection = 'docs';
+
+  // 仅 Web 宽屏使用三栏；小程序、App、手机 H5 直接展示正文。
+  let isWeb = false;
+  // #ifdef H5
+  isWeb = true;
+  // #endif
+  const useWideLayout = computed(() => isWeb && isWide.value);
 
   const doc = computed(() => {
     const map = DATA_MAP[locale.value] || DOCS_HANS;
@@ -155,14 +424,22 @@
     );
   });
 
+  const isComponentDoc = computed(() => {
+    const item = currentItem.value;
+    if (!item) return false;
+    return DOC_CATALOG.components.some((entry) => entry.slug === item.slug);
+  });
+
   const previewSrc = computed(() => {
     const item = currentItem.value;
     if (!item || item.sourceSlug || !item.demo) return '';
     return item.demo;
   });
 
-  const showAside = computed(() => (!!previewSrc.value || showToc.value) && !!doc.value);
+  const showAside = computed(() => useWideLayout.value && (!!previewSrc.value || showToc.value) && !!doc.value);
   const asideWidth = computed(() => (previewSrc.value ? 390 : 220));
+  // Web 宽屏右侧已有实时预览时，正文不再重复“打开示例”卡片。
+  const hideInlineDemo = computed(() => useWideLayout.value && !!previewSrc.value);
 
   const categoryLabel = computed(() => {
     const item = currentItem.value;
@@ -296,6 +573,10 @@
     return record[locale.value] || record['zh-Hans'] || '';
   }
 
+  function goComponents() {
+    uni.redirectTo({ url: '/pages-template/components/index' });
+  }
+
   function openDoc(nextSlug) {
     if (!nextSlug) return;
     mobileMenuOpen.value = false;
@@ -314,8 +595,14 @@
     if (!src) return;
     const path = src.startsWith('/') ? src : `/${src}`;
     // #ifdef H5
-    const base = appBaseUrl();
-    window.open(`${base}${appRouteUrl(path)}`, '_blank');
+    if (isWide.value) {
+      // 宽屏保留新标签页，方便对照文档与示例
+      const base = appBaseUrl();
+      window.open(`${base}${appRouteUrl(path)}`, '_blank');
+    } else {
+      // 移动端同页入栈，返回时回到当前文档详情
+      uni.navigateTo({ url: path });
+    }
     // #endif
     // #ifndef H5
     vk.navigateTo(path);
@@ -367,6 +654,21 @@
     background-color: var(--color-surface);
   }
 
+  .doc-stage {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* #ifdef WEB */
+  /* 窄窗口给滚动容器明确高度，避免 flex 高度链失效导致内容无法滚动 */
+  .doc-page.is-compact .doc-stage {
+    height: calc(100vh - 61px);
+    flex: none;
+  }
+  /* #endif */
+
   .doc-scroll {
     flex: 1;
     min-width: 0;
@@ -393,26 +695,203 @@
     box-sizing: border-box;
   }
 
-  .doc-mobile-bar {
-    margin-bottom: 14px;
+  .doc-breadcrumb {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 18px;
   }
 
-  .doc-mobile-button {
-    display: inline-flex;
-    padding: 7px 12px;
+  .doc-breadcrumb-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 12px;
     border-width: 1px;
     border-style: solid;
     border-color: var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-soft);
+    cursor: pointer;
   }
 
-  .doc-mobile-button-hover {
+  .doc-breadcrumb-hover {
+    border-color: var(--color-accent);
+    opacity: 0.82;
+  }
+
+  .doc-breadcrumb-arrow {
+    margin-right: 6px;
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--color-ink);
+  }
+
+  .doc-breadcrumb-text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--color-ink);
+  }
+
+  .doc-breadcrumb-sep {
+    margin: 0 10px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-muted);
+  }
+
+  .doc-breadcrumb-current {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 1px;
+    color: var(--color-muted-strong);
+  }
+
+  .doc-fab {
+    position: fixed;
+    z-index: 80;
+    width: 54px;
+    height: 54px;
+    overflow: visible;
+    transition: transform 0.24s ease;
+  }
+
+  /* 自动隐藏时只留在屏幕边缘的窄条，点击可恢复 */
+  .doc-fab-hidden-right {
+    transform: translateX(42px);
+  }
+
+  .doc-fab-hidden-left {
+    transform: translateX(-42px);
+  }
+
+  .doc-fab-ball {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+  }
+
+  .doc-fab-ball-hover {
+    opacity: 0.8;
+  }
+
+  /* #ifdef WEB */
+  .doc-fab-ball {
+    touch-action: none;
+    user-select: none;
+  }
+  /* #endif */
+
+  .doc-fab-bars {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .doc-fab-bar {
+    width: 18px;
+    height: 2px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-on-accent);
+    transition: transform 0.22s ease;
+  }
+
+  .doc-fab-bar-top {
+    margin-bottom: 6px;
+  }
+
+  .doc-fab-bars-open .doc-fab-bar-top {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .doc-fab-bars-open .doc-fab-bar-bottom {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  /* 操作项向上浮出：右侧停靠时向右对齐，左侧停靠时向左对齐 */
+  .doc-fab-actions {
+    position: absolute;
+    right: 0;
+    bottom: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    animation: doc-fab-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .doc-fab-actions.doc-fab-left {
+    right: auto;
+    left: 0;
+    align-items: flex-start;
+  }
+
+  @keyframes doc-fab-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .doc-fab-action {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    min-width: 88px;
+    height: 42px;
+    margin-bottom: 10px;
+    padding: 0 18px;
+    box-sizing: border-box;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+  }
+
+  .doc-fab-action-hover {
     background-color: var(--color-soft);
   }
 
-  .doc-mobile-button-text {
+  .doc-fab-action-text {
     font-size: 13px;
-    color: var(--color-muted-strong);
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .doc-fab-mask {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 79;
+    background-color: var(--color-overlay);
+    opacity: 0.28;
+    animation: doc-fab-fade 0.2s ease both;
+  }
+
+  @keyframes doc-fab-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 0.28;
+    }
   }
 
   .doc-eyebrow {

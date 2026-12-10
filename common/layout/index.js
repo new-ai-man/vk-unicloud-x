@@ -25,6 +25,7 @@ export const BREAKPOINTS = {
 };
 
 const windowWidth = ref(0);
+const windowHeight = ref(0);
 let listenerReady = false;
 
 function readWindowWidth() {
@@ -36,13 +37,28 @@ function readWindowWidth() {
   }
 }
 
+function readWindowHeight() {
+  try {
+    const info = typeof uni.getWindowInfo === 'function' ? uni.getWindowInfo() : uni.getSystemInfoSync();
+    return Number(info.windowHeight || 0);
+  } catch (e) {
+    return 0;
+  }
+}
+
 export function setWindowWidth(width) {
   const next = Number(width || 0);
   if (next > 0) windowWidth.value = next;
 }
 
+export function setWindowHeight(height) {
+  const next = Number(height || 0);
+  if (next > 0) windowHeight.value = next;
+}
+
 export function syncWindowSize() {
   setWindowWidth(readWindowWidth());
+  setWindowHeight(readWindowHeight());
 }
 
 export function initWindowSize() {
@@ -54,11 +70,14 @@ export function initWindowSize() {
     uni.onWindowResize((res) => {
       const size = res && res.size ? res.size : res;
       setWindowWidth(size && size.windowWidth);
+      setWindowHeight(size && size.windowHeight);
     });
   }
 }
 
 export const currentWindowWidth = computed(() => windowWidth.value);
+export const currentWindowHeight = computed(() => windowHeight.value);
+export const viewportSize = computed(() => ({ width: windowWidth.value, height: windowHeight.value }));
 export const windowClass = computed(() => {
   const width = windowWidth.value;
   const classes = [];
@@ -80,6 +99,8 @@ export function useWindowSize() {
   initWindowSize();
   return {
     windowWidth: currentWindowWidth,
+    windowHeight: currentWindowHeight,
+    viewportSize,
     windowClass,
     isWideScreen,
     isContent,
@@ -90,6 +111,9 @@ export function useWindowSize() {
 
 export function usePageWindowSize() {
   onResize((options) => {
-    if (options && options.size) setWindowWidth(options.size.windowWidth);
+    if (options && options.size) {
+      setWindowWidth(options.size.windowWidth);
+      setWindowHeight(options.size.windowHeight);
+    }
   });
 }

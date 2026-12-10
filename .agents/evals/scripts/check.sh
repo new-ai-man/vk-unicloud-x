@@ -87,6 +87,11 @@ if [ "$DEMO_PRESENT" = 1 ]; then
   check_contains pages-template/docs/detail.uvue 'doc-toc-side' '固定右侧大纲'
   check_contains pages-template/docs/detail.uvue 'defaultSlug' '文档默认首篇'
   check_contains pages-template/docs/detail.uvue 'doc-pager-empty' '上一篇下一篇占位'
+  check_contains pages-template/docs/detail.uvue 'useWideLayout' '文档三栏仅 Web 宽屏'
+  check_contains pages-template/docs/detail.uvue 'doc-fab' '移动端悬浮球入口'
+  check_contains pages-template/docs/detail.uvue 'doc-stage' '移动端滚动容器明确高度'
+  check_contains pages-template/docs/detail.uvue 'doc-breadcrumb' '组件文档面包屑'
+  check_contains pages-template/docs/detail.uvue 'hideInlineDemo' '宽屏隐藏重复示例卡片'
   check_contains pages-template/docs/detail.uvue 'page-meta' '页面级 SEO'
   check_file config/deploy.js
   check_file config/seo.js
@@ -184,7 +189,11 @@ PY
     pages-template/templates/account/closeAccount.uvue; do
     check_contains "$file" '<web-header' 'Web 导航栏挂载'
   done
-  check_contains components/web-header/web-header.uvue 'navigateBack' 'Web 返回上一页'
+  if grep -q 'web-back' components/web-header/web-header.uvue; then
+    fail 'Web 导航栏不应再渲染返回按钮'
+  else
+    pass 'Web 导航栏不显示返回按钮'
+  fi
 else
   warn 'pages-template/showcase 不存在（--no-demo），跳过页面场景'
 fi
