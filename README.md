@@ -71,7 +71,7 @@ H5/Web 顶部只保留品牌、语言（简 / 繁 / EN）和明暗（系统 / �
 
 断点统一在 `common/layout/index.js`：compact `<600`、medium `≥600`、wide `≥900`、content `≥1000`、content-wide `≥1200`。页面根节点绑定 `themeClass + windowClass`，应用页面不写 `@media` 宽度查询；`usePageWindowSize()` 负责 App 端 `onResize` 同步。
 
-文档内容来自 `docs/*.md`，由 `.agents/tools/docs/build-docs.mjs` 生成 `common/docs/catalog.js` 与 `pages-template/docs/data/*.js`。站点 UI、首页、9 篇指南和组件标题/描述支持简 / 繁 / EN；英文组件正文暂未翻译时回退中文，并在页首提示。VitePress 只保留为 Markdown 源和作者预览，不再作为对外站点。
+文档内容来自 `docs/*.md`，由 `.agents/tools/docs/build-docs.mjs` 生成 `common/docs/catalog.js` 与 `pages-template/docs/data/*.js`。站点 UI、首页、9 篇指南和组件标题/描述支持简 / 繁 / EN；英文组件正文暂未翻译时回退中文，并在页首提示。`docs/` 现在是纯 Markdown 内容源，由 App 内文档站直接消费，不再维护独立静态文档站。
 
 `components/web-header` 仍是唯一顶部导航入口；`pages.json` 的 `globalStyle.navigationStyle` 为 `custom`，微信小程序下自动读取状态栏高度并给右侧胶囊留出安全区。
 
@@ -99,13 +99,12 @@ npm run docs:data      # 生成 catalog 与三语文档数据
 npm run test:docs      # 校验数据可重复生成 + locale key 对齐
 ```
 
-作者需要预览旧版 VitePress 文档时可继续 `npm run docs:install` 和 `npm run docs:dev`，但它不参与站点发布。
-
 验收命令：
 
 ```bash
 npm test                      # 静态门禁（含页面/Web/布局/平台 API/设计/依赖/密钥/云函数）
 npm run test:docs             # 文档数据与多语言 key 校验
+npm run deploy:check          # 部署基址、域名、路由模式与 SSR 配置一致性
 npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与交互
 npm run test:cli               # 构建模板并创建干净/演示项目
 npm run test:mp                # HBuilderX 编译微信小程序
@@ -139,7 +138,7 @@ npm run handoff:archive -- <slug>  # 归档当前交接并生成空交接
 ├── locale/                   # 唯一的业务词条目录（vue-i18n 官方约定）
 ├── i18n.ts                   # vue-i18n 初始化、语言切换与 uvx 同步
 ├── common/docs/              # 生成的文档 catalog
-├── docs/                     # Markdown 内容源（VitePress 仅作者预览）
+├── docs/                     # Markdown 内容源
 ├── config/                   # 演示开关等项目配置
 ├── common/                   # 设计 token、主题运行时与公共工具
 ├── store/                    # Pinia 状态

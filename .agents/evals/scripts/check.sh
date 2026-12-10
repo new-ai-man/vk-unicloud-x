@@ -87,6 +87,20 @@ if [ "$DEMO_PRESENT" = 1 ]; then
   check_contains pages-template/docs/detail.uvue 'doc-toc-side' '固定右侧大纲'
   check_contains pages-template/docs/detail.uvue 'defaultSlug' '文档默认首篇'
   check_contains pages-template/docs/detail.uvue 'doc-pager-empty' '上一篇下一篇占位'
+  check_contains pages-template/docs/detail.uvue 'page-meta' '页面级 SEO'
+  check_file config/deploy.js
+  check_file config/seo.js
+  check_file common/seo/url.js
+  check_file vite.config.js
+  check_file .agents/tools/docs/build-seo.mjs
+  if python3 - <<'PY'
+import json
+from pathlib import Path
+manifest = json.loads(Path('manifest.json').read_text(encoding='utf-8'))
+assert manifest.get('web', {}).get('router', {}).get('mode') in ('hash', 'history'), manifest.get('web', {})
+PY
+  then pass '路由模式'; else fail '路由模式'; fi
+  check_contains docs/README.md 'SITE_ORIGIN' 'SEO 域名配置'
   check_file common/docs/catalog.js
   check_file pages-template/docs/components/doc-content.uvue
   check_file pages-template/docs/components/doc-sidebar.uvue
@@ -103,9 +117,8 @@ if [ "$DEMO_PRESENT" = 1 ]; then
   check_file pages-template/components/feedback/toast/toast.uvue
   check_file common/demo.scss
   check_file docs/components/button.md
-  check_file docs/.vitepress/theme/components/h5-demo.vue
-  check_contains docs/.vitepress/theme/components/h5-demo.vue 'VITE_H5_BASE_URL' '文档 iframe 地址'
-  check_contains docs/.vitepress/config.ts 'port: 5175' '文档端口'
+  check_file docs/guide/intro.md
+  check_file docs/site.manifest.json
   check_contains pages.json '"root": "pages-template/components"' '组件示例分包'
   if python3 - <<'PY'
 import json
@@ -251,6 +264,14 @@ for root, paths in expected.items():
 print('展示/模块/页面分包已注册:', ', '.join(sorted(expected)))
 PY
   then pass 'pages.json 注册 demo 分包'; else fail 'pages.json 未注册 demo 分包'; fi
+fi
+
+echo '== 部署配置 =='
+if node .agents/tools/project/check-deploy.mjs >/tmp/vk-deploy-check.log 2>&1; then
+  pass '部署配置'
+else
+  fail '部署配置'
+  sed 's/^/  /' /tmp/vk-deploy-check.log
 fi
 
 echo '== 设计系统 =='

@@ -10,7 +10,6 @@ SCAN_PATHS=(
   pages pages-template common components config store static
   uniCloud-alipay
   .agents/tools .agents/cli/bin .agents/cli/lib .agents/cli/scripts .agents/cli/package.json
-  docs/.vitepress
 )
 if python3 - "${SCAN_PATHS[@]}" <<'PY'
 import re

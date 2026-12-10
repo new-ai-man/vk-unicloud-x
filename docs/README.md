@@ -1,41 +1,67 @@
-# 组件文档与 H5 预览
+# 文档内容源
 
-这是 uvx-ui 官方文档站点的本地副本，用来给 `pages/basic`、`pages/form` 等真实示例页提供文档和手机 iframe 预览。
+`docs/` 是 App 内文档站与组件示例共用的 Markdown 内容源。
 
-> iframe 依赖 demo 模式注册示例页：先在项目根目录执行 `npm run pages:demo`，再启动 H5 和文档站。`npm run pages:app` 后示例页不注册，iframe 会 404，但文档正文仍可读。
+- `guide/*.md`：介绍、安装、快速上手、配置、主题等指南。
+- `components/*.md`：组件文档，首行 `<h5-demo src="pages-template/components/...">` 关联示例页。
+- `i18n/en/`：英文文档；缺失时回退中文。
+- `site.manifest.json`：指南顺序、分组、组件分类等元数据。
 
-## 本地启动
-
-需要两个进程：
-
-```bash
-# 1. H5 示例应用（HBuilderX 运行到浏览器，默认 http://localhost:5173）
-# 2. 文档站
-cd docs
-npm install
-npm run dev
-# http://localhost:5175
-```
-
-文档里的 iframe 默认指向 `http://localhost:5173/`。如果 HBuilderX 的端口不同，复制 `.env.example` 为 `.env.local` 并修改：
+修改 Markdown 或 manifest 后重新生成数据：
 
 ```bash
-VITE_H5_BASE_URL=http://localhost:5173/
+npm run docs:data      # 生成 catalog、三语正文与搜索索引
+npm run test:docs      # 校验数据可重复生成 + locale key 对齐
 ```
 
-## 构建
+生成物：
+
+- `common/docs/catalog.js`
+- `pages-template/docs/data/zhHans.js` / `zhHant.js` / `en.js`
+- `pages-template/docs/data/search-zhHans.js` / `search-zhHant.js` / `search-en.js`
+
+页面入口在 `pages-template/docs/detail.uvue`，使用共享三栏布局渲染这些数据。
+
+## SEO 与 Web 发行
+
+- 路由：默认 `manifest.json` 的 `web.router.mode` 为 `hash`，支付宝云前端网页托管可直接刷新和分享页面。部署到支持回退的静态服务器或 SSR 时改为 `history`，`npm run deploy:check` 会按 `config/deploy.js` 校验。
+- 页面 head：`index.html` 保留 `<!--head-meta-->`；文档详情页用 `page-meta` 输出 title、description、keywords、canonical 与 OG 标签。hash 模式下的 canonical / sitemap 会带 `#/` 前缀。
+- 站点地图：部署前设置正式域名并生成 `seo/robots.txt`、`seo/sitemap.xml`：
 
 ```bash
-cd docs
-npm run build
+SITE_ORIGIN=https://docs.example.com npm run seo:build
 ```
 
-`docs/.vitepress/dist` 是纯静态站点，需要和 H5 示例分开部署。部署时把 `VITE_H5_BASE_URL` 设为线上 H5 地址，再重新构建文档。
+`vite.config.js` 会把这两个文件复制到 Web 发行目录根部；部署前请在 `config/seo.js` 填写 `SITE_ORIGIN`，用于 canonical 和 OG。
 
-## 目录
+- SSR（可选，SEO 效果最好）：HBuilderX 4.18+ 支持 uni-app x Web SSR。构建前设置 `UNI_SSR_BASE` 为前端网页托管地址；发行时勾选 SSR，client 上传前端网页托管，server 放入 `uni-ssr` 云函数，并配置云函数 URL 化域名与跨域。
+- 开发预览：`npm run test:browser` 统一使用 hash 入口；hash 路由在生产环境可直接打开子页面，history 深链则需要服务器回退到 `index.html`。
 
-- `components/*.md`：组件文档，首行 `<h5-demo src="pages-template/components/...">` 指定 iframe 页面。
-- `guide/*.md`：安装、主题、图标等说明。
-- `.vitepress/`：VitePress 主题，`h5-demo.vue` 负责手机 iframe。
+## 部署配置
 
-真实示例页在项目根目录的 `pages-template/components/basic`、`pages-template/components/data`、`pages-template/components/form`、`pages-template/components/feedback`、`pages-template/components/layout`、`pages-template/components/navigation`、`pages-template/components/other`，来源是 uvx-ui 官方 `uvx-ui-sample`，保留 MIT 许可与来源说明。
+不同环境的差异集中在 `config/deploy.js`：
+
+| 字段 | 取值 | 说明 |
+|---|---|---|
+| `mode` | `static` / `ssr` | 静态托管或 uni-app x Web SSR |
+| `hosting` | `unicloud` / `nginx` / `apache` / `other` | 托管方式 |
+| `base` | `/` 或 `/docs/` | 路由与资源基址，必须以 `/` 结尾 |
+| `origin` | `https://example.com` | 正式访问地址，包含 `base` 路径；留空不生成 canonical / sitemap |
+| `ssrBase` | `https://static-xxx.bspapp.com/` | SSR 时 client 静态资源地址；留空用 `origin + '/'` |
+
+部署前依次执行：
+
+```bash
+npm run seo:build     # 生成 sitemap.xml / robots.txt
+npm run deploy:check  # 校验 base、origin、路由模式、head-meta、SSR 条件
+```
+
+`deploy:check` 会按 `hosting` 和云厂商校验路由模式并输出回退配置：
+
+- 支付宝云前端托管不支持 history 深链回退，`mode=static + hosting=unicloud` 时必须是 `hash`；网站首页与 404 页面都建议配置为 `index.html`。
+- `unicloud`（阿里云 / 腾讯云）：404 页面配置为 `index.html`，或 404 → `index.html` 重定向（腾讯云）。
+- 构建会在 Web 发行目录同时生成同内容的 `404.html`，即使托管把未知路径指向它，也会回到应用首页。
+- `nginx`：`location / { try_files $uri $uri/ /index.html; }`。
+- `apache`：`FallbackResource /index.html`。
+- 子目录部署：把回退目标换成 `/docs/index.html`，并保持 `base`、`origin` 路径一致。
+- `ssr`：client 上传前端网页托管，server 部署 `uni-ssr` 云函数，并配置 URL 化域名与跨域。

@@ -376,9 +376,6 @@ async function removeDemo(target) {
     delete data.scripts['pages:demo'];
     delete data.scripts['pages:status'];
     delete data.scripts['demo:remove'];
-    delete data.scripts['docs:install'];
-    delete data.scripts['docs:dev'];
-    delete data.scripts['docs:build'];
     delete data.scripts['showcase:build'];
     delete data.scripts['showcase:check'];
     delete data.scripts['showcase:previews'];

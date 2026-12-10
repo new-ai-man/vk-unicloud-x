@@ -108,9 +108,6 @@ if (fs.existsSync(packagePath)) {
     delete pkg.scripts['pages:demo'];
     delete pkg.scripts['pages:status'];
     delete pkg.scripts['demo:remove'];
-    delete pkg.scripts['docs:install'];
-    delete pkg.scripts['docs:dev'];
-    delete pkg.scripts['docs:build'];
     delete pkg.scripts['docs:data'];
     delete pkg.scripts['showcase:build'];
     delete pkg.scripts['showcase:check'];

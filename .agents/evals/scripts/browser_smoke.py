@@ -84,6 +84,10 @@ DETAIL_TEMPLATE_URL = BASE_URL + "/#/pages-template/templates/detail?slug=login"
 DOC_DETAIL_URL = BASE_URL + "/#/pages-template/docs/detail?slug=guide-install"
 
 
+def current_route(cdp: CDP) -> str:
+    return cdp.eval("location.pathname + location.search + location.hash") or ""
+
+
 def chrome_path() -> str:
     for candidate in CHROME_CANDIDATES:
         if candidate and Path(candidate).exists():
@@ -317,6 +321,8 @@ def run() -> int:
         cdp.send("Page.enable")
         cdp.send("Runtime.enable")
 
+        # 开发预览的 history 深链会被 Vite 当成源码模块，测试统一用 hash 入口；
+        # 生产环境 history 路由由独立部署检查覆盖。
         # 演示区：三个入口、说明与请求页结果区
         cdp.navigate(HUB_URL)
         cdp.wait_text("组件")
@@ -534,7 +540,7 @@ def run() -> int:
         cdp.wait_text("Button 按钮")
         cdp.wait_text("打开示例")
         assert_true(
-            "/pages-template/docs/detail?slug=button" in cdp.eval("location.hash"),
+            "/pages-template/docs/detail?slug=button" in current_route(cdp),
             "组件卡片未进入文档详情",
         )
 
@@ -581,13 +587,16 @@ def run() -> int:
         )
         cdp.eval("[...document.querySelectorAll('.home-card')].find((card) => card.innerText.includes('文档')).click(); 'ok'")
         cdp.wait_text("核心特性")
-        assert_true("/pages-template/docs/detail" in cdp.eval("location.hash"), "首页文档入口未直达文档详情")
+        assert_true("/pages-template/docs/detail" in current_route(cdp), "首页文档入口未直达文档详情")
         assert_true(cdp.eval("!!document.querySelector('.split-side .doc-sidebar')"), "文档详情缺少左侧目录")
         assert_web_header(cdp, "首页文档入口", expect_active=False)
         cdp.eval("document.querySelector('.web-brand').click(); 'ok'")
         cdp.wait_text("uni-vk-x 模板项目")
-        home_hash = cdp.eval("location.hash")
-        assert_true("/pages/index/index" in home_hash or home_hash in ("#/", ""), f"品牌回首页失败: {home_hash}")
+        home_route = current_route(cdp)
+        assert_true(
+            "/pages/index/index" in home_route or home_route in ("/", "#/", "/#/", ""),
+            f"品牌回首页失败: {home_route}",
+        )
         log("PASS 首页入口与品牌回首页")
 
         cdp.navigate(REQUEST_URL)

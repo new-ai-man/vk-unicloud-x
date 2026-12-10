@@ -26,10 +26,6 @@ function filter(entry) {
   if (parts.includes('node_modules')) return false;
   if (normalized === '.agents/cli' || normalized.startsWith('.agents/cli/')) return false;
 
-  if (normalized === 'docs/.env.local') return false;
-  if (normalized.startsWith('docs/.vitepress/dist/')) return false;
-  if (normalized.startsWith('docs/.vitepress/cache/')) return false;
-
   if (normalized === '.agents/config.local.json') return false;
   if (normalized.startsWith('.agents/evals/runs/')) return false;
   if (normalized.includes('/__pycache__/')) return false;

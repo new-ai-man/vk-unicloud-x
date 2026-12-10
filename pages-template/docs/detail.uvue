@@ -1,4 +1,21 @@
 <template>
+  <!-- #ifdef H5 -->
+  <page-meta>
+    <head>
+      <title>{{ pageTitle }}</title>
+      <meta name="description" :content="pageDescription" />
+      <meta name="keywords" :content="pageKeywords" />
+      <link v-if="canonicalUrl" rel="canonical" :href="canonicalUrl" />
+      <meta property="og:type" content="article" />
+      <meta property="og:title" :content="pageTitle" />
+      <meta property="og:description" :content="pageDescription" />
+      <meta v-if="canonicalUrl" property="og:url" :content="canonicalUrl" />
+      <meta v-if="ogImage" property="og:image" :content="ogImage" />
+      <meta name="twitter:card" content="summary" />
+    </head>
+  </page-meta>
+  <!-- #endif -->
+
   <view class="doc-page" :class="[themeClass, windowClass]">
     <web-header :section="headerSection" />
 
@@ -82,12 +99,14 @@
 </template>
 
 <script setup>
-  import { computed, ref } from 'vue';
+  import { computed, onMounted, ref, watch } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
   import { useI18n } from 'vue-i18n';
   import vk from '@/uni_modules/vk-unicloud';
   import { useTheme } from '@/common/theme';
   import { usePageWindowSize, useWindowSize } from '@/common/layout';
+  import { SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from '@/config/seo.js';
+  import { appBaseUrl, appRouteUrl } from '@/common/seo/url.js';
   import { DOC_CATALOG } from '@/common/docs/catalog.js';
   import { DOCS as DOCS_HANS } from './data/zhHans.js';
   import { DOCS as DOCS_HANT } from './data/zhHant.js';
@@ -152,6 +171,21 @@
     return t(`category.${item.category}`);
   });
 
+  const pageTitle = computed(() => (doc.value ? `${doc.value.title} - ${SITE_NAME}` : `${SITE_NAME} 文档`));
+  const pageDescription = computed(() => {
+    if (doc.value && doc.value.description) return doc.value.description;
+    return SITE_DESCRIPTION;
+  });
+  const pageKeywords = computed(() => {
+    const title = doc.value ? doc.value.title : SITE_NAME;
+    return `${title}, ${categoryLabel.value}, uni-app x, vk-unicloud, uvx-ui`;
+  });
+  const canonicalUrl = computed(() => {
+    if (!SITE_ORIGIN || !slug.value) return '';
+    return `${SITE_ORIGIN}${appRouteUrl(`/pages-template/docs/detail?slug=${slug.value}`)}`;
+  });
+  const ogImage = computed(() => (SITE_ORIGIN ? `${SITE_ORIGIN}/static/logo.png` : ''));
+
   const sidebarGroups = computed(() => {
     const groups = [];
     for (const group of DOC_CATALOG.guideGroups || []) {
@@ -197,6 +231,66 @@
     return first ? first.slug : '';
   }
 
+  // #ifdef H5
+  function setMeta(name, content) {
+    try {
+      if (typeof document === 'undefined' || !content) return;
+      let el = document.querySelector(`meta[name="${name}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('name', name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    } catch (e) {}
+  }
+
+  function setMetaProperty(property, content) {
+    try {
+      if (typeof document === 'undefined' || !content) return;
+      let el = document.querySelector(`meta[property="${property}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute('property', property);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    } catch (e) {}
+  }
+
+  function setCanonical(href) {
+    try {
+      if (typeof document === 'undefined' || !href) return;
+      let el = document.querySelector('link[rel="canonical"]');
+      if (!el) {
+        el = document.createElement('link');
+        el.setAttribute('rel', 'canonical');
+        document.head.appendChild(el);
+      }
+      el.setAttribute('href', href);
+    } catch (e) {}
+  }
+
+  function applyClientSeo() {
+    try {
+      if (typeof document === 'undefined') return;
+      document.title = pageTitle.value;
+      setMeta('description', pageDescription.value);
+      setMeta('keywords', pageKeywords.value);
+      setMetaProperty('og:title', pageTitle.value);
+      setMetaProperty('og:description', pageDescription.value);
+      if (canonicalUrl.value) {
+        setCanonical(canonicalUrl.value);
+        setMetaProperty('og:url', canonicalUrl.value);
+      }
+      if (ogImage.value) setMetaProperty('og:image', ogImage.value);
+    } catch (e) {}
+  }
+
+  onMounted(applyClientSeo);
+  watch([doc, locale], applyClientSeo);
+  // #endif
+
   function localize(record) {
     if (!record) return '';
     return record[locale.value] || record['zh-Hans'] || '';
@@ -220,8 +314,8 @@
     if (!src) return;
     const path = src.startsWith('/') ? src : `/${src}`;
     // #ifdef H5
-    const base = `${window.location.origin}${window.location.pathname}`;
-    window.open(`${base}#${path}`, '_blank');
+    const base = appBaseUrl();
+    window.open(`${base}${appRouteUrl(path)}`, '_blank');
     // #endif
     // #ifndef H5
     vk.navigateTo(path);

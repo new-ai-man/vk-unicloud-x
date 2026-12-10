@@ -20,6 +20,7 @@
   import { onMounted, watch } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { useTheme } from '@/common/theme';
+  import { appBaseUrl, appRouteUrl } from '@/common/seo/url.js';
 
   const props = defineProps({
     src: {
@@ -40,8 +41,8 @@
     const path = demoPath();
     if (!path) return;
     // #ifdef H5
-    const base = `${window.location.origin}${window.location.pathname}`;
-    window.open(`${base}#${path}`, '_blank');
+    const base = appBaseUrl();
+    window.open(`${base}${appRouteUrl(path)}`, '_blank');
     // #endif
     // #ifndef H5
     uni.navigateTo({ url: path });
@@ -53,10 +54,10 @@
     try {
       const host = document.getElementById('demo-preview-host');
       if (!host || !props.src) return;
-      const base = `${window.location.origin}${window.location.pathname}`;
+      const base = appBaseUrl();
       host.innerHTML = '';
       const frame = document.createElement('iframe');
-      frame.src = `${base}#${demoPath()}?embed=1`;
+      frame.src = `${base}${appRouteUrl(demoPath())}?embed=1`;
       frame.style.width = '100%';
       frame.style.height = '100%';
       frame.style.border = '0';

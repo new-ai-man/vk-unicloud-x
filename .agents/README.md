@@ -73,7 +73,7 @@
 - `check-secrets.sh`：项目自有代码里的 token / 私钥 / AccessKey。
 - `check-cloud.sh`：云函数语法、DAO、权限前缀、param、schema、调试残留。
 - `check-cli.sh`：构建模板并创建干净/演示项目，各跑一遍静态门禁。
-- `check-docs.sh`：docs 依赖存在时构建 VitePress。
+- `check-docs.sh`：校验文档数据可重复生成与三语 key 对齐。
 - `check-mp.sh`：HBuilderX 编译 mp-weixin（只编译，不启动开发者工具）。
 - `handoff.sh check`：交接 frontmatter、章节、密钥、下一步数量；已接入 `check.sh`。
 - `build-showcase.mjs --check`：演示 manifest、catalog、页面注册与预览图一致性；已接入 `check.sh`。

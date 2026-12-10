@@ -1,9 +1,9 @@
 ---
 status: active
-updated: 2026-12-10T14:05:00+0800
+updated: 2026-12-10T16:35:00+0800
 branch: main
-base_commit: f7d36c2
-next: "提交 A+B+C 全部改动并推送"
+base_commit: fe19c20
+next: "提交 A+B+C 与 Web 部署改动并推送"
 ---
 
 # 交接说明
@@ -19,8 +19,9 @@ next: "提交 A+B+C 全部改动并推送"
 - 更新时间：2026-12-10 10:48
 - 分支：main
 - 最近提交：f7d36c2 chore: 归档 stale 校准交接
-- 工作区：A+B+C 改动尚未提交；`pages/index/index.uvue` 还混有上一任务的首页页脚移除
-- 能否运行：静态、文档、浏览器、CLI、小程序编译全部 PASS
+- 工作区：A+B+C 与 Web 部署改动尚未提交
+- 能否运行：静态、文档、浏览器、CLI、小程序编译全部 PASS；Web 已部署到支付宝云前端托管
+- 线上地址：`https://env-00jy5y14aq5l-static.normal.cloudstatic.cn/`（服务空间 `mytest002` / `env-00jy5y14aq5l`）
 
 ## 已完成
 
@@ -37,6 +38,11 @@ next: "提交 A+B+C 全部改动并推送"
 - 左侧目录分类标题加粗提色，并用 `uvx-sticky` 实现滚动吸顶（吸顶位置 = 状态栏 + 61px 导航栏高度）；移动端抽屉里通过 `:sticky="false"` 关闭吸顶
 - 移除文档详情、文档组件库、文档搜索和组件/模块/页面汇总页底部的 `site-footer`，并删除未再使用的 `components/site-footer`；这些容器补充了底部留白
 - 文档底部改为参考稿的上一篇/下一篇卡片：左右等宽、带边框圆角，上一篇左对齐、下一篇右对齐，缺一篇时保留占位
+- 移除 VitePress 集成：删除 `docs/.vitepress`、`docs/package*.json`、`.env.example`、`index.md`、`demo.md`、`public`，移除根脚本 `docs:install/dev/build`；保留 `docs/guide`、`components`、`i18n`、`site.manifest.json` 作为 App 内文档站内容源
+- Web SEO 基础：`index.html` 增加 `<!--head-meta-->`；文档详情用 `page-meta` 输出 title / description / keywords / canonical / OG；新增 `config/seo.js`、`common/seo/url.js`、`.agents/tools/docs/build-seo.mjs` 与 `vite.config.js`，支持 `npm run seo:build` 生成 sitemap/robots 并复制到 Web 发行目录。`SITE_ORIGIN` 需部署前填写
+- 部署配置收敛到 `config/deploy.js`（mode / hosting / base / origin / ssrBase）：`vite.config.js` 据此计算路由资源基址，`build-seo.mjs` 校验 origin 与 base 一致；新增 `check-deploy.mjs`、`npm run deploy:check` 并接入 `npm test`，按云厂商与托管方式校验路由模式，并输出 uniCloud / Nginx / Apache 回退配置
+- Web 路由改为 `hash`：支付宝云前端网页托管不支持 history 深链回退，子路径会被 302 到 `index.html`/`404.html` 且原始路径丢失（`document.referrer` 为空），无法用脚本还原；hash 路由下刷新和分享均可用。`index.html` 把 `/index.html` 归一化为 `/`；前端托管「网站首页」「404 页面」均配置为 `index.html`。需要 history 与最强 SEO 时改用 SSR 或 Nginx/Apache
+- 已用 `cli publish web --webHosting true --provider alipay --spaceId env-00jy5y14aq5l` 上传 370 个文件到前端托管，线上验证首页、文档 hash 深链、canonical、组件 iframe 预览与 sitemap 均正常
 - C：`config/showcase.manifest.json` 作为单一源
   - 生成 `common/demo/catalog.js`
   - 生成 `config/pages.demo.json` 的 subPackages
@@ -79,6 +85,9 @@ app.config.js / package.json / README.md
 - `npm test`：PASS（含 manifest 生成物校验）
 - `npm run test:docs`：PASS（163 个 key 三语对齐）
 - `npm run test:browser`：PASS（三入口切换、封面加载、组件卡片直达文档页、组件文档右侧预览、文档三栏与左栏拖拽、1440/375）
+- Web 发行：`cli publish web` 成功（370 文件）；线上 `/#/pages-template/docs/detail?slug=guide-install` 标题/描述/canonical 正确，`/index.html#/...` 会归一化为 `/#/...`，组件文档 iframe 预览正常
+- SEO：`SITE_ORIGIN=... npm run seo:build` 生成 hash 路由的 sitemap/robots，并已验证构建复制到 Web 发行目录根部与线上可访问
+- 部署门禁：根目录 uniCloud、子目录 `/docs/` + Nginx、SSR 配置均通过 `npm run deploy:check`；子目录 sitemap URL 已验证带 `/docs/` 前缀
 - `npm run test:cli`：PASS（clean / demo）
 - `npm run test:mp`：PASS
 - `npm run showcase:check`：PASS（76 组件、4 模块、4 页面）
@@ -86,12 +95,13 @@ app.config.js / package.json / README.md
 
 ## 下一步（最多 3 条）
 
-1. 提交 A+B+C 全部改动并推送；首页页脚移除单独提交
-2. 后续改演示内容：只改 manifest，再跑 `showcase:build` + `pages:demo`
-3. 需要新预览图时：启动 HBuilderX Web 预览后跑 `showcase:previews`
+1. 提交并推送 A+B+C 与 Web 部署改动
+2. 如改用正式域名：更新 `config/deploy.js` 的 `origin`、`config/seo.js` 的 `SITE_ORIGIN`，重新 `npm run seo:build` 并部署
+3. 需要 history 与最强 SEO 时按 `docs/README.md` 执行 uni-app x SSR 发行，或部署到 Nginx/Apache 并切回 history
 
 ## 坑 / 不要重试
 
+- 不要给支付宝云前端托管使用 history 路由：其 404/首页都是 302，深链原始路径会丢失；默认保持 hash
 - 不要手改 `common/demo/catalog.js` 或 `config/pages.demo.json`，会被 `showcase:check` 拦下
 - 改 manifest 后必须依次执行 `npm run showcase:build`、`npm run pages:demo`
 - 新增条目必须准备 `static/showcase/<type>s/<slug>.jpg`，除非显式 `preview: false`

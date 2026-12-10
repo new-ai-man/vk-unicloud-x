@@ -1,12 +1,5 @@
 # 允许出现在 package.json 的 npm 依赖；新增依赖必须先在这里登记并说明原因。
 tar
-@element-plus/icons-vue
-@types/node
-element-plus
-sass
-typescript
-vitepress
-vue
 # 文档数据编译：Markdown → uni-app x 可渲染 JSON
 markdown-it
 markdown-it-container

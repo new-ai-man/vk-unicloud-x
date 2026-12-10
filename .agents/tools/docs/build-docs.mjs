@@ -206,7 +206,7 @@ function parseHtmlBlock(html) {
   if (blocks.length) return blocks;
   if (/<style\b/i.test(html)) return [];
   if (/<Changelog\b/i.test(html)) {
-    // VitePress 自定义组件，站点里直接忽略标签，保留后面的 Markdown 正文。
+    // 文档站自定义组件，生成数据时忽略标签，保留后面的 Markdown 正文。
     return [];
   }
   const text = htmlText(html);

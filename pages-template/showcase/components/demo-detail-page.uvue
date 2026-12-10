@@ -99,6 +99,7 @@
   import { useTheme } from '@/common/theme';
   import { useWindowSize } from '@/common/layout';
   import { DEMO_CATEGORIES, getDemoItem, getDemoItems, localizeDemo } from '@/common/demo/catalog.js';
+  import { appBaseUrl, appRouteUrl } from '@/common/seo/url.js';
   import DocSidebar from '../../docs/components/doc-sidebar.uvue';
   import DemoPreview from './demo-preview.uvue';
   import SplitLayout from './split-layout.uvue';
@@ -191,8 +192,8 @@
     const path = src && src.startsWith('/') ? src : `/${src || ''}`;
     if (!path || path === '/') return;
     // #ifdef H5
-    const base = `${window.location.origin}${window.location.pathname}`;
-    window.open(`${base}#${path}`, '_blank');
+    const base = appBaseUrl();
+    window.open(`${base}${appRouteUrl(path)}`, '_blank');
     // #endif
     // #ifndef H5
     uni.navigateTo({ url: path });
