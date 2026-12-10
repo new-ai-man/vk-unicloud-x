@@ -13,7 +13,7 @@
 │   └── vk-dev/               # vk 项目开发流程
 ├── tools/
 │   ├── cloud/                # 云函数可执行脚本
-│   └── project/              # create / design / 页面/Web/依赖/密钥/CLI/文档/MP 门禁
+│   └── project/              # create / design / 页面/Web/布局/平台/CLI/文档/MP 门禁与预览截图
 ├── cli/                      # npm create-vk-unicloud-x 发布包（不进入模板）
 ├── templates/cloud/          # 新建云函数/页面骨架
 ├── handoff/                  # 单活跃交接 HANDOFF.md + TEMPLATE + archive
@@ -76,6 +76,7 @@
 - `check-docs.sh`：docs 依赖存在时构建 VitePress。
 - `check-mp.sh`：HBuilderX 编译 mp-weixin（只编译，不启动开发者工具）。
 - `handoff.sh check`：交接 frontmatter、章节、密钥、下一步数量；已接入 `check.sh`。
+- `build-showcase.mjs --check`：演示 manifest、catalog、页面注册与预览图一致性；已接入 `check.sh`。
 
 全量入口：`bash .agents/evals/scripts/run.sh`；日常增量：`bash .agents/tools/project/check-changed.sh`（`run.sh --changed` 同义）。
 

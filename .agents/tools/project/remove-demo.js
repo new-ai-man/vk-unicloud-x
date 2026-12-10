@@ -12,16 +12,15 @@ const pagesJsonPath = path.join(root, 'pages.json');
 const demoConfigPath = path.join(root, 'config/demo.js');
 
 const DEMO_ROOTS = [
-  'pages-template/vk/docs',
-  'pages-template/vk/demo',
-  'pages-template/uvx/basic',
-  'pages-template/uvx/other',
-  'pages-template/uvx/data',
-  'pages-template/uvx/form',
-  'pages-template/uvx/feedback',
-  'pages-template/uvx/layout',
-  'pages-template/uvx/navigation',
+  'pages-template/components',
+  'pages-template/blocks',
+  'pages-template/showcase',
+  'pages-template/docs',
 ];
+
+const DEMO_PAGES = new Map([
+  ['pages-template/templates', new Set(['index', 'detail'])],
+]);
 
 function fail(message) {
   console.error(`DEMO REMOVE: ${message}`);
@@ -39,7 +38,16 @@ try {
 
 const roots = new Set(DEMO_ROOTS);
 if (Array.isArray(pages.subPackages)) {
-  pages.subPackages = pages.subPackages.filter((item) => item && !roots.has(item.root));
+  pages.subPackages = pages.subPackages
+    .filter((item) => item && !roots.has(item.root))
+    .map((item) => {
+      const hidden = DEMO_PAGES.get(item.root);
+      if (!hidden) return item;
+      return {
+        ...item,
+        pages: (item.pages || []).filter((page) => !hidden.has(page.path)),
+      };
+    });
 }
 if (Array.isArray(pages.pages)) {
   pages.pages = pages.pages.filter((item) => {
@@ -53,14 +61,44 @@ if (fs.existsSync(demoConfigPath)) {
   fs.writeFileSync(demoConfigPath, "// 干净项目不包含演示区。\nexport const DEMO_ENABLED = false;\n", 'utf8');
 }
 
+const homePath = path.join(root, 'pages', 'index', 'index.uvue');
+if (fs.existsSync(homePath)) {
+  let home = fs.readFileSync(homePath, 'utf8');
+  home = home.replace(
+    /\n\s*<view v-if="demoEnabled" class="home-grid">[\s\S]*?<\/view>\s*\n\s*<view v-else class="home-actions">/,
+    '\n        <view class="home-actions">',
+  );
+  home = home.replace("  import { DEMO_ENABLED } from '@/config/demo.js';\n", '');
+  home = home.replace('  const demoEnabled = DEMO_ENABLED;\n', '');
+  home = home.replace(/\n  const entries = \[[\s\S]*?\n  \];\n/, '\n');
+  home = home.replace(/\n  function openEntry\(entry\) \{[\s\S]*?\n  \}\n/, '\n');
+  fs.writeFileSync(homePath, home, 'utf8');
+}
+
 for (const demoRoot of DEMO_ROOTS) {
   fs.rmSync(path.join(root, demoRoot), { recursive: true, force: true });
 }
-fs.rmSync(path.join(root, 'pages-template/uvx'), { recursive: true, force: true });
+fs.rmSync(path.join(root, 'pages-template/components'), { recursive: true, force: true });
+fs.rmSync(path.join(root, 'pages-template/templates/index.uvue'), { force: true });
+fs.rmSync(path.join(root, 'pages-template/templates/detail.uvue'), { force: true });
 fs.rmSync(path.join(root, 'docs'), { recursive: true, force: true });
+fs.rmSync(path.join(root, 'static', 'showcase'), { recursive: true, force: true });
+fs.rmSync(path.join(root, 'common', 'demo'), { recursive: true, force: true });
+fs.rmSync(path.join(root, 'config', 'showcase.manifest.json'), { force: true });
+fs.rmSync(path.join(root, '.agents', 'tools', 'project', 'build-showcase.mjs'), { force: true });
+fs.rmSync(path.join(root, '.agents', 'tools', 'project', 'capture-showcase.py'), { force: true });
 fs.rmSync(path.join(root, '.agents', 'tools', 'docs'), { recursive: true, force: true });
 fs.rmSync(path.join(root, 'config', 'pages.demo.json'), { force: true });
 fs.rmSync(path.join(root, '.agents', 'tools', 'project', 'pages-mode.js'), { force: true });
+
+const handoffPath = path.join(root, '.agents', 'handoff', 'HANDOFF.md');
+if (fs.existsSync(handoffPath)) {
+  const handoff = fs.readFileSync(handoffPath, 'utf8')
+    .replace(/^status:.*$/m, 'status: done')
+    .replace(/^base_commit:.*$/m, 'base_commit: 无')
+    .replace(/^next:.*$/m, 'next: "无"');
+  fs.writeFileSync(handoffPath, handoff, 'utf8');
+}
 
 const packagePath = path.join(root, 'package.json');
 if (fs.existsSync(packagePath)) {
@@ -74,6 +112,9 @@ if (fs.existsSync(packagePath)) {
     delete pkg.scripts['docs:dev'];
     delete pkg.scripts['docs:build'];
     delete pkg.scripts['docs:data'];
+    delete pkg.scripts['showcase:build'];
+    delete pkg.scripts['showcase:check'];
+    delete pkg.scripts['showcase:previews'];
     if (pkg.scripts['design:check']) {
       pkg.scripts['design:check'] = 'bash .agents/tools/project/design.sh check';
     }
@@ -81,5 +122,5 @@ if (fs.existsSync(packagePath)) {
   fs.writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf8');
 }
 
-console.log('DEMO REMOVE: 已删除 pages-template 下的演示、文档和 78 个 uvx 示例，并关闭演示入口。');
-console.log('DEMO REMOVE: pages-template/vk 下的登录、注册、注销和 404 保留。');
+console.log('DEMO REMOVE: 已删除 pages-template 下的展示、模块、页面入口、文档和组件示例，并关闭演示入口。');
+console.log('DEMO REMOVE: pages-template/templates 下的登录、注册、注销和 404 保留。');

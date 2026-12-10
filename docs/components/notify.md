@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/feedback/notify/notify" title="Notify 消息提示" />
+<h5-demo src="pages-template/components/feedback/notify/notify" title="Notify 消息提示" />
 
 # Notify 消息提示
 

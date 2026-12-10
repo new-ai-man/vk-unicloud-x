@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/radio/radio" title="Radio 单选框" />
+<h5-demo src="pages-template/components/form/radio/radio" title="Radio 单选框" />
 
 # Radio 单选框
 

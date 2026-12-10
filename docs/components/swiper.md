@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/layout/swiper/swiper" title="Swiper 轮播图" />
+<h5-demo src="pages-template/components/layout/swiper/swiper" title="Swiper 轮播图" />
 
 # Swiper 轮播图
 

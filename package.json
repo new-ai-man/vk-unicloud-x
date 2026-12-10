@@ -13,7 +13,7 @@
     "pages:status": "node .agents/tools/project/pages-mode.js status",
     "demo:remove": "node .agents/tools/project/remove-demo.js",
     "design": "bash .agents/tools/project/design.sh",
-    "design:check": "bash .agents/tools/project/design.sh check && bash .agents/tools/project/check-design.sh --files pages-template/vk/demo/design/design.uvue",
+    "design:check": "bash .agents/tools/project/design.sh check && bash .agents/tools/project/check-design.sh --files pages-template/blocks/design-system/design.uvue",
     "docs:install": "npm --prefix docs install",
     "docs:dev": "npm --prefix docs run dev",
     "docs:build": "npm --prefix docs run build",
@@ -28,7 +28,10 @@
     "handoff:archive": "bash .agents/tools/project/handoff.sh archive",
     "test:changed": "bash .agents/tools/project/check-changed.sh",
     "preview:status": "bash .agents/tools/project/dev.sh status",
-    "preview:start": "bash .agents/tools/project/dev.sh start"
+    "preview:start": "bash .agents/tools/project/dev.sh start",
+    "showcase:previews": "python3 .agents/tools/project/capture-showcase.py",
+    "showcase:build": "node .agents/tools/project/build-showcase.mjs",
+    "showcase:check": "node .agents/tools/project/build-showcase.mjs --check"
   },
   "keywords": [
     "uni-app-x",

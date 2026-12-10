@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/data/badge/badge" title="Badge 徽标数" />
+<h5-demo src="pages-template/components/data/badge/badge" title="Badge 徽标数" />
 
 # Badge 徽标数
 

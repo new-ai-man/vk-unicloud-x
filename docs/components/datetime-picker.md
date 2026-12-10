@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/datetime-picker/datetime-picker" title="DatetimePicker 时间选择器" />
+<h5-demo src="pages-template/components/form/datetime-picker/datetime-picker" title="DatetimePicker 时间选择器" />
 
 # DatetimePicker 时间选择器
 

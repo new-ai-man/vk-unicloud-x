@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/data/scroll-list/scroll-list" title="ScrollList 横向滚动列表" />
+<h5-demo src="pages-template/components/data/scroll-list/scroll-list" title="ScrollList 横向滚动列表" />
 
 # ScrollList 横向滚动列表
 

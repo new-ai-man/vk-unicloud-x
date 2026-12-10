@@ -41,10 +41,10 @@ def demo_registered() -> bool:
         pages = json.loads((ROOT / "pages.json").read_text(encoding="utf-8"))
     except Exception:
         return False
-    return any(item.get("root") == "pages-template/vk/demo" for item in pages.get("subPackages", []))
+    return any(item.get("root") == "pages-template/showcase" for item in pages.get("subPackages", []))
 
 if not demo_registered():
-    print("BROWSER SMOKE: SKIP（当前 pages.json 是 app 模式，未注册 pages-template/vk/demo）")
+    print("BROWSER SMOKE: SKIP（当前 pages.json 是 app 模式，未注册 pages-template/showcase）")
     raise SystemExit(0)
 def probe_url(url: str, timeout: float = 1.5) -> bool:
     try:
@@ -69,14 +69,19 @@ def detect_preview() -> tuple[str, bool]:
 BASE_URL, PREVIEW_ALREADY_RUNNING = detect_preview()
 ALLOW_HEADLESS = "--allow-headless" in sys.argv or os.environ.get("ALLOW_HEADLESS") == "1"
 HOME_URL = BASE_URL + "/#/pages/index/index"
-HUB_URL = BASE_URL + "/#/pages-template/vk/demo/index/index"
-REQUEST_URL = BASE_URL + "/#/pages-template/vk/demo/request/request"
-FEEDBACK_URL = BASE_URL + "/#/pages-template/vk/demo/feedback/feedback"
-COMPONENT_URL = BASE_URL + "/#/pages-template/vk/demo/component/component"
-UVX_URL = BASE_URL + "/#/pages-template/uvx/basic/button/button"
-DESIGN_URL = BASE_URL + "/#/pages-template/vk/demo/design/design"
-PINIA_URL = BASE_URL + "/#/pages-template/vk/demo/pinia/pinia"
-LOGIN_URL = BASE_URL + "/#/pages-template/vk/login/index/index"
+HUB_URL = BASE_URL + "/#/pages-template/components/index"
+BLOCKS_URL = BASE_URL + "/#/pages-template/blocks/index"
+TEMPLATES_URL = BASE_URL + "/#/pages-template/templates/index"
+REQUEST_URL = BASE_URL + "/#/pages-template/blocks/request/request"
+FEEDBACK_URL = BASE_URL + "/#/pages-template/blocks/feedback/feedback"
+COMPONENT_URL = BASE_URL + "/#/pages-template/blocks/star-rating/star-rating"
+UVX_URL = BASE_URL + "/#/pages-template/components/basic/button/button"
+DESIGN_URL = BASE_URL + "/#/pages-template/blocks/design-system/design"
+PINIA_URL = BASE_URL + "/#/pages-template/showcase/examples/pinia/pinia"
+LOGIN_URL = BASE_URL + "/#/pages-template/templates/auth/index/index"
+DETAIL_BLOCK_URL = BASE_URL + "/#/pages-template/blocks/detail?slug=request-form"
+DETAIL_TEMPLATE_URL = BASE_URL + "/#/pages-template/templates/detail?slug=login"
+DOC_DETAIL_URL = BASE_URL + "/#/pages-template/docs/detail?slug=guide-install"
 
 
 def chrome_path() -> str:
@@ -142,11 +147,13 @@ class CDP:
 
     def wait_text(self, text: str, timeout: float = 20.0) -> None:
         deadline = time.time() + timeout
+        body = ""
         while time.time() < deadline:
-            if text in (self.eval("document.body.innerText") or ""):
+            body = self.eval("document.body.innerText") or ""
+            if text in body:
                 return
             time.sleep(0.3)
-        raise AssertionError(f"页面未出现: {text}")
+        raise AssertionError(f"页面未出现: {text}；当前文本: {body[:300]!r}")
 
     def navigate(self, url: str) -> None:
         self.send("Page.navigate", {"url": url})
@@ -204,13 +211,13 @@ def assert_web_header(cdp: CDP, label: str, expect_active: bool = True) -> None:
     assert_true(abs(box["top"]) <= 1, f"{label}: Web 导航栏未贴顶 ({box})")
     assert_true(box["width"] >= 320, f"{label}: Web 导航栏宽度异常 ({box})")
     if expect_active:
-        active = cdp.eval("document.querySelector('.web-nav-link-active')?.innerText || ''")
+        active = cdp.eval("document.querySelector('.web-center-link-active')?.innerText || ''")
         assert_true(bool(active.strip()), f"{label}: Web 导航栏没有当前栏目")
     align = cdp.eval(
         "(() => {"
         " const brand = document.querySelector('.web-brand');"
-        " const nav = document.querySelector('.web-nav-text');"
-        " const content = document.querySelector('.home-content, .demo-content, .feedback-content');"
+        " const nav = document.querySelector('.web-center-text');"
+        " const content = document.querySelector('.home-content, .demo-index-content, .feedback-content');"
         " if (!brand || !nav || !content) return null;"
         " const text = content.firstElementChild || content;"
         " const b = brand.getBoundingClientRect();"
@@ -310,12 +317,27 @@ def run() -> int:
         cdp.send("Page.enable")
         cdp.send("Runtime.enable")
 
-        # 演示区：入口、说明与请求页结果区
+        # 演示区：三个入口、说明与请求页结果区
         cdp.navigate(HUB_URL)
-        cdp.wait_text("演示中心")
+        cdp.wait_text("组件")
+        cdp.wait_text("Button")
+        assert_true(
+            cdp.eval("document.querySelectorAll('.demo-card-cover').length") > 0,
+            "组件卡片没有预览图",
+        )
+        assert_true(
+            cdp.eval("[...document.querySelectorAll('.demo-card-cover img')].filter((img) => img.naturalWidth > 0).length") > 10,
+            "组件卡片预览图未真正加载",
+        )
+        cdp.navigate(BLOCKS_URL)
         cdp.wait_text("请求调用")
-        cdp.wait_text("退出演示")
-        log("PASS 演示区渲染")
+        cdp.navigate(TEMPLATES_URL)
+        cdp.wait_text("登录")
+        assert_true(
+            cdp.eval("document.querySelectorAll('.demo-card-cover-fallback').length") > 0,
+            "受登录保护的页面缺少占位封面",
+        )
+        log("PASS 组件/模块/页面入口与预览")
 
         cdp.navigate(REQUEST_URL)
         cdp.wait_text("本次请求")
@@ -406,7 +428,7 @@ def run() -> int:
             cdp.eval("document.querySelector('.design-page').classList.contains('mode-light')"),
             "设计页未恢复浅色模式",
         )
-        cdp.eval("[...document.querySelectorAll('.mode-chip')].find(x => x.innerText.includes('跟随系统')).click(); 'ok'")
+        cdp.eval("document.querySelectorAll('.mode-chip')[0].click(); 'ok'")
         time.sleep(0.3)
         log("PASS 明暗模式切换")
         cdp.eval("[...document.querySelectorAll('.theme-chip')].find(x => x.innerText.includes('海青')).click(); 'ok'")
@@ -430,8 +452,10 @@ def run() -> int:
         # 桌面宽屏：页面容器限宽 + 关键区域分栏 + 无横向溢出
         set_viewport(cdp, 1440, 900)
         wide_pages = [
-            (HOME_URL, "uni-app x 全栈模板", ".home-content", 1121),
-            (HUB_URL, "演示中心", ".demo-content", 1121),
+            (HOME_URL, "uni-vk-x 模板项目", ".home-content", 1121),
+            (HUB_URL, "组件", ".demo-index-content", 1121),
+            (BLOCKS_URL, "模块", ".demo-index-content", 1121),
+            (TEMPLATES_URL, "页面", ".demo-index-content", 1121),
             (REQUEST_URL, "本次请求", ".demo-content", 1121),
             (COMPONENT_URL, "星级评分组件", ".demo-content", 1121),
             (FEEDBACK_URL, "说说你的想法", ".feedback-content", 1121),
@@ -449,6 +473,96 @@ def run() -> int:
             assert_true(box["width"] <= max_width, f"{url} 宽屏容器过宽: {box}")
         log("PASS 1440 宽屏页面限宽/无横向溢出")
 
+        cdp.navigate(DOC_DETAIL_URL)
+        cdp.wait_text("安装")
+        assert_true(cdp.eval("!!document.querySelector('.split-side .doc-sidebar')"), "文档详情缺少左侧目录")
+        assert_true(cdp.eval("!!document.querySelector('.doc-toc-side')"), "文档详情缺少右侧大纲")
+        assert_true(cdp.eval("!document.querySelector('.doc-mobile-bar')"), "宽屏文档详情仍显示目录按钮")
+        assert_true(cdp.eval("!document.querySelector('.doc-desc')"), "文档详情重复渲染描述")
+        assert_true(
+            cdp.eval("getComputedStyle(document.querySelector('.doc-eyebrow')).fontSize") == "14px",
+            "文档分组标题字号未提升",
+        )
+        drag = cdp.eval(
+            """(async () => {
+              const handle = document.getElementById('doc-side-resizer');
+              const side = document.querySelector('.split-side');
+              if (!handle || !side) return { ok: false };
+              const before = side.getBoundingClientRect().width;
+              handle.dispatchEvent(new PointerEvent('pointerdown', { clientX: 300, bubbles: true, cancelable: true }));
+              document.dispatchEvent(new PointerEvent('pointermove', { clientX: 340, bubbles: true }));
+              await new Promise((resolve) => setTimeout(resolve, 80));
+              const after = side.getBoundingClientRect().width;
+              document.dispatchEvent(new PointerEvent('pointermove', { clientX: 300, bubbles: true }));
+              document.dispatchEvent(new PointerEvent('pointerup', { clientX: 300, bubbles: true }));
+              return { ok: true, before, after };
+            })()"""
+        )
+        assert_true(isinstance(drag, dict) and drag.get("ok"), "文档详情缺少左栏拖拽手柄")
+        assert_true(drag["after"] > drag["before"] + 20, f"文档左栏拖拽未生效: {drag}")
+        cdp.eval(
+            "(() => { const el = document.querySelector('.doc-sidebar-scroll');"
+            " if (!el) return; el.scrollTop = 500;"
+            " el.dispatchEvent(new Event('scroll', { bubbles: true })); })()"
+        )
+        time.sleep(0.4)
+        sticky_tops = cdp.eval(
+            "[...document.querySelectorAll('.doc-side-group-title')]"
+            ".map((el) => Math.round(el.getBoundingClientRect().top))"
+        )
+        assert_true(
+            any(61 <= top <= 75 for top in sticky_tops),
+            f"左侧分类标题未吸顶: {sticky_tops}",
+        )
+        assert_true(
+            cdp.eval("document.querySelectorAll('.doc-pager-item').length") == 2
+            and cdp.eval("!!document.querySelector('.doc-pager-next')"),
+            "文档底部上一篇/下一篇卡片缺失",
+        )
+        log("PASS 文档详情三栏布局")
+
+        cdp.navigate(HUB_URL)
+        cdp.wait_text("组件")
+        assert_true(
+            cdp.eval("!!document.querySelector('.web-center-link-active')"),
+            "组件入口没有高亮当前导航",
+        )
+        cdp.eval(
+            "[...document.querySelectorAll('.demo-card')]"
+            ".find((card) => card.innerText.includes('Button')).click(); 'ok'"
+        )
+        cdp.wait_text("Button 按钮")
+        cdp.wait_text("打开示例")
+        assert_true(
+            "/pages-template/docs/detail?slug=button" in cdp.eval("location.hash"),
+            "组件卡片未进入文档详情",
+        )
+
+        # 组件详情已并入文档页：完整文档目录 + 右侧实时预览
+        assert_true(
+            cdp.eval("!!document.querySelector('#demo-preview-host iframe')"),
+            "组件文档未渲染 iframe 预览",
+        )
+        assert_true(
+            cdp.eval(
+                "(document.querySelector('.split-side .doc-sidebar')?.innerText || '').includes('安装')"
+            ),
+            "组件文档缺少安装/配置等前置指南",
+        )
+        assert_true(
+            cdp.eval("!document.querySelector('.doc-toc-side')"),
+            "组件文档右侧仍显示大纲而非预览",
+        )
+        cdp.navigate(DETAIL_BLOCK_URL)
+        cdp.wait_text("请求调用")
+        cdp.wait_text("使用组件")
+        cdp.wait_text("示例代码")
+        cdp.navigate(DETAIL_TEMPLATE_URL)
+        cdp.wait_text("登录")
+        cdp.wait_text("包含能力")
+        cdp.wait_text("示例代码")
+        log("PASS 组件/模块/页面详情差异化渲染")
+
         # 官方 uvx 示例：示例页本身可渲染，文档站通过 iframe 引用
         cdp.navigate(UVX_URL)
         cdp.wait_text("按钮类型")
@@ -460,13 +574,18 @@ def run() -> int:
 
         # 首页入口与品牌回首页
         cdp.navigate(HOME_URL)
-        cdp.wait_text("uni-app x 全栈模板")
-        cdp.eval("document.querySelector('.home-button-primary').click(); 'ok'")
-        cdp.wait_text("指南、组件与示例，都和代码在同一个工程里。")
-        assert_true("/pages-template/vk/docs/index" in cdp.eval("location.hash"), "首页文档入口跳转失败")
+        cdp.wait_text("uni-vk-x 模板项目")
+        assert_true(
+            cdp.eval("document.querySelectorAll('.home-card').length") == 4,
+            "首页入口卡片不是 4 个",
+        )
+        cdp.eval("[...document.querySelectorAll('.home-card')].find((card) => card.innerText.includes('文档')).click(); 'ok'")
+        cdp.wait_text("核心特性")
+        assert_true("/pages-template/docs/detail" in cdp.eval("location.hash"), "首页文档入口未直达文档详情")
+        assert_true(cdp.eval("!!document.querySelector('.split-side .doc-sidebar')"), "文档详情缺少左侧目录")
         assert_web_header(cdp, "首页文档入口", expect_active=False)
         cdp.eval("document.querySelector('.web-brand').click(); 'ok'")
-        cdp.wait_text("uni-app x 全栈模板")
+        cdp.wait_text("uni-vk-x 模板项目")
         home_hash = cdp.eval("location.hash")
         assert_true("/pages/index/index" in home_hash or home_hash in ("#/", ""), f"品牌回首页失败: {home_hash}")
         log("PASS 首页入口与品牌回首页")
@@ -486,8 +605,10 @@ def run() -> int:
 
         set_viewport(cdp, 375, 812)
         for url, text in [
-            (HOME_URL, "uni-app x 全栈模板"),
-            (HUB_URL, "演示中心"),
+            (HOME_URL, "uni-vk-x 模板项目"),
+            (HUB_URL, "组件"),
+            (BLOCKS_URL, "模块"),
+            (TEMPLATES_URL, "页面"),
             (REQUEST_URL, "本次请求"),
             (COMPONENT_URL, "星级评分组件"),
             (FEEDBACK_URL, "说说你的想法"),

@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/upload/upload" title="Upload 上传" />
+<h5-demo src="pages-template/components/form/upload/upload" title="Upload 上传" />
 
 # Upload 上传
 

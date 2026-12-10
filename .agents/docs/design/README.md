@@ -189,7 +189,7 @@ bash .agents/tools/project/design.sh use <design-id>
 </uvx-grid>
 ```
 
-完整可运行示例：`pages-template/vk/demo/design/design.uvue`。它同时验证设计系统信息、主题切换、按钮、输入、开关和单元格。
+完整可运行示例：`pages-template/blocks/design-system/design.uvue`。它同时验证设计系统信息、主题切换、按钮、输入、开关和单元格。
 
 ## 8. 页面骨架
 
@@ -224,9 +224,9 @@ bash .agents/tools/project/design.sh use <design-id>
 
 ### 演示页
 
-演示页统一放 `pages-template/vk/demo/`，根节点同样加 `themeClass`；可以 `@import '../common/demo.css';` 复用按钮、输入、卡片样式。不要复制一套 demo.css。
+模块页统一放 `pages-template/blocks/`，根节点同样加 `themeClass`；可以 `@import '../common/demo.css';` 复用按钮、输入、卡片样式。不要复制一套 demo.css。展示壳和状态示例放 `pages-template/showcase/`。
 
-组件文档首行写 `<h5-demo src="pages-template/uvx/basic/button/button" />`，由 `.agents/tools/docs/build-docs.mjs` 编译成 demo 块；站点里点击“打开示例”跳到对应 demo 路由，不在文档内嵌 iframe。样板见 `docs/components/button.md` 与 `pages-template/uvx/basic/button/button.uvue`。
+组件文档首行写 `<h5-demo src="pages-template/components/basic/button/button" />`，由 `.agents/tools/docs/build-docs.mjs` 编译成 demo 块；站点里点击“打开示例”跳到对应 demo 路由，不在文档内嵌 iframe。样板见 `docs/components/button.md` 与 `pages-template/components/basic/button/button.uvue`。
 
 ## 9. 窗口等级与宽屏骨架
 
@@ -267,7 +267,7 @@ usePageWindowSize(); // 页面级调用，处理 App 旋转和分屏
 - `side-position` 默认 `left`，可设为 `right`。
 - 侧栏只在 `wide` 且 `items` 非空时出现；`compact` / `medium` 不渲染侧栏。
 - 页面根节点仍保留 `themeClass`、`windowClass` 和 `<web-header>`。
-- 首页不使用 `app-shell`，由分区内容自己组织；文档页使用 `pages-template/vk/docs/detail.uvue` 的 sidebar + 正文 + TOC 骨架。
+- 首页不使用 `app-shell`，由分区内容自己组织；文档页使用 `pages-template/docs/detail.uvue` 的 sidebar + 正文 + TOC 骨架。
 
 页面类型规则：
 

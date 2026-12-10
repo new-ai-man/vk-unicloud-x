@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/navigation/steps/steps" title="Steps 步骤条" />
+<h5-demo src="pages-template/components/navigation/steps/steps" title="Steps 步骤条" />
 
 # Steps 步骤条
 

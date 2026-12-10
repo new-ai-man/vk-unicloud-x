@@ -16,20 +16,14 @@
 
         <view v-if="isWide" class="web-header-center">
           <view
+            v-for="item in navItems"
+            :key="item.id"
             class="web-center-link"
-            :class="{ 'web-center-link-active': section === 'home' }"
+            :class="{ 'web-center-link-active': section === item.id }"
             hover-class="web-center-link-hover"
-            @click="goHome"
+            @click="goSection(item.id)"
           >
-            <text class="web-center-text">{{ t('nav.home') }}</text>
-          </view>
-          <view
-            class="web-center-link"
-            :class="{ 'web-center-link-active': section === 'demo' }"
-            hover-class="web-center-link-hover"
-            @click="goDemoCenter"
-          >
-            <text class="web-center-text">{{ t('demo.center.title') }}</text>
+            <text class="web-center-text">{{ t(item.labelKey) }}</text>
           </view>
         </view>
 
@@ -68,6 +62,22 @@
   const embed = ref(false);
   const showBackButton = computed(() => props.showBack && props.section !== 'home' && !isWide.value && !embed.value);
 
+  const NAV_ROUTES = {
+    home: '/pages/index/index',
+    components: '/pages-template/components/index',
+    blocks: '/pages-template/blocks/index',
+    templates: '/pages-template/templates/index',
+    docs: '/pages-template/docs/detail',
+  };
+
+  const navItems = [
+    { id: 'home', labelKey: 'nav.home' },
+    { id: 'components', labelKey: 'demo.type.component' },
+    { id: 'blocks', labelKey: 'demo.type.block' },
+    { id: 'templates', labelKey: 'demo.type.template' },
+    { id: 'docs', labelKey: 'nav.docs' },
+  ];
+
   // #ifdef H5
   try {
     embed.value = window.location.href.indexOf('embed=1') > -1;
@@ -85,14 +95,13 @@
 
   function goHome() {
     if (props.section === 'home') return;
-    uni.reLaunch({ url: '/pages/index/index' });
+    uni.reLaunch({ url: NAV_ROUTES.home });
   }
 
-  function goDemoCenter() {
-    const pages = getCurrentPages();
-    const current = pages.length ? pages[pages.length - 1] : null;
-    if (current && current.route === 'pages-template/vk/demo/index/index') return;
-    uni.reLaunch({ url: '/pages-template/vk/demo/index/index' });
+  function goSection(id) {
+    const route = NAV_ROUTES[id];
+    if (!route || props.section === id) return;
+    uni.reLaunch({ url: route });
   }
 
   function goBack() {
@@ -101,12 +110,10 @@
       uni.navigateBack();
       return;
     }
-    let fallback = '/pages/index/index';
-    if (props.section === 'demo') {
-      fallback = '/pages-template/vk/demo/index/index';
-    } else if (props.section === 'docs' || props.section === 'components') {
-      fallback = '/pages-template/vk/docs/index';
-    }
+    let fallback = NAV_ROUTES[props.section] || '/pages/index/index';
+    if (props.section === 'templates') fallback = NAV_ROUTES.home;
+    if (props.section === 'docs') fallback = NAV_ROUTES.home;
+    if (props.section === 'demo') fallback = NAV_ROUTES.components;
     uni.reLaunch({ url: fallback });
   }
 </script>

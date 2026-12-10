@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/navigation/tabs/tabs" title="Tabs 标签页" />
+<h5-demo src="pages-template/components/navigation/tabs/tabs" title="Tabs 标签页" />
 
 # Tabs 标签页
 

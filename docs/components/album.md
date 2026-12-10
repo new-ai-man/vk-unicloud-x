@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/layout/album/album" title="Album 相册" />
+<h5-demo src="pages-template/components/layout/album/album" title="Album 相册" />
 
 # Album 相册
 

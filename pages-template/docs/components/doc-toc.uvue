@@ -1,0 +1,80 @@
+<template>
+  <view v-if="items.length" class="doc-toc">
+    <text class="doc-toc-title">{{ t('docs.toc.title') }}</text>
+    <view
+      v-for="item in items"
+      :key="item.id"
+      class="doc-toc-item"
+      :class="{ 'doc-toc-item-sub': item.level === 3 }"
+      hover-class="doc-toc-item-hover"
+      @click="jump(item.id)"
+    >
+      <text class="doc-toc-text">{{ item.text }}</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { useI18n } from 'vue-i18n';
+
+  const props = defineProps({
+    items: {
+      type: Array,
+      default() {
+        return [];
+      },
+    },
+  });
+
+  const emit = defineEmits(['jump']);
+  const { t } = useI18n();
+
+  function jump(id) {
+    emit('jump', id);
+  }
+</script>
+
+<style>
+  .doc-toc {
+    padding: 14px 16px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .doc-toc-title {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 19px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .doc-toc-item {
+    padding: 6px 0;
+    cursor: pointer;
+  }
+
+  .doc-toc-item-sub {
+    padding: 5px 0 5px 14px;
+  }
+
+  .doc-toc-item-hover {
+    opacity: 0.62;
+  }
+
+  .doc-toc-text {
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--color-muted-strong);
+  }
+
+  .doc-toc-item-sub .doc-toc-text {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted);
+  }
+</style>

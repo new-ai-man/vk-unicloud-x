@@ -13,15 +13,15 @@ const pagesPath = path.join(root, 'pages.json');
 const demoConfigPath = path.join(root, 'config/demo.js');
 
 const DEMO_ROOTS = new Set([
-  'pages-template/vk/docs',
-  'pages-template/vk/demo',
-  'pages-template/uvx/basic',
-  'pages-template/uvx/other',
-  'pages-template/uvx/data',
-  'pages-template/uvx/form',
-  'pages-template/uvx/feedback',
-  'pages-template/uvx/layout',
-  'pages-template/uvx/navigation',
+  'pages-template/components',
+  'pages-template/blocks',
+  'pages-template/showcase',
+  'pages-template/docs',
+]);
+
+// 真实业务模板保留在 app 模式，只移除其中的演示入口和详情页。
+const DEMO_PAGES = new Map([
+  ['pages-template/templates', new Set(['index', 'detail'])],
 ]);
 
 function fail(message) {
@@ -43,7 +43,16 @@ function baseConfig(demo) {
     const route = String(page && page.path || '');
     return !Array.from(DEMO_ROOTS).some((rootPath) => route === rootPath || route.startsWith(`${rootPath}/`));
   });
-  pages.subPackages = (pages.subPackages || []).filter((pkg) => pkg && !DEMO_ROOTS.has(pkg.root));
+  pages.subPackages = (pages.subPackages || [])
+    .filter((pkg) => pkg && !DEMO_ROOTS.has(pkg.root))
+    .map((pkg) => {
+      const hidden = DEMO_PAGES.get(pkg.root);
+      if (!hidden) return pkg;
+      return {
+        ...pkg,
+        pages: (pkg.pages || []).filter((page) => !hidden.has(page.path)),
+      };
+    });
   return pages;
 }
 
@@ -65,7 +74,7 @@ function currentMode() {
   if (!fs.existsSync(pagesPath)) return 'missing';
   const pages = readJson(pagesPath);
   const roots = new Set((pages.subPackages || []).map((item) => item && item.root));
-  return roots.has('pages-template/vk/demo') ? 'demo' : 'app';
+  return roots.has('pages-template/showcase') ? 'demo' : 'app';
 }
 
 function main() {
@@ -90,7 +99,7 @@ function main() {
 
   console.log(`PAGES MODE: ${mode} 已生成 pages.json（${(next.pages || []).length} 个主页面，${(next.subPackages || []).length} 个分包）`);
   if (mode === 'app') {
-    console.log('PAGES MODE: pages-template 下的演示与 uvx 示例未注册；登录、注销与 404 保留。');
+    console.log('PAGES MODE: pages-template 下的展示、区块、组件示例和文档未注册；登录、注销与 404 保留。');
   }
 }
 

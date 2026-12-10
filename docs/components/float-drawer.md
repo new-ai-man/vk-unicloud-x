@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/layout/float-drawer/float-drawer" title="FloatDrawer 浮动面板" />
+<h5-demo src="pages-template/components/layout/float-drawer/float-drawer" title="FloatDrawer 浮动面板" />
 
 # FloatDrawer 浮动面板
 

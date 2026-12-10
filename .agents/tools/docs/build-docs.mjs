@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 文档数据编译：把 docs/ 下的 Markdown 转成 uni-app x 页面可渲染的 block JSON。
 // 用法：node .agents/tools/docs/build-docs.mjs [--check]
-// 生成物：common/docs/catalog.js、pages-template/vk/docs/data/{zh-Hans,zh-Hant,en}.js、search-*.js
+// 生成物：common/docs/catalog.js、pages-template/docs/data/{zh-Hans,zh-Hant,en}.js、search-*.js
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../../..');
 const DOCS_DIR = path.join(ROOT, 'docs');
 const CATALOG_FILE = path.join(ROOT, 'common/docs/catalog.js');
-const DATA_DIR = path.join(ROOT, 'pages-template/vk/docs/data');
+const DATA_DIR = path.join(ROOT, 'pages-template/docs/data');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(DOCS_DIR, 'site.manifest.json'), 'utf8'));
 const CHECK = process.argv.includes('--check');
 
@@ -402,7 +402,7 @@ function normalizeCategory(value) {
 }
 
 function detectCategory(slug, source) {
-  const match = String(source || '').match(/<h5-demo[^>]*src=["'](?:pages-template\/uvx|pages)\/([^/"']+)\//i);
+  const match = String(source || '').match(/<h5-demo[^>]*src=["'](?:pages-template\/components|pages)\/([^/"']+)\//i);
   if (match) return normalizeCategory(match[1]);
   return normalizeCategory(MANIFEST.componentCategoryFallback[slug] || 'other');
 }

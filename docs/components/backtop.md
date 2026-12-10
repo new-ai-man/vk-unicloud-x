@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/navigation/backtop/backtop" title="BackTop 返回顶部" />
+<h5-demo src="pages-template/components/navigation/backtop/backtop" title="BackTop 返回顶部" />
 
 # BackTop 返回顶部
 

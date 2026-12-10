@@ -284,15 +284,26 @@ async function extractTemplate(target, archive) {
 }
 
 const DEMO_ROOTS = [
-  'pages/demo',
-  'pages/basic',
-  'pages/other',
-  'pages/data',
-  'pages/form',
-  'pages/feedback',
-  'pages/layout',
-  'pages/navigation',
+  'pages-template/components',
+  'pages-template/blocks',
+  'pages-template/showcase',
+  'pages-template/docs',
 ];
+
+const DEMO_PAGES = new Map([
+  ['pages-template/templates', new Set(['index', 'detail'])],
+]);
+
+async function resetHandoff(target) {
+  const handoffPath = path.join(target, '.agents', 'handoff', 'HANDOFF.md');
+  if (!(await pathExists(handoffPath))) return;
+  let handoff = await fs.readFile(handoffPath, 'utf8');
+  handoff = handoff
+    .replace(/^status:.*$/m, 'status: done')
+    .replace(/^base_commit:.*$/m, 'base_commit: 无')
+    .replace(/^next:.*$/m, 'next: "无"');
+  await fs.writeFile(handoffPath, handoff, 'utf8');
+}
 
 async function removeDemo(target) {
   const pagesPath = path.join(target, 'pages.json');
@@ -305,38 +316,37 @@ async function removeDemo(target) {
     });
   }
   if (Array.isArray(pages.subPackages)) {
-    pages.subPackages = pages.subPackages.filter((item) => item && !roots.has(item.root));
+    pages.subPackages = pages.subPackages
+      .filter((item) => item && !roots.has(item.root))
+      .map((item) => {
+        const hidden = DEMO_PAGES.get(item.root);
+        if (!hidden) return item;
+        return {
+          ...item,
+          pages: (item.pages || []).filter((page) => !hidden.has(page.path)),
+        };
+      });
   }
   await fs.writeFile(pagesPath, `${JSON.stringify(pages, null, 2)}\n`, 'utf8');
 
   const appConfigPath = path.join(target, 'app.config.js');
   let appConfig = await fs.readFile(appConfigPath, 'utf8');
   for (const root of DEMO_ROOTS) {
-    const name = root.split('/')[1];
-    appConfig = appConfig.replace(new RegExp(`\\s*['"]/pages/${name}/\\*['"],?`, 'g'), '');
+    const route = `/${root}/*`;
+    appConfig = appConfig.replace(new RegExp(`\\s*['"]${escapeRegExp(route)}['"],?`, 'g'), '');
   }
   await fs.writeFile(appConfigPath, appConfig, 'utf8');
 
   const homePath = path.join(target, 'pages', 'index', 'index.uvue');
   let home = await fs.readFile(homePath, 'utf8');
   home = home.replace(
-    /\n\s*<button v-if="demoEnabled"[\s\S]*?<\/button>/,
-    '',
+    /\n\s*<view v-if="demoEnabled" class="home-grid">[\s\S]*?<\/view>\s*\n\s*<view v-else class="home-actions">/,
+    '\n        <view class="home-actions">',
   );
-  home = home.replace(
-    /\s*<view v-if="demoEnabled" class="home-list">[\s\S]*?<view v-else class="home-list">/,
-    '\n      <view class="home-list">',
-  );
-  home = home.replace(
-    /\s*<view v-if="demoEnabled" class="home-page-row"[\s\S]*?<\/view>\n/,
-    '\n',
-  );
-  home = home.replace(/\s*<text class="home-footnote">[\s\S]*?<\/text>\n/, '\n');
   home = home.replace("  import { DEMO_ENABLED } from '@/config/demo.js';\n", '');
   home = home.replace('  const demoEnabled = DEMO_ENABLED;\n', '');
-  for (const fn of ['openDemo', 'openDesign', 'openRequest']) {
-    home = home.replace(new RegExp(`\\n  function ${fn}\\(\\) \\{[\\s\\S]*?\\n  \\}\\n`), '\n');
-  }
+  home = home.replace(/\n  const entries = \[[\s\S]*?\n  \];\n/, '\n');
+  home = home.replace(/\n  function openEntry\(entry\) \{[\s\S]*?\n  \}\n/, '\n');
   await fs.writeFile(homePath, home, 'utf8');
 
   await fs.writeFile(
@@ -347,7 +357,16 @@ async function removeDemo(target) {
   for (const root of DEMO_ROOTS) {
     await fs.rm(path.join(target, root), { recursive: true, force: true });
   }
+  await fs.rm(path.join(target, 'pages-template', 'components'), { recursive: true, force: true });
+  await fs.rm(path.join(target, 'pages-template', 'templates', 'index.uvue'), { force: true });
+  await fs.rm(path.join(target, 'pages-template', 'templates', 'detail.uvue'), { force: true });
   await fs.rm(path.join(target, 'docs'), { recursive: true, force: true });
+  await fs.rm(path.join(target, 'static', 'showcase'), { recursive: true, force: true });
+  await fs.rm(path.join(target, 'common', 'demo'), { recursive: true, force: true });
+  await fs.rm(path.join(target, 'config', 'showcase.manifest.json'), { force: true });
+  await fs.rm(path.join(target, '.agents', 'tools', 'project', 'build-showcase.mjs'), { force: true });
+  await fs.rm(path.join(target, '.agents', 'tools', 'project', 'capture-showcase.py'), { force: true });
+  await fs.rm(path.join(target, '.agents', 'tools', 'docs'), { recursive: true, force: true });
   await fs.rm(path.join(target, 'config', 'pages.demo.json'), { force: true });
   await fs.rm(path.join(target, '.agents', 'tools', 'project', 'pages-mode.js'), { force: true });
 
@@ -360,6 +379,9 @@ async function removeDemo(target) {
     delete data.scripts['docs:install'];
     delete data.scripts['docs:dev'];
     delete data.scripts['docs:build'];
+    delete data.scripts['showcase:build'];
+    delete data.scripts['showcase:check'];
+    delete data.scripts['showcase:previews'];
     if (data.scripts['design:check']) {
       data.scripts['design:check'] = 'bash .agents/tools/project/design.sh check';
     }
@@ -441,6 +463,7 @@ async function main(argv) {
       delete data.homepage;
     });
 
+    await resetHandoff(target);
     if (!opts.demo) await removeDemo(target);
 
     if (!(await pathExists(path.join(target, '.agents', 'docs')))) {

@@ -1,0 +1,251 @@
+<template>
+  <view class="demo-page" :class="[themeClass, windowClass]">
+    <web-header section="blocks" />
+    <scroll-view class="demo-scroll" direction="vertical">
+      <view class="demo-content">
+        <text class="demo-eyebrow">COMPONENT / STAR RATING</text>
+        <text class="demo-title">星级评分组件</text>
+        <text class="demo-description">点星星或快捷分值，看 v-model 双向绑定。</text>
+
+        <view class="component-columns">
+          <view class="component-main">
+            <view class="demo-card">
+              <text class="demo-label">当前分值</text>
+              <text class="demo-score">{{ rating }} 星</text>
+              <text class="demo-last">最近操作：{{ lastAction }}</text>
+              <star-rating v-model="rating" :max="5" />
+              <view class="demo-quick-row">
+                <button
+                  v-for="n in quickValues"
+                  :key="n"
+                  class="demo-quick"
+                  :class="{ 'demo-quick-active': n === rating }"
+                  hover-class="demo-quick-hover"
+                  @click="setRating(n)"
+                >
+                  <text class="demo-quick-text">{{ n }} 星</text>
+                </button>
+              </view>
+              <button class="demo-button demo-button-secondary" hover-class="demo-button-hover" @click="resetRating">重置为 5 星</button>
+            </view>
+          </view>
+
+          <view class="component-side">
+            <view class="demo-card">
+              <text class="demo-card-title">只读（readonly）</text>
+              <star-rating :model-value="3" :max="5" readonly />
+              <text class="demo-label">固定 3 星，点击无响应</text>
+            </view>
+
+            <view class="demo-card">
+              <text class="demo-card-title">禁用（disabled）</text>
+              <star-rating :model-value="4" :max="5" disabled />
+              <text class="demo-label">固定 4 星，显示为不可操作</text>
+            </view>
+          </view>
+        </view>
+
+        <text class="demo-footer">API：modelValue / max / readonly / disabled；事件 update:modelValue。</text>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+
+  const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  import { ref, watch } from 'vue';
+  import vk from '@/uni_modules/vk-unicloud';
+  import StarRating from './components/star-rating.uvue';
+
+  const rating = ref(5);
+  const lastAction = ref('默认 5 星，点星星或下方分值试试');
+  const quickValues = [1, 2, 3, 4, 5];
+
+  watch(rating, (value) => {
+    lastAction.value = `已改为 ${value} 星`;
+    vk.toast(`已选择 ${value} 星`);
+  });
+
+  function setRating(value) {
+    if (value === rating.value) {
+      vk.toast(`当前已是 ${value} 星`);
+      return;
+    }
+    rating.value = value;
+  }
+
+  function resetRating() {
+    if (rating.value === 5) {
+      vk.toast('当前已是 5 星');
+      return;
+    }
+    rating.value = 5;
+  }
+</script>
+
+<style>
+  .demo-page {
+    flex: 1;
+    height: 100%;
+    background-color: var(--color-surface);
+  }
+  .demo-scroll {
+    flex: 1;
+  }
+  .demo-content {
+    padding: 24px 24px 40px;
+  }
+  .demo-eyebrow {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--main-color);
+    margin-bottom: 10px;
+  }
+  .demo-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--main-color);
+    margin-bottom: 12px;
+  }
+  .demo-description {
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--color-muted);
+    margin-bottom: 24px;
+  }
+  .demo-card {
+    padding: 20px;
+    margin-bottom: 16px;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-soft);
+  }
+  .demo-card-title {
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--main-color);
+    margin-bottom: 10px;
+  }
+  .demo-label {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted);
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+  .demo-score {
+    font-size: 34px;
+    font-weight: bold;
+    line-height: 44px;
+    color: var(--main-color);
+    margin-bottom: 4px;
+  }
+  .demo-last {
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--color-muted);
+    margin-bottom: 8px;
+  }
+  .demo-quick-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+  .demo-quick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    padding: 0;
+    line-height: 40px;
+  }
+  .demo-quick-hover {
+    opacity: 0.72;
+  }
+  .demo-quick-active {
+    background-color: var(--main-color);
+    border-color: var(--main-color);
+  }
+  .demo-quick-text {
+    font-size: 14px;
+    color: var(--main-color);
+  }
+  .demo-quick-active .demo-quick-text {
+    color: var(--color-surface);
+  }
+  .demo-button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin: 16px 0 0;
+    border-radius: var(--radius-md);
+    background-color: var(--main-color) !important;
+    color: var(--color-surface) !important;
+    font-size: 15px;
+  }
+  .demo-button-secondary {
+    background-color: var(--color-surface) !important;
+    color: var(--main-color) !important;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--main-color) !important;
+  }
+  .demo-button-hover {
+    opacity: 0.85;
+  }
+  .demo-footer {
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 20px;
+    margin-top: 8px;
+  }
+  /* #ifdef WEB */
+  .demo-quick::after {
+    border-width: 0;
+  }
+  .demo-content {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .demo-button::after {
+    border-width: 0;
+  }
+  /* #endif */
+
+  .is-content .demo-content {
+    max-width: 1120px;
+    padding: 40px 32px 56px;
+  }
+  .is-content .component-columns {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .is-content .component-main {
+    flex: 1.1;
+    min-width: 0;
+  }
+  .is-content .component-side {
+    flex: 0.9;
+    min-width: 0;
+    margin-left: 20px;
+  }
+  .is-content .demo-title {
+    font-size: 40px;
+  }
+</style>

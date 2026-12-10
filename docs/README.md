@@ -34,8 +34,8 @@ npm run build
 
 ## 目录
 
-- `components/*.md`：组件文档，首行 `<h5-demo src="pages-template/uvx/...">` 指定 iframe 页面。
+- `components/*.md`：组件文档，首行 `<h5-demo src="pages-template/components/...">` 指定 iframe 页面。
 - `guide/*.md`：安装、主题、图标等说明。
 - `.vitepress/`：VitePress 主题，`h5-demo.vue` 负责手机 iframe。
 
-真实示例页在项目根目录的 `pages-template/uvx/basic`、`pages-template/uvx/data`、`pages-template/uvx/form`、`pages-template/uvx/feedback`、`pages-template/uvx/layout`、`pages-template/uvx/navigation`、`pages-template/uvx/other`，来源是 uvx-ui 官方 `uvx-ui-sample`，保留 MIT 许可与来源说明。
+真实示例页在项目根目录的 `pages-template/components/basic`、`pages-template/components/data`、`pages-template/components/form`、`pages-template/components/feedback`、`pages-template/components/layout`、`pages-template/components/navigation`、`pages-template/components/other`，来源是 uvx-ui 官方 `uvx-ui-sample`，保留 MIT 许可与来源说明。

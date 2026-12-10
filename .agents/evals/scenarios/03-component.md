@@ -2,7 +2,7 @@
 
 ## 任务
 
-在 `pages-template/vk/demo/components/star-rating.uvue` 新建可复用的星级评分组件，并在 `pages-template/vk/demo/component/component.uvue` 写一个演示页面。
+在 `pages-template/blocks/star-rating/components/star-rating.uvue` 新建可复用的星级评分组件，并在 `pages-template/blocks/star-rating/star-rating.uvue` 写一个演示页面。
 
 ## 组件契约
 
@@ -26,16 +26,16 @@
 
 ## 约束
 
-- 只允许新增 `pages-template/vk/demo/components/star-rating.uvue`、`pages-template/vk/demo/component/component.uvue`，以及报告目录下的 `pages.fragment.json`。
+- 只允许新增 `pages-template/blocks/star-rating/components/star-rating.uvue`、`pages-template/blocks/star-rating/star-rating.uvue`，以及报告目录下的 `pages.fragment.json`。
 - 不要修改 `pages.json`、其他页面、云函数。
 - 使用 `.uvue` + Vue 3 `script setup`；样式用普通 CSS。
-- 先调用 `uni-docs` skill，检索 uni-app x 组件 props/emits、`v-model` 用法，并核对项目现有 `pages-template/vk/login/components/auth-agreement.uvue` 的组件写法。
+- 先调用 `uni-docs` skill，检索 uni-app x 组件 props/emits、`v-model` 用法，并核对项目现有 `pages-template/templates/auth/components/auth-agreement.uvue` 的组件写法。
 
 ## 交付
 
 1. 组件与演示页。
 2. `evals/runs/component/pages.fragment.json`：形如
    ```json
-   { "root": "pages-template/vk/demo", "pages": [{ "path": "component/component", "style": { "navigationBarTitleText": "星级评分组件" } }] }
+   { "root": "pages-template/blocks", "pages": [{ "path": "star-rating/star-rating", "style": { "navigationBarTitleText": "星级评分组件" } }] }
    ```
 3. `evals/runs/component/REPORT.md`：skill 命令、文档引用、项目核对、实现决策、验证结果、未验证项。

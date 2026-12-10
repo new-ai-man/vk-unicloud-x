@@ -1,0 +1,499 @@
+<template>
+  <view class="detail-page" :class="[themeClass, windowClass]">
+    <web-header :section="section" />
+
+    <split-layout
+      v-if="item"
+      :side-default="220"
+      :side-min="180"
+      :side-max="420"
+      storage-key="demo-side-width"
+      resizer-id="demo-side-resizer"
+      :aside-width="390"
+    >
+      <template #side>
+        <text class="detail-side-title">{{ t('demo.detail.menu') }}</text>
+        <doc-sidebar :groups="sidebarGroups" :active="slug" @select="switchItem" />
+      </template>
+
+      <template #main>
+        <view class="detail-main-wrap">
+          <view class="detail-main-head">
+            <view class="detail-breadcrumb">
+              <view
+                class="detail-breadcrumb-link"
+                hover-class="detail-breadcrumb-hover"
+                @click="goSummary"
+              >
+                <text class="detail-breadcrumb-arrow">‹</text>
+                <text class="detail-breadcrumb-text">{{ t('demo.detail.back') }}{{ t('demo.type.' + item.type) }}</text>
+              </view>
+              <text class="detail-breadcrumb-sep">/</text>
+              <text class="detail-breadcrumb-text detail-breadcrumb-current">{{ t('category.' + item.category) }}</text>
+            </view>
+          </view>
+
+          <scroll-view class="detail-main" direction="vertical">
+            <view class="detail-body">
+              <text class="detail-title">{{ localize(item.title) }}</text>
+              <text class="detail-desc">{{ localize(item.description) }}</text>
+
+              <view class="detail-info">
+                <view v-if="tagsOf(item).length" class="detail-info-block">
+                  <text class="detail-info-label">
+                    {{ item.type === 'block' ? t('demo.detail.components') : t('demo.detail.features') }}
+                  </text>
+                  <view class="detail-tags">
+                    <text v-for="tag in tagsOf(item)" :key="tag" class="detail-tag">{{ tag }}</text>
+                  </view>
+                </view>
+              </view>
+
+              <view v-if="item.snippet" class="detail-code">
+                <view class="detail-code-head">
+                  <text class="detail-code-label">{{ t('demo.detail.code') }}</text>
+                  <text class="detail-code-copy" @click="copySnippet">
+                    {{ copied ? t('demo.detail.copied') : t('demo.detail.copy') }}
+                  </text>
+                </view>
+                <scroll-view class="detail-code-scroll" direction="horizontal">
+                  <view class="detail-code-body">
+                    <text
+                      v-for="(line, index) in codeLines"
+                      :key="index"
+                      class="detail-code-line"
+                    >{{ line || ' ' }}</text>
+                  </view>
+                </scroll-view>
+              </view>
+
+              <view class="detail-meta">
+                <text class="detail-meta-label">{{ t('demo.detail.route') }}</text>
+                <text class="detail-meta-value" :selectable="true">{{ item.demo }}</text>
+              </view>
+
+              <view class="detail-actions">
+                <view class="detail-action" hover-class="detail-action-hover" @click="openDemo(item.demo)">
+                  <text class="detail-action-text">{{ t('demo.detail.open') }}</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+      </template>
+
+      <template #aside>
+        <demo-preview :src="item.demo" />
+      </template>
+    </split-layout>
+
+    <view v-else class="detail-empty">
+      <text class="detail-empty-text">{{ t('demo.detail.notFound') }}</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, onMounted, ref, watch } from 'vue';
+  import { useI18n } from 'vue-i18n';
+  import { useTheme } from '@/common/theme';
+  import { useWindowSize } from '@/common/layout';
+  import { DEMO_CATEGORIES, getDemoItem, getDemoItems, localizeDemo } from '@/common/demo/catalog.js';
+  import DocSidebar from '../../docs/components/doc-sidebar.uvue';
+  import DemoPreview from './demo-preview.uvue';
+  import SplitLayout from './split-layout.uvue';
+
+  const props = defineProps({
+    type: {
+      type: String,
+      default: 'component',
+    },
+    slug: {
+      type: String,
+      default: '',
+    },
+  });
+
+  const { themeClass } = useTheme();
+  const { windowClass, isContentWide } = useWindowSize();
+  const { t, locale } = useI18n();
+
+  const SECTIONS = {
+    component: 'components',
+    block: 'blocks',
+    template: 'templates',
+  };
+
+  const DETAIL_ROUTES = {
+    component: '/pages-template/docs/detail',
+    block: '/pages-template/blocks/detail',
+    template: '/pages-template/templates/detail',
+  };
+
+  const SUMMARY_ROUTES = {
+    component: '/pages-template/components/index',
+    block: '/pages-template/blocks/index',
+    template: '/pages-template/templates/index',
+  };
+
+  const copied = ref(false);
+
+  const section = computed(() => SECTIONS[props.type] || 'components');
+  const item = computed(() => getDemoItem(props.type, props.slug));
+
+  const sidebarGroups = computed(() => {
+    const items = getDemoItems(props.type);
+    const categories = DEMO_CATEGORIES[props.type] || [];
+    return categories
+      .map((category) => ({
+        id: category.id,
+        title: t('category.' + category.id),
+        items: items
+          .filter((entry) => entry.category === category.id)
+          .map((entry) => ({ slug: entry.slug, title: localize(entry.title) })),
+      }))
+      .filter((group) => group.items.length > 0);
+  });
+
+  const codeLines = computed(() => {
+    const snippet = item.value && item.value.snippet ? item.value.snippet : '';
+    return snippet ? snippet.split('\n') : [];
+  });
+
+  function localize(record) {
+    return localizeDemo(record, locale.value);
+  }
+
+  function tagsOf(entry) {
+    if (!entry) return [];
+    if (entry.type === 'block') return entry.components || [];
+    if (entry.type === 'template') return (entry.features || []).map((feature) => localize(feature));
+    return [];
+  }
+
+  function demoPath(entry) {
+    if (!entry || !entry.demo) return '';
+    return entry.demo.startsWith('/') ? entry.demo : `/${entry.demo}`;
+  }
+
+  function switchItem(nextSlug) {
+    if (!nextSlug || nextSlug === props.slug) return;
+    const base = DETAIL_ROUTES[props.type] || DETAIL_ROUTES.component;
+    uni.redirectTo({ url: `${base}?slug=${nextSlug}` });
+  }
+
+  function goSummary() {
+    const route = SUMMARY_ROUTES[props.type] || SUMMARY_ROUTES.component;
+    uni.redirectTo({ url: route });
+  }
+
+  function openDemo(src) {
+    const path = src && src.startsWith('/') ? src : `/${src || ''}`;
+    if (!path || path === '/') return;
+    // #ifdef H5
+    const base = `${window.location.origin}${window.location.pathname}`;
+    window.open(`${base}#${path}`, '_blank');
+    // #endif
+    // #ifndef H5
+    uni.navigateTo({ url: path });
+    // #endif
+  }
+
+  function copySnippet() {
+    const snippet = item.value && item.value.snippet ? item.value.snippet : '';
+    if (!snippet) return;
+    uni.setClipboardData({
+      data: snippet,
+      success: () => {
+        copied.value = true;
+        setTimeout(() => {
+          copied.value = false;
+        }, 1500);
+      },
+    });
+  }
+
+  function redirectToDemo() {
+    if (!item.value) return;
+    uni.redirectTo({ url: demoPath(item.value) });
+  }
+
+  onMounted(() => {
+    if (!item.value) return;
+    if (!isContentWide.value) redirectToDemo();
+  });
+
+  watch(isContentWide, (wide) => {
+    if (!wide && item.value) redirectToDemo();
+  });
+</script>
+
+<style>
+  .detail-page {
+    flex: 1;
+    height: 100%;
+    background-color: var(--color-surface);
+  }
+
+  .detail-side-title {
+    display: block;
+    padding: 22px 22px 6px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .detail-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .detail-main-wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .detail-main-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 15px 36px 6px;
+    background-color: var(--color-surface);
+  }
+
+  .detail-breadcrumb {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .detail-breadcrumb-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-soft);
+    cursor: pointer;
+  }
+
+  .detail-breadcrumb-hover {
+    border-color: var(--color-accent);
+    opacity: 0.82;
+  }
+
+  .detail-breadcrumb-arrow {
+    margin-right: 6px;
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--color-ink);
+  }
+
+  .detail-breadcrumb-text {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .detail-breadcrumb-link .detail-breadcrumb-text {
+    color: var(--color-ink);
+    font-weight: bold;
+  }
+
+  .detail-breadcrumb-current {
+    color: var(--color-muted-strong);
+  }
+
+  .detail-breadcrumb-sep {
+    margin: 0 10px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--color-muted);
+  }
+
+  .detail-body {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 36px 64px;
+    box-sizing: border-box;
+  }
+
+  .detail-title {
+    display: block;
+    margin-top: 10px;
+    font-size: 30px;
+    line-height: 40px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .detail-desc {
+    display: block;
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--color-muted);
+  }
+
+  .detail-info {
+    margin-top: 26px;
+  }
+
+  .detail-info-block {
+    margin-bottom: 18px;
+  }
+
+  .detail-info-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .detail-tags {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .detail-tag {
+    padding: 4px 8px;
+    margin: 0 6px 6px 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted-strong);
+  }
+
+  .detail-meta {
+    margin-top: 22px;
+    padding: 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .detail-code {
+    margin-top: 22px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background-color: var(--color-subtle);
+  }
+
+  .detail-code-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--color-border);
+  }
+
+  .detail-code-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .detail-code-copy {
+    font-size: 12px;
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .detail-code-scroll {
+    width: 100%;
+  }
+
+  .detail-code-body {
+    padding: 12px;
+  }
+
+  .detail-code-line {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-ink);
+    white-space: pre;
+  }
+
+  .detail-meta-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .detail-meta-value {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--color-ink);
+  }
+
+  .detail-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+
+  .detail-action {
+    padding: 9px 16px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-accent);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .detail-action-hover {
+    opacity: 0.78;
+  }
+
+  .detail-action-text {
+    font-size: 14px;
+    color: var(--color-on-accent);
+  }
+
+  .detail-empty {
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .detail-empty-text {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+</style>

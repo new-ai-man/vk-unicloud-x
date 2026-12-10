@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/feedback/modal/modal" title="Modal 模态框" />
+<h5-demo src="pages-template/components/feedback/modal/modal" title="Modal 模态框" />
 
 # Modal 模态框
 

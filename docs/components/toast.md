@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/feedback/toast/toast" title="Toast 消息提示" />
+<h5-demo src="pages-template/components/feedback/toast/toast" title="Toast 消息提示" />
 
 # Toast 消息提示
 
@@ -79,7 +79,7 @@ uToast.value?.show({ message: "底部提示", position: "bottom" });
 uToast.value?.show({
    message: "即将跳转",
    duration: 1500,
-   url: "/pages-template/uvx/basic/text/text",
+   url: "/pages-template/components/basic/text/text",
    params: { source: "toast" },
 });
 ```

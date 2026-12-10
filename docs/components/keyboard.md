@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/keyboard/keyboard" title="Keyboard 键盘" />
+<h5-demo src="pages-template/components/form/keyboard/keyboard" title="Keyboard 键盘" />
 
 # Keyboard 键盘
 

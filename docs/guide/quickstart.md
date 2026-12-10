@@ -4,7 +4,7 @@
 
 ## 1. 创建页面
 
-新建 `pages-template/vk/demo/demo.uvue`：
+新建 `pages-template/showcase/demo.uvue`：
 
 ```vue
 <template>
@@ -59,7 +59,7 @@ const handleClick = (): void => {
    },
    "pages": [
       {
-         "path": "pages-template/vk/demo/demo",
+         "path": "pages-template/showcase/demo",
          "style": {
             "navigationBarTitleText": "快速上手"
          }

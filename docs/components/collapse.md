@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/layout/collapse/collapse" title="Collapse 折叠面板" />
+<h5-demo src="pages-template/components/layout/collapse/collapse" title="Collapse 折叠面板" />
 
 # Collapse 折叠面板
 

@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/other/parse/parse" title="Parse 富文本" />
+<h5-demo src="pages-template/components/other/parse/parse" title="Parse 富文本" />
 
 # Parse 富文本
 

@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/other/divider/divider" title="Divider 分割线" />
+<h5-demo src="pages-template/components/other/divider/divider" title="Divider 分割线" />
 
 # Divider 分割线
 

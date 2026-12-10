@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/region-picker/region-picker" title="RegionPicker 地区选择" />
+<h5-demo src="pages-template/components/form/region-picker/region-picker" title="RegionPicker 地区选择" />
 
 # RegionPicker 地区选择
 

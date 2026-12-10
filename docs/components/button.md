@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/basic/button/button" title="Button 按钮" />
+<h5-demo src="pages-template/components/basic/button/button" title="Button 按钮" />
 
 # Button 按钮
 

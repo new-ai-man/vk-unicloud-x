@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/data/progress/progress" title="Progress 进度条" />
+<h5-demo src="pages-template/components/data/progress/progress" title="Progress 进度条" />
 
 # Progress 进度条
 

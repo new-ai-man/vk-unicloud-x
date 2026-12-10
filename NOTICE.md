@@ -20,7 +20,7 @@
 
 ## 4. uvx-ui 示例与文档
 
-`pages-template/uvx/basic/`、`pages-template/uvx/data/`、`pages-template/uvx/form/`、`pages-template/uvx/feedback/`、`pages-template/uvx/layout/`、`pages-template/uvx/navigation/`、`pages-template/uvx/other/` 下的示例页，以及 `docs/` 下的组件文档，来源于 uvx-ui 官方仓库的 `uvx-ui-sample` 和 `uvx-ui-doc`，版权归 uvx-ui 作者所有，按上游 MIT 许可使用。接入时做了以下调整：
+`pages-template/components/basic/`、`pages-template/components/data/`、`pages-template/components/form/`、`pages-template/components/feedback/`、`pages-template/components/layout/`、`pages-template/components/navigation/`、`pages-template/components/other/` 下的示例页，以及 `docs/` 下的组件文档，来源于 uvx-ui 官方仓库的 `uvx-ui-sample` 和 `uvx-ui-doc`，版权归 uvx-ui 作者所有，按上游 MIT 许可使用。接入时做了以下调整：
 
 - 示例页从独立示例应用迁入本项目的分包，统一使用本项目的 `uvx-ui` 1.0.2；
 - 文档站的 iframe 地址改为本地 H5 示例，端口和 H5 地址可通过 `docs/.env.local` 配置；

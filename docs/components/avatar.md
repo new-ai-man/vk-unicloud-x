@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/data/avatar/avatar" title="Avatar 头像" />
+<h5-demo src="pages-template/components/data/avatar/avatar" title="Avatar 头像" />
 
 # Avatar 头像
 

@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/layout/waterfall/waterfall" title="Waterfall 瀑布流布局" />
+<h5-demo src="pages-template/components/layout/waterfall/waterfall" title="Waterfall 瀑布流布局" />
 
 # Waterfall 瀑布流布局
 

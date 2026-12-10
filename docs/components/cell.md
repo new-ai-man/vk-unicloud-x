@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/layout/cell/cell" title="Cell 单元格" />
+<h5-demo src="pages-template/components/layout/cell/cell" title="Cell 单元格" />
 
 # Cell 单元格
 

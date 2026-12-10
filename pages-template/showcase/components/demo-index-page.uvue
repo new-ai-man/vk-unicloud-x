@@ -1,0 +1,100 @@
+<template>
+  <view class="demo-index-page" :class="[themeClass, windowClass]">
+    <web-header :section="section" :show-back="false" />
+    <scroll-view class="demo-index-scroll" direction="vertical">
+      <view class="demo-index-content">
+        <text class="demo-index-kicker">{{ kicker }}</text>
+        <text class="demo-index-title">{{ t('demo.type.' + type) }}</text>
+        <text class="demo-index-lede">{{ t(ledeKey) }}</text>
+        <demo-browser :type="type" />
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { computed } from 'vue';
+  import { useI18n } from 'vue-i18n';
+  import { useTheme } from '@/common/theme';
+  import { useWindowSize } from '@/common/layout';
+  import DemoBrowser from './demo-browser.uvue';
+
+  const props = defineProps({
+    type: {
+      type: String,
+      default: 'component',
+    },
+    kicker: {
+      type: String,
+      default: '',
+    },
+  });
+
+  const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  const { t } = useI18n();
+
+  const SECTIONS = {
+    component: 'components',
+    block: 'blocks',
+    template: 'templates',
+  };
+
+  const LEDES = {
+    component: 'demo.components.lede',
+    block: 'demo.blocks.lede',
+    template: 'demo.templates.lede',
+  };
+
+  const section = computed(() => SECTIONS[props.type] || 'components');
+  const ledeKey = computed(() => LEDES[props.type] || LEDES.component);
+</script>
+
+<style>
+  .demo-index-page {
+    flex: 1;
+    height: 100%;
+    background-color: var(--color-surface);
+  }
+
+  .demo-index-scroll {
+    flex: 1;
+  }
+
+  .demo-index-content {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 48px 24px 64px;
+    box-sizing: border-box;
+  }
+
+  .demo-index-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--color-muted);
+    margin-bottom: 14px;
+  }
+
+  .demo-index-title {
+    font-size: 34px;
+    line-height: 44px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .demo-index-lede {
+    display: block;
+    max-width: 680px;
+    margin-top: 6px;
+    margin-bottom: 24px;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--color-muted);
+  }
+
+  .demo-index-page.is-wide .demo-index-content {
+    padding: 56px 32px 72px;
+  }
+</style>

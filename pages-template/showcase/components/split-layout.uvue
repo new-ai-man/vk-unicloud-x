@@ -1,0 +1,218 @@
+<template>
+  <view class="split-layout">
+    <view v-if="showSide" class="split-side" :style="{ width: sideWidth + 'px' }">
+      <slot name="side"></slot>
+      <view
+        v-if="resizable"
+        :id="resizerId"
+        class="split-resizer"
+        hover-class="split-resizer-hover"
+        @touchstart="onResizeTouchStart"
+        @touchmove.stop.prevent="onResizeTouchMove"
+        @touchend="onResizeTouchEnd"
+        @touchcancel="onResizeTouchEnd"
+      >
+        <view class="split-resizer-line"></view>
+      </view>
+    </view>
+
+    <view class="split-main">
+      <slot name="main"></slot>
+    </view>
+
+    <view v-if="showAside" class="split-aside" :style="{ width: asideWidth + 'px' }">
+      <slot name="aside"></slot>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+
+  const props = defineProps({
+    sideDefault: { type: Number, default: 220 },
+    sideMin: { type: Number, default: 180 },
+    sideMax: { type: Number, default: 420 },
+    asideWidth: { type: Number, default: 390 },
+    storageKey: { type: String, default: '' },
+    resizerId: { type: String, default: 'split-resizer' },
+    showSide: { type: Boolean, default: true },
+    showAside: { type: Boolean, default: true },
+    resizable: { type: Boolean, default: true },
+  });
+
+  const sideWidth = ref(props.sideDefault);
+  let resizing = false;
+  let resizeStartX = 0;
+  let resizeStartWidth = props.sideDefault;
+
+  try {
+    if (props.storageKey) {
+      const saved = Number(uni.getStorageSync(props.storageKey));
+      if (saved >= props.sideMin && saved <= props.sideMax) sideWidth.value = saved;
+    }
+    resizeStartWidth = sideWidth.value;
+  } catch (e) {}
+
+  function clampSideWidth(value) {
+    return Math.min(props.sideMax, Math.max(props.sideMin, value));
+  }
+
+  function beginResize(clientX) {
+    resizing = true;
+    resizeStartX = clientX;
+    resizeStartWidth = sideWidth.value;
+  }
+
+  function moveResize(clientX) {
+    if (!resizing) return;
+    sideWidth.value = clampSideWidth(resizeStartWidth + clientX - resizeStartX);
+  }
+
+  function endResize() {
+    resizing = false;
+    try {
+      if (props.storageKey) uni.setStorageSync(props.storageKey, sideWidth.value);
+    } catch (e) {}
+  }
+
+  function onResizeTouchStart(event: TouchEvent) {
+    // #ifndef H5
+    if (event.touches.length) beginResize(event.touches[0].screenX);
+    // #endif
+  }
+
+  function onResizeTouchMove(event: TouchEvent) {
+    // #ifndef H5
+    if (event.touches.length) moveResize(event.touches[0].screenX);
+    // #endif
+  }
+
+  function onResizeTouchEnd() {
+    // #ifndef H5
+    endResize();
+    // #endif
+  }
+
+  // #ifdef H5
+  let resizerElement: HTMLElement | null = null;
+
+  function onResizePointerDown(event: PointerEvent) {
+    event.preventDefault();
+    beginResize(event.clientX);
+    document.addEventListener('pointermove', onResizePointerMove);
+    document.addEventListener('pointerup', onResizePointerUp);
+  }
+
+  function onResizePointerMove(event: PointerEvent) {
+    moveResize(event.clientX);
+  }
+
+  function onResizePointerUp() {
+    endResize();
+    document.removeEventListener('pointermove', onResizePointerMove);
+    document.removeEventListener('pointerup', onResizePointerUp);
+  }
+
+  function setupResizer() {
+    try {
+      cleanupResizer();
+      resizerElement = document.getElementById(props.resizerId);
+      if (resizerElement != null) {
+        resizerElement.addEventListener('pointerdown', onResizePointerDown);
+      }
+    } catch (e) {}
+  }
+
+  function cleanupResizer() {
+    try {
+      if (resizerElement != null) {
+        resizerElement.removeEventListener('pointerdown', onResizePointerDown);
+      }
+      document.removeEventListener('pointermove', onResizePointerMove);
+      document.removeEventListener('pointerup', onResizePointerUp);
+    } catch (e) {}
+  }
+  // #endif
+
+  onMounted(() => {
+    // #ifdef H5
+    setupResizer();
+    // #endif
+  });
+
+  watch(
+    () => props.showSide,
+    (visible) => {
+      // #ifdef H5
+      if (visible) nextTick(setupResizer);
+      else cleanupResizer();
+      // #endif
+    },
+  );
+
+  onUnmounted(() => {
+    // #ifdef H5
+    cleanupResizer();
+    // #endif
+  });
+</script>
+
+<style>
+  .split-layout {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .split-side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: var(--color-border);
+  }
+
+  .split-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .split-aside {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+  }
+
+  .split-resizer {
+    position: absolute;
+    top: 0;
+    right: -3px;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6px;
+    cursor: col-resize;
+  }
+
+  .split-resizer-hover {
+    background-color: var(--color-soft);
+  }
+
+  .split-resizer-line {
+    width: 2px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-border);
+  }
+</style>

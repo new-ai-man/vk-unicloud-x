@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/feedback/no-network/no-network" title="NoNetwork 无网络提示" />
+<h5-demo src="pages-template/components/feedback/no-network/no-network" title="NoNetwork 无网络提示" />
 
 # NoNetwork 无网络提示
 

@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/number-box/number-box" title="NumberBox 步进器" />
+<h5-demo src="pages-template/components/form/number-box/number-box" title="NumberBox 步进器" />
 
 # NumberBox 步进器
 

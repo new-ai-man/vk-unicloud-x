@@ -7,20 +7,25 @@
         <text class="home-title">{{ t('home.hero.title') }}</text>
         <text class="home-lede">{{ t('home.hero.lede') }}</text>
 
-        <view class="home-actions">
-          <button
-            v-if="demoEnabled"
-            class="home-button home-button-primary"
-            hover-class="home-button-hover"
-            @click="openDocs"
+        <view v-if="demoEnabled" class="home-grid">
+          <view
+            v-for="entry in entries"
+            :key="entry.id"
+            class="home-card"
+            hover-class="home-card-hover"
+            @click="openEntry(entry)"
           >
-            {{ t('home.hero.primary') }}
-          </button>
-          <button v-if="demoEnabled" class="home-button" hover-class="home-button-hover" @click="openDemo">
-            {{ t('home.hero.secondary') }}
-          </button>
+            <view class="home-card-head">
+              <text class="home-card-index">{{ entry.index }}</text>
+              <text class="home-card-arrow">›</text>
+            </view>
+            <text class="home-card-title">{{ t(entry.titleKey) }}</text>
+            <text class="home-card-desc">{{ t(entry.descKey) }}</text>
+          </view>
+        </view>
+
+        <view v-else class="home-actions">
           <button
-            v-if="!demoEnabled"
             class="home-button home-button-primary"
             hover-class="home-button-hover"
             @click="openLogin"
@@ -29,8 +34,6 @@
           </button>
         </view>
       </view>
-
-      <site-footer v-if="demoEnabled" />
     </scroll-view>
   </view>
 </template>
@@ -48,16 +51,43 @@
 
   const demoEnabled = DEMO_ENABLED;
 
-  function openDocs() {
-    uni.navigateTo({ url: '/pages-template/vk/docs/index' });
-  }
+  const entries = [
+    {
+      id: 'components',
+      index: '01',
+      titleKey: 'demo.type.component',
+      descKey: 'home.card.components.desc',
+      url: '/pages-template/components/index',
+    },
+    {
+      id: 'blocks',
+      index: '02',
+      titleKey: 'demo.type.block',
+      descKey: 'home.card.blocks.desc',
+      url: '/pages-template/blocks/index',
+    },
+    {
+      id: 'templates',
+      index: '03',
+      titleKey: 'demo.type.template',
+      descKey: 'home.card.templates.desc',
+      url: '/pages-template/templates/index',
+    },
+    {
+      id: 'docs',
+      index: '04',
+      titleKey: 'nav.docs',
+      descKey: 'home.card.docs.desc',
+      url: '/pages-template/docs/detail',
+    },
+  ];
 
-  function openDemo() {
-    uni.navigateTo({ url: '/pages-template/vk/demo/index/index' });
+  function openEntry(entry) {
+    uni.navigateTo({ url: entry.url });
   }
 
   function openLogin() {
-    uni.navigateTo({ url: '/pages-template/vk/login/index/index' });
+    uni.navigateTo({ url: '/pages-template/templates/auth/index/index' });
   }
 </script>
 
@@ -112,6 +142,69 @@
     padding-bottom: 72px;
   }
 
+  .home-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 36px;
+    padding-bottom: 60px;
+  }
+
+  .home-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 20px;
+    margin-bottom: 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+
+  .home-card-hover {
+    border-color: var(--color-muted);
+    background-color: var(--color-soft);
+  }
+
+  .home-card-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .home-card-index {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .home-card-arrow {
+    font-size: 18px;
+    color: var(--color-muted);
+  }
+
+  .home-card-title {
+    margin-top: 30px;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .home-card-desc {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted);
+  }
+
   .home-button {
     height: 46px;
     margin: 0 10px 10px 0;
@@ -148,5 +241,13 @@
   .home-page.is-wide .home-lede {
     font-size: 18px;
     line-height: 30px;
+  }
+
+  .home-page.is-wide .home-card {
+    width: calc(50% - 8px);
+  }
+
+  .home-page.is-content .home-card {
+    width: calc(25% - 9px);
   }
 </style>

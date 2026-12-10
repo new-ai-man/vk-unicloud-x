@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/checkbox/checkbox" title="Checkbox 复选框" />
+<h5-demo src="pages-template/components/form/checkbox/checkbox" title="Checkbox 复选框" />
 
 # Checkbox 复选框
 

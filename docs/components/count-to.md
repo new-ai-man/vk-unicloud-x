@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/data/count-to/count-to" title="CountTo 数字滚动" />
+<h5-demo src="pages-template/components/data/count-to/count-to" title="CountTo 数字滚动" />
 
 # CountTo 数字滚动
 

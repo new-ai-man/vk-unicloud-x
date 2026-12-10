@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/switch/switch" title="Switch 开关选择器" />
+<h5-demo src="pages-template/components/form/switch/switch" title="Switch 开关选择器" />
 
 # Switch 开关选择器
 

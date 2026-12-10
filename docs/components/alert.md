@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/feedback/alert/alert" title="Alert 警告提示" />
+<h5-demo src="pages-template/components/feedback/alert/alert" title="Alert 警告提示" />
 
 # Alert 警告提示
 

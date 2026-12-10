@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/data/barcode/barcode" title="Barcode 条形码" />
+<h5-demo src="pages-template/components/data/barcode/barcode" title="Barcode 条形码" />
 
 # Barcode 条形码
 

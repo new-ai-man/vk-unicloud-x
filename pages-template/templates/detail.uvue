@@ -1,0 +1,17 @@
+<template>
+  <demo-detail-page type="template" :slug="slug" />
+</template>
+
+<script setup>
+  import { ref } from 'vue';
+  import { onLoad } from '@dcloudio/uni-app';
+  import DemoDetailPage from '../showcase/components/demo-detail-page.uvue';
+  import { usePageWindowSize } from '@/common/layout';
+
+  const slug = ref('');
+  usePageWindowSize();
+
+  onLoad((options) => {
+    if (options && options.slug) slug.value = options.slug;
+  });
+</script>

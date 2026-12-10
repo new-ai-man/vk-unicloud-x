@@ -10,7 +10,7 @@ cd "$ROOT"
 
 FAIL=0
 DEMO_PRESENT=0
-if [ -f pages.json ] && python3 -c "import json; d=json.load(open('pages.json')); raise SystemExit(0 if any(x.get('root')=='pages-template/vk/demo' for x in d.get('subPackages',[])) else 1)" 2>/dev/null; then
+if [ -f pages.json ] && python3 -c "import json; d=json.load(open('pages.json')); raise SystemExit(0 if any(x.get('root')=='pages-template/showcase' for x in d.get('subPackages',[])) else 1)" 2>/dev/null; then
   DEMO_PRESENT=1
 fi
 pass() { printf '  PASS  %s\n' "$1"; }
@@ -74,30 +74,39 @@ fi
 
 if [ "$DEMO_PRESENT" = 1 ]; then
   echo '== 场景 01 页面 =='
-  check_file pages-template/vk/demo/index/index.uvue
-  check_file pages-template/vk/demo/detail.uvue
-  check_file pages-template/vk/docs/index.uvue
-  check_file pages-template/vk/docs/detail.uvue
-  check_file pages-template/vk/docs/components.uvue
-  check_file pages-template/vk/docs/search.uvue
+  check_file pages-template/components/index.uvue
+  check_file pages-template/showcase/components/demo-index-page.uvue
+  check_file pages-template/showcase/components/demo-browser.uvue
+  check_file pages-template/showcase/components/demo-detail-page.uvue
+  check_file static/showcase/components/button.jpg
+  check_file static/showcase/blocks/request-form.jpg
+  check_file static/showcase/templates/login.jpg
+  check_file pages-template/docs/detail.uvue
+  check_file pages-template/docs/components.uvue
+  check_file pages-template/docs/search.uvue
+  check_contains pages-template/docs/detail.uvue 'doc-toc-side' '固定右侧大纲'
+  check_contains pages-template/docs/detail.uvue 'defaultSlug' '文档默认首篇'
+  check_contains pages-template/docs/detail.uvue 'doc-pager-empty' '上一篇下一篇占位'
   check_file common/docs/catalog.js
-  check_file pages-template/vk/docs/components/doc-content.uvue
-  check_file pages-template/vk/docs/components/doc-sidebar.uvue
-  check_file pages-template/vk/docs/components/doc-toc.uvue
-  check_file pages-template/vk/demo/request/request.uvue
-  check_file pages-template/vk/demo/pinia/pinia.uvue
-  check_file pages-template/vk/demo/pinia/sync.uvue
-  check_file pages-template/vk/demo/feedback/feedback.uvue
-  check_file pages-template/vk/demo/design/design.uvue
-  check_file pages-template/uvx/basic/button/button.uvue
-  check_file pages-template/uvx/form/input/input.uvue
-  check_file pages-template/uvx/feedback/toast/toast.uvue
+  check_file pages-template/docs/components/doc-content.uvue
+  check_file pages-template/docs/components/doc-sidebar.uvue
+  check_contains pages-template/docs/components/doc-sidebar.uvue 'uvx-sticky' '分类标题吸顶'
+  check_contains pages-template/docs/components/doc-sidebar.uvue 'doc-side-sticky-head' '吸顶标题样式'
+  check_file pages-template/docs/components/doc-toc.uvue
+  check_file pages-template/blocks/request/request.uvue
+  check_file pages-template/showcase/examples/pinia/pinia.uvue
+  check_file pages-template/showcase/examples/pinia/sync.uvue
+  check_file pages-template/blocks/feedback/feedback.uvue
+  check_file pages-template/blocks/design-system/design.uvue
+  check_file pages-template/components/basic/button/button.uvue
+  check_file pages-template/components/form/input/input.uvue
+  check_file pages-template/components/feedback/toast/toast.uvue
   check_file common/demo.scss
   check_file docs/components/button.md
   check_file docs/.vitepress/theme/components/h5-demo.vue
   check_contains docs/.vitepress/theme/components/h5-demo.vue 'VITE_H5_BASE_URL' '文档 iframe 地址'
   check_contains docs/.vitepress/config.ts 'port: 5175' '文档端口'
-  check_contains pages.json '"root": "pages-template/uvx/basic"' 'uvx 基础示例分包'
+  check_contains pages.json '"root": "pages-template/components"' '组件示例分包'
   if python3 - <<'PY'
 import json
 from pathlib import Path
@@ -109,14 +118,19 @@ print('uvx 版本已锁定')
 PY
   then pass 'uvx 版本锁定'; else fail 'uvx 版本未锁定'; fi
   check_optional .agents/evals/runs/page/pages.fragment.json
-  check_contains pages-template/vk/demo/feedback/feedback.uvue 'client/feedback.pub_submit' '提交接口'
-  check_contains pages-template/vk/demo/feedback/feedback.uvue 'client/feedback.pub_list' '列表接口'
-  check_contains pages-template/vk/demo/feedback/feedback.uvue 'vk.callFunction' 'vk 调用'
-  check_contains pages-template/vk/demo/feedback/feedback.uvue '<script setup>' 'script setup'
-  check_contains pages-template/vk/demo/index/index.uvue 'demo.center.title' '演示中心标题'
-  check_contains pages-template/vk/demo/index/index.uvue 'demo-tabs' '演示分类 Tab'
-  check_contains pages-template/vk/demo/detail.uvue 'demo-preview-host' '宽屏预览容器'
-  check_contains pages-template/vk/demo/request/request.uvue '本次请求' '请求结果区'
+  check_contains pages-template/blocks/feedback/feedback.uvue 'client/feedback.pub_submit' '提交接口'
+  check_contains pages-template/blocks/feedback/feedback.uvue 'client/feedback.pub_list' '列表接口'
+  check_contains pages-template/blocks/feedback/feedback.uvue 'vk.callFunction' 'vk 调用'
+  check_contains pages-template/blocks/feedback/feedback.uvue '<script setup>' 'script setup'
+  check_contains pages-template/showcase/components/demo-index-page.uvue 'demo.type.' '类型标题'
+  check_contains pages-template/showcase/components/demo-browser.uvue 'demo-search' '搜索框'
+  check_contains pages-template/showcase/components/demo-browser.uvue 'demo-chips' '分类筛选'
+  check_file pages-template/showcase/components/demo-preview.uvue
+  check_contains pages-template/showcase/components/demo-preview.uvue 'demo-preview-host' '宽屏预览容器'
+  check_contains pages-template/showcase/components/demo-detail-page.uvue 'detail-main-head' '固定面包屑'
+  check_contains pages-template/docs/detail.uvue 'previewSrc' '组件文档实时预览'
+  check_contains pages-template/showcase/components/demo-detail-page.uvue 'demo.detail.components' '模块组成'
+  check_contains pages-template/blocks/request/request.uvue '本次请求' '请求结果区'
 
   echo '== 主题系统 =='
   check_file common/theme/index.js
@@ -128,9 +142,9 @@ PY
   check_contains common/css/themes.css '.mode-dark' '暗色变量覆盖'
   check_contains App.uvue 'initThemeMode' '启动时初始化明暗模式'
   check_contains pages/index/index.uvue 'themeClass' '首页主题绑定'
-  check_contains pages-template/vk/demo/design/design.uvue 'themeClass' '设计页主题绑定'
-  check_contains pages-template/vk/demo/design/design.uvue 'uvx-button' '设计页 uvx 按钮'
-  check_contains pages-template/vk/demo/design/design.uvue 'uvx-switch' '设计页 uvx 开关'
+  check_contains pages-template/blocks/design-system/design.uvue 'themeClass' '设计页主题绑定'
+  check_contains pages-template/blocks/design-system/design.uvue 'uvx-button' '设计页 uvx 按钮'
+  check_contains pages-template/blocks/design-system/design.uvue 'uvx-switch' '设计页 uvx 开关'
 
   echo '== Web 导航 =='
   check_file components/web-header/web-header.uvue
@@ -140,27 +154,35 @@ PY
   check_contains pages.json '"navigationStyle": "custom"' '全局自定义导航'
   for file in \
     pages/index/index.uvue \
-    pages-template/vk/docs/index.uvue \
-    pages-template/vk/docs/detail.uvue \
-    pages-template/vk/docs/components.uvue \
-    pages-template/vk/docs/search.uvue \
-    pages-template/vk/demo/index/index.uvue \
-    pages-template/vk/demo/detail.uvue \
-    pages-template/vk/demo/request/request.uvue \
-    pages-template/vk/demo/pinia/pinia.uvue \
-    pages-template/vk/demo/pinia/sync.uvue \
-    pages-template/vk/demo/component/component.uvue \
-    pages-template/vk/demo/feedback/feedback.uvue \
-    pages-template/vk/demo/design/design.uvue \
-    pages-template/vk/login/index/index.uvue \
-    pages-template/vk/login/register/register.uvue \
-    pages-template/vk/login/forget/forget.uvue \
-    pages-template/vk/closeAccount/closeAccount.uvue; do
+    pages-template/docs/detail.uvue \
+    pages-template/docs/components.uvue \
+    pages-template/docs/search.uvue \
+    pages-template/showcase/components/demo-index-page.uvue \
+    pages-template/showcase/components/demo-detail-page.uvue \
+    pages-template/blocks/request/request.uvue \
+    pages-template/showcase/examples/pinia/pinia.uvue \
+    pages-template/showcase/examples/pinia/sync.uvue \
+    pages-template/blocks/star-rating/star-rating.uvue \
+    pages-template/blocks/feedback/feedback.uvue \
+    pages-template/blocks/design-system/design.uvue \
+    pages-template/templates/auth/index/index.uvue \
+    pages-template/templates/auth/register/register.uvue \
+    pages-template/templates/auth/forget/forget.uvue \
+    pages-template/templates/account/closeAccount.uvue; do
     check_contains "$file" '<web-header' 'Web 导航栏挂载'
   done
   check_contains components/web-header/web-header.uvue 'navigateBack' 'Web 返回上一页'
 else
-  warn 'pages-template/vk/demo 不存在（--no-demo），跳过页面场景'
+  warn 'pages-template/showcase 不存在（--no-demo），跳过页面场景'
+fi
+
+if [ "$DEMO_PRESENT" = 1 ]; then
+  echo '== 演示清单 =='
+  if node .agents/tools/project/build-showcase.mjs --check; then
+    pass 'manifest 与生成物一致'
+  else
+    fail 'manifest 与生成物不一致'
+  fi
 fi
 
 echo '== 场景 02 云函数 =='
@@ -175,15 +197,15 @@ if node --check $CLOUD_PATH/dao/modules/feedbackDao.js >/dev/null 2>&1; then pas
 
 if [ "$DEMO_PRESENT" = 1 ]; then
   echo '== 场景 03 组件 =='
-  check_file pages-template/vk/demo/components/star-rating.uvue
-  check_file pages-template/vk/demo/component/component.uvue
+  check_file pages-template/blocks/star-rating/components/star-rating.uvue
+  check_file pages-template/blocks/star-rating/star-rating.uvue
   check_optional .agents/evals/runs/component/pages.fragment.json
-  check_contains pages-template/vk/demo/components/star-rating.uvue 'defineProps' 'props'
-  check_contains pages-template/vk/demo/components/star-rating.uvue 'defineEmits' 'emits'
-  check_contains pages-template/vk/demo/components/star-rating.uvue 'update:modelValue' 'v-model 事件'
-  check_contains pages-template/vk/demo/component/component.uvue 'star-rating' '组件引用'
+  check_contains pages-template/blocks/star-rating/components/star-rating.uvue 'defineProps' 'props'
+  check_contains pages-template/blocks/star-rating/components/star-rating.uvue 'defineEmits' 'emits'
+  check_contains pages-template/blocks/star-rating/components/star-rating.uvue 'update:modelValue' 'v-model 事件'
+  check_contains pages-template/blocks/star-rating/star-rating.uvue 'star-rating' '组件引用'
 else
-  warn 'pages-template/vk/demo 不存在（--no-demo），跳过组件场景'
+  warn 'pages-template/showcase 不存在（--no-demo），跳过组件场景'
 fi
 
 echo '== 报告与引用 =='
@@ -214,12 +236,19 @@ import json
 from pathlib import Path
 
 pages = json.loads(Path('pages.json').read_text(encoding='utf-8'))
-expected = {'index/index', 'detail', 'request/request', 'pinia/pinia', 'pinia/sync', 'component/component', 'feedback/feedback', 'design/design'}
+expected = {
+    'pages-template/components': {'index'},
+    'pages-template/blocks': {'index', 'detail', 'request/request', 'feedback/feedback', 'star-rating/star-rating', 'design-system/design'},
+    'pages-template/templates': {'index', 'detail', 'auth/index/index', 'auth/register/register', 'auth/forget/forget', 'account/closeAccount', 'system/404'},
+    'pages-template/showcase': {'examples/pinia/pinia', 'examples/pinia/sync'},
+    'pages-template/docs': {'detail', 'components', 'search'},
+}
 roots = {p.get('root'): {x.get('path') for x in p.get('pages', [])} for p in pages.get('subPackages', [])}
-missing = expected - roots.get('pages-template/vk/demo', set())
-if missing:
-    raise SystemExit(f"pages-template/vk/demo 缺少: {sorted(missing)}")
-print('pages-template/vk/demo 已注册:', ', '.join(sorted(expected)))
+for root, paths in expected.items():
+    missing = paths - roots.get(root, set())
+    if missing:
+        raise SystemExit(f"{root} 缺少: {sorted(missing)}")
+print('展示/模块/页面分包已注册:', ', '.join(sorted(expected)))
 PY
   then pass 'pages.json 注册 demo 分包'; else fail 'pages.json 未注册 demo 分包'; fi
 fi

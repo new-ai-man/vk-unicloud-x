@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 跨端平台 API 门禁：语言、系统主题等有平台限制的 API 必须放在正确的条件编译分支。
-# 只查应用代码；uni_modules / docs / pages-template/uvx（上游示例）不参与。
+# 只查应用代码；uni_modules / docs / pages-template/components（上游示例）不参与。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -24,7 +24,9 @@ skip_parts = {'uni_modules', 'docs', 'node_modules', 'unpackage', '.agents', '.t
 files = set()
 for pattern in (
     'pages/**/*.uvue',
-    'pages-template/vk/**/*.uvue',
+    'pages-template/showcase/**/*.uvue',
+    'pages-template/blocks/**/*.uvue',
+    'pages-template/templates/**/*.uvue',
     'components/**/*.uvue',
     'components/**/*.vue',
     'components/**/*.ts',
@@ -147,7 +149,7 @@ for name, needles in assertions:
 
 # 文档代码示例里的 // #ifdef 会进入生成的 JS 字符串；
 # 条件编译预处理器不区分字符串，裸指令会导致“缺少配对的 #endif”。
-data_files = list(Path('pages-template/vk/docs/data').glob('*.js'))
+data_files = list(Path('pages-template/docs/data').glob('*.js'))
 if Path('common/docs/catalog.js').is_file():
     data_files.append(Path('common/docs/catalog.js'))
 for path in data_files:

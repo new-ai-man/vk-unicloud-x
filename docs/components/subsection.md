@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/navigation/subsection/subsection" title="Subsection 分段器" />
+<h5-demo src="pages-template/components/navigation/subsection/subsection" title="Subsection 分段器" />
 
 # Subsection 分段器
 

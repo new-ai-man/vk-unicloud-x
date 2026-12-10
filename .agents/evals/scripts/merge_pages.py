@@ -2,7 +2,7 @@
 """Merge scenario pages.json fragments into the project, idempotently.
 
 Fragments are produced under evals/runs/<scenario>/pages.fragment.json:
-  {"root": "pages-template/vk/demo", "pages": [{"path": "feedback/feedback", ...}]}
+  {"root": "pages-template/blocks", "pages": [{"path": "feedback/feedback", ...}]}
 
 Pages are added as a subpackage rooted at `root` (or to the main package when
 `root` is empty / "."). Existing entries are left untouched, and duplicate

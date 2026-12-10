@@ -63,7 +63,7 @@ bash .agents/evals/scripts/run.sh
 - 明暗模式支持 `auto` / `light` / `dark`：`auto` 跟随系统，手动选择后记住本机；暗色覆盖在同一主题的 `.mode-dark` 下，不新增第四套色板。
 - 新页面先读当前系统的 `DESIGN.md`，只用 `--color-* / --text-* / --space-* / --radius-*` 语义 token；提交前运行 `bash .agents/tools/project/check-design.sh --files <页面>`。
 - 切换系统：`bash .agents/tools/project/design.sh use product-console`；查看：`design.sh list`；校验：`design.sh check`。
-- 可运行示例：`pages-template/vk/demo/design/design.uvue`。
+- 可运行示例：`pages-template/blocks/design-system/design.uvue`。
 
 ### 站点结构与宽屏
 
@@ -71,7 +71,7 @@ H5/Web 顶部只保留品牌、语言（简 / 繁 / EN）和明暗（系统 / �
 
 断点统一在 `common/layout/index.js`：compact `<600`、medium `≥600`、wide `≥900`、content `≥1000`、content-wide `≥1200`。页面根节点绑定 `themeClass + windowClass`，应用页面不写 `@media` 宽度查询；`usePageWindowSize()` 负责 App 端 `onResize` 同步。
 
-文档内容来自 `docs/*.md`，由 `.agents/tools/docs/build-docs.mjs` 生成 `common/docs/catalog.js` 与 `pages-template/vk/docs/data/*.js`。站点 UI、首页、9 篇指南和组件标题/描述支持简 / 繁 / EN；英文组件正文暂未翻译时回退中文，并在页首提示。VitePress 只保留为 Markdown 源和作者预览，不再作为对外站点。
+文档内容来自 `docs/*.md`，由 `.agents/tools/docs/build-docs.mjs` 生成 `common/docs/catalog.js` 与 `pages-template/docs/data/*.js`。站点 UI、首页、9 篇指南和组件标题/描述支持简 / 繁 / EN；英文组件正文暂未翻译时回退中文，并在页首提示。VitePress 只保留为 Markdown 源和作者预览，不再作为对外站点。
 
 `components/web-header` 仍是唯一顶部导航入口；`pages.json` 的 `globalStyle.navigationStyle` 为 `custom`，微信小程序下自动读取状态栏高度并给右侧胶囊留出安全区。
 
@@ -92,7 +92,7 @@ H5 页面调用 `uniCloud` 云函数时，浏览器会按来源域名做跨域�
 
 官方说明：[uni-app x 跨域](https://doc.dcloud.net.cn/uni-app-x/tutorial/CORS.html)。
 
-`pages-template/uvx` 下的 basic、form 等目录是 uvx-ui 官方 78 个真实示例页（demo 模式才注册），也是组件文档中“实时示例”的落点。`docs/` 是 Markdown 内容源，不再是对外文档站；修改 Markdown 或 `docs/site.manifest.json` 后重新生成数据：
+`pages-template/components` 下的 basic、form 等目录是 uvx-ui 官方组件示例页（demo 模式才注册），也是组件文档中“实时示例”的落点。`docs/` 是 Markdown 内容源，不再是对外文档站；修改 Markdown 或 `docs/site.manifest.json` 后重新生成数据：
 
 ```bash
 npm run docs:data      # 生成 catalog 与三语文档数据
@@ -130,8 +130,12 @@ npm run handoff:archive -- <slug>  # 归档当前交接并生成空交接
 .
 ├── .agents/                  # Agent 规范、技能、文档快照、设计系统、脚本、验收、交接
 ├── pages/                    # 只保留 index 首页
-├── pages-template/vk/        # vk 模板：demo、docs、login、closeAccount、error
-├── pages-template/uvx/       # uvx-ui 示例：basic / data / feedback / form / layout / navigation / other
+├── pages-template/
+│   ├── components/           # uvx-ui 组件示例：basic / data / feedback / form / layout / navigation / other
+│   ├── blocks/               # 页面模块：request / feedback / star-rating / design-system
+│   ├── templates/            # 业务页面：auth / account / system
+│   ├── showcase/             # 共享展示组件与 Pinia 示例
+│   └── docs/                 # 文档播放器
 ├── locale/                   # 唯一的业务词条目录（vue-i18n 官方约定）
 ├── i18n.ts                   # vue-i18n 初始化、语言切换与 uvx 同步
 ├── common/docs/              # 生成的文档 catalog
@@ -150,15 +154,23 @@ npm run handoff:archive -- <slug>  # 归档当前交接并生成空交接
 
 ## 演示与真实项目
 
-`pages-template/vk/docs`、`pages-template/vk/demo` 和 `pages-template/uvx/*` 是站点与演示资产，默认 **app 模式不注册**，不会进入构建；`pages-template/vk/login`、`closeAccount`、`error` 作为真实业务模板保留。想体验完整站点时切到 demo 模式：
+`pages-template/components`、`pages-template/blocks`、`pages-template/showcase` 和 `pages-template/docs` 是站点与演示资产，默认 **app 模式不注册**，不会进入构建；`pages-template/templates/auth`、`account`、`system` 作为真实业务页面保留。想体验完整站点时切到 demo 模式：
 
 ```bash
 npm run pages:status   # 看当前模式
-npm run pages:demo     # 注册演示页 + 78 个官方示例
+npm run pages:demo     # 注册演示页 + 组件示例
 npm run pages:app      # 回到干净项目（代码仍在磁盘，只是不注册）
 ```
 
-`pages-template/vk/demo/index` 是演示中心：顶部按「组件 / 区块 / 模板」三类切换，卡片网格展示，每张卡片进入具体演示；宽屏进入 `detail` 三栏详情（左菜单 / 中间说明 / 右侧 iframe 预览），窄屏直接打开演示页。`pages-template/vk/docs` 保留指南与组件文档；78 个 uvx 示例是组件演示的落点。
+演示区拆成三个独立入口：`pages-template/components/index` 浏览组件示例，`pages-template/blocks/index` 查看页面模块，`pages-template/templates/index` 查看登录、注销等完整页面。每张卡片进入对应类型的详情页：组件展示文档与实时预览，模块展示组成组件和示例代码，页面展示包含能力和示例代码；宽屏为三栏详情，窄屏直接打开演示页。卡片预览图在 `static/showcase/`，HBuilderX Web 预览运行时执行 `npm run showcase:previews` 可重新生成。`pages-template/docs` 保留指南与组件文档。
+
+演示清单 `config/showcase.manifest.json` 是模块、页面与路由注册的单一源；修改后执行：
+
+```bash
+npm run showcase:build   # 生成 common/demo/catalog.js 与 config/pages.demo.json
+npm run pages:demo       # 重新生成 pages.json
+npm test                 # 内含 showcase:check，防止清单与生成物漂移
+```
 
 新建项目默认就是干净项目；需要演示时加 `--demo`：
 

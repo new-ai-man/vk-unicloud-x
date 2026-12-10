@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 root = Path('.')
-# 应用页面/组件只用 common/layout 的 class 断点；pages-template/uvx 官方示例页不参与。
+# 应用页面/组件只用 common/layout 的 class 断点；pages-template/components 官方示例页不参与。
 allowed_rpx_props = {
     'width', 'min-width', 'max-width',
     'height', 'min-height', 'max-height',
@@ -26,9 +26,13 @@ allowed_rpx_props = {
 }
 
 page_files = list(root.glob('pages/**/*.uvue'))
-page_files.extend(root.glob('pages-template/vk/**/*.uvue'))
+page_files.extend(root.glob('pages-template/showcase/examples/**/*.uvue'))
+page_files.extend(root.glob('pages-template/blocks/**/*.uvue'))
+page_files.extend(root.glob('pages-template/templates/**/*.uvue'))
+page_files.extend(root.glob('pages-template/docs/**/*.uvue'))
 
 scan_files = list(page_files)
+scan_files.extend(root.glob('pages-template/showcase/components/**/*.uvue'))
 for pattern in ('components/**/*.uvue', 'common/**/*.uvue', 'common/**/*.js',
                 'common/**/*.ts', 'common/**/*.css', 'common/**/*.scss'):
     scan_files.extend(root.glob(pattern))
@@ -117,7 +121,6 @@ for path in page_files:
         'useWindowSize' in content
         or '<app-shell' in content
         or '<web-header' in content
-        or '<site-footer' in content
     )
     if needs_sync and 'usePageWindowSize' not in content:
         errors.append(

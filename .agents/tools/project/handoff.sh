@@ -246,13 +246,19 @@ if secrets.search(text):
 
 base = fields.get('base_commit', '')
 if base and base not in ('无', 'unknown', '-'):
-    result = subprocess.run(
-        ['git', '-C', os.environ.get('ROOT', '.'), 'cat-file', '-e', base + '^{commit}'],
+    repo = subprocess.run(
+        ['git', '-C', os.environ.get('ROOT', '.'), 'rev-parse', '--git-dir'],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
-    if result.returncode != 0:
-        problems.append(f'base_commit 不存在：{base}')
+    if repo.returncode == 0:
+        result = subprocess.run(
+            ['git', '-C', os.environ.get('ROOT', '.'), 'cat-file', '-e', base + '^{commit}'],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if result.returncode != 0:
+            problems.append(f'base_commit 不存在：{base}')
 
 if problems:
     raise SystemExit('FAIL ' + '；'.join(problems))

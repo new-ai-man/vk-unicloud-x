@@ -1,0 +1,139 @@
+<template>
+  <scroll-view class="doc-sidebar-scroll" direction="vertical" @scroll="onSidebarScroll">
+    <view class="doc-sidebar">
+      <view v-for="group in groups" :key="group.id" class="doc-side-group">
+        <uvx-sticky
+          ref="stickyRefs"
+          :offset-top="stickyOffset"
+          :custom-nav-height="0"
+          :z-index="20"
+          :disabled="!sticky"
+          bg-color="var(--color-surface)"
+        >
+          <view class="doc-side-sticky-head">
+            <text class="doc-side-group-title">{{ group.title }}</text>
+          </view>
+        </uvx-sticky>
+        <view
+          v-for="item in group.items"
+          :key="item.slug"
+          class="doc-side-item"
+          :class="{ 'doc-side-item-active': item.slug === active }"
+          hover-class="doc-side-item-hover"
+          @click="select(item.slug)"
+        >
+          <text class="doc-side-text">{{ item.title }}</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</template>
+
+<script setup>
+  import { onMounted, ref } from 'vue';
+
+  const props = defineProps({
+    groups: {
+      type: Array,
+      default() {
+        return [];
+      },
+    },
+    active: {
+      type: String,
+      default: '',
+    },
+    sticky: {
+      type: Boolean,
+      default: true,
+    },
+  });
+
+  const emit = defineEmits(['select']);
+
+  // 页面 Web 导航栏高度（60px 内容 + 1px 底边），加上状态栏即为目录吸顶位置
+  const stickyOffset = ref(61);
+  const stickyRefs = ref([]);
+
+  onMounted(() => {
+    try {
+      const info = typeof uni.getWindowInfo === 'function' ? uni.getWindowInfo() : uni.getSystemInfoSync();
+      stickyOffset.value = Number(info.statusBarHeight || 0) + 61;
+    } catch (e) {
+      stickyOffset.value = 61;
+    }
+  });
+
+  function onSidebarScroll() {
+    // #ifdef APP
+    try {
+      const list = stickyRefs.value;
+      for (let i = 0; i < list.length; i++) {
+        if (list[i] != null) list[i].init();
+      }
+    } catch (e) {}
+    // #endif
+  }
+
+  function select(slug) {
+    if (slug === props.active) return;
+    emit('select', slug);
+  }
+</script>
+
+<style>
+  .doc-sidebar-scroll {
+    flex: 1;
+    height: 100%;
+  }
+
+  .doc-sidebar {
+    padding: 20px 12px 32px;
+  }
+
+  .doc-side-group {
+    margin-bottom: 18px;
+  }
+
+  .doc-side-sticky-head {
+    padding: 8px 10px 6px;
+  }
+
+  .doc-side-group-title {
+    display: block;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--color-ink);
+  }
+
+  .doc-side-item {
+    padding: 7px 10px;
+    border-left-width: 2px;
+    border-left-style: solid;
+    border-left-color: transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .doc-side-item-hover {
+    background-color: var(--color-soft);
+  }
+
+  .doc-side-item-active {
+    background-color: var(--color-soft);
+    border-left-color: var(--color-accent);
+  }
+
+  .doc-side-text {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-muted-strong);
+  }
+
+  .doc-side-item-active .doc-side-text {
+    color: var(--color-ink);
+    font-weight: bold;
+  }
+</style>

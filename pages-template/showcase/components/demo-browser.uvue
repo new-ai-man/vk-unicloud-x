@@ -1,0 +1,342 @@
+<template>
+  <view class="demo-browser" :class="windowClass">
+    <view class="demo-toolbar">
+      <input
+        v-model="keyword"
+        class="demo-search"
+        placeholder-class="demo-search-placeholder"
+        :placeholder="t('demo.center.search')"
+      />
+    </view>
+
+    <view class="demo-chips">
+      <view
+        class="demo-chip"
+        :class="{ 'demo-chip-active': activeCategory === 'all' }"
+        hover-class="demo-chip-hover"
+        @click="activeCategory = 'all'"
+      >
+        <text class="demo-chip-text">{{ t('components.all') }}</text>
+      </view>
+      <view
+        v-for="category in categories"
+        :key="category.id"
+        class="demo-chip"
+        :class="{ 'demo-chip-active': activeCategory === category.id }"
+        hover-class="demo-chip-hover"
+        @click="activeCategory = category.id"
+      >
+        <text class="demo-chip-text">{{ t('category.' + category.id) }}</text>
+      </view>
+    </view>
+
+    <view v-if="filtered.length" class="demo-grid">
+      <view
+        v-for="item in filtered"
+        :key="item.type + '-' + item.slug"
+        class="demo-card"
+        :class="'demo-card-' + type"
+        hover-class="demo-card-hover"
+        @click="openItem(item)"
+      >
+        <image
+          v-if="previewOf(item)"
+          class="demo-card-cover"
+          :src="previewOf(item)"
+          mode="aspectFill"
+        />
+        <view v-else class="demo-card-cover demo-card-cover-fallback">
+          <text class="demo-card-cover-text">{{ item.slug }}</text>
+        </view>
+        <view class="demo-card-head">
+          <text class="demo-card-category">{{ t('category.' + item.category) }}</text>
+          <text class="demo-card-arrow">›</text>
+        </view>
+        <text class="demo-card-title">{{ localize(item.title) }}</text>
+        <text class="demo-card-desc">{{ localize(item.description) }}</text>
+        <view v-if="tagsOf(item).length" class="demo-tags">
+          <text v-for="tag in tagsOf(item)" :key="tag" class="demo-tag">{{ tag }}</text>
+        </view>
+      </view>
+    </view>
+
+    <view v-else class="demo-empty">
+      <text class="demo-empty-text">{{ t('demo.center.empty') }}</text>
+    </view>
+
+    <text class="demo-count">{{ filtered.length }} / {{ total }}</text>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { useI18n } from 'vue-i18n';
+  import { useWindowSize } from '@/common/layout';
+  import { DEMO_ITEMS, DEMO_CATEGORIES, localizeDemo, demoPreview } from '@/common/demo/catalog.js';
+
+  const props = defineProps({
+    type: {
+      type: String,
+      default: 'component',
+    },
+  });
+
+  const { windowClass } = useWindowSize();
+  const { t, locale } = useI18n();
+  const activeCategory = ref('all');
+  const keyword = ref('');
+
+  const DETAIL_ROUTES = {
+    component: '/pages-template/docs/detail',
+    block: '/pages-template/blocks/detail',
+    template: '/pages-template/templates/detail',
+  };
+
+  const total = computed(() => DEMO_ITEMS.filter((entry) => entry.type === props.type).length);
+
+  const categories = computed(() => (DEMO_CATEGORIES[props.type] || []).filter((item) => item.count > 0));
+
+  const filtered = computed(() => {
+    const query = keyword.value.trim().toLowerCase();
+    return DEMO_ITEMS.filter((entry) => {
+      if (entry.type !== props.type) return false;
+      if (activeCategory.value !== 'all' && entry.category !== activeCategory.value) return false;
+      if (!query) return true;
+      const tags = tagsOf(entry).join(' ');
+      const text = `${localize(entry.title)} ${localize(entry.description)} ${entry.slug} ${tags}`;
+      return text.toLowerCase().indexOf(query) > -1;
+    });
+  });
+
+  function localize(record) {
+    return localizeDemo(record, locale.value);
+  }
+
+  function tagsOf(item) {
+    if (item.type === 'block') return item.components || [];
+    if (item.type === 'template') return (item.features || []).map((feature) => localize(feature));
+    return [];
+  }
+
+  function previewOf(item) {
+    return demoPreview(item);
+  }
+
+  function openItem(item) {
+    const base = DETAIL_ROUTES[item.type] || DETAIL_ROUTES.component;
+    uni.navigateTo({ url: `${base}?slug=${item.slug}` });
+  }
+</script>
+
+<style>
+  .demo-browser {
+    width: 100%;
+  }
+
+  .demo-toolbar {
+    margin-bottom: 12px;
+  }
+
+  .demo-search {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+
+  .demo-search-placeholder {
+    color: var(--color-muted);
+  }
+
+  .demo-chips {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .demo-chip {
+    padding: 5px 10px;
+    margin: 0 6px 6px 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .demo-chip-active {
+    background-color: var(--color-soft);
+  }
+
+  .demo-chip-hover {
+    opacity: 0.65;
+  }
+
+  .demo-chip-text {
+    font-size: 13px;
+    color: var(--color-muted-strong);
+  }
+
+  .demo-chip-active .demo-chip-text {
+    color: var(--color-ink);
+    font-weight: bold;
+  }
+
+  .demo-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .demo-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+
+  .demo-card-cover {
+    width: 100%;
+    height: 150px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .demo-card-block .demo-card-cover,
+  .demo-card-template .demo-card-cover {
+    height: 190px;
+  }
+
+  .demo-card-cover-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .demo-card-cover-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .demo-card-hover {
+    border-color: var(--color-muted);
+    background-color: var(--color-soft);
+  }
+
+  .demo-card-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .demo-card-category {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--color-muted);
+  }
+
+  .demo-card-arrow {
+    font-size: 16px;
+    color: var(--color-muted);
+  }
+
+  .demo-card-title {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .demo-card-desc {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted);
+    overflow: hidden;
+  }
+
+  .demo-card-block .demo-card-title,
+  .demo-card-template .demo-card-title {
+    margin-top: 12px;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .demo-card-block .demo-card-desc,
+  .demo-card-template .demo-card-desc {
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .demo-tags {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .demo-tag {
+    padding: 3px 7px;
+    margin: 0 6px 6px 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted-strong);
+  }
+
+  .demo-empty {
+    padding: 48px 0;
+    align-items: center;
+  }
+
+  .demo-empty-text {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  .demo-count {
+    display: block;
+    padding: 6px 0 28px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .is-wide .demo-card-component {
+    width: calc(50% - 8px);
+  }
+
+  .is-content .demo-card-component {
+    width: calc(33.333% - 11px);
+  }
+
+  .is-content-wide .demo-card-component {
+    width: calc(25% - 12px);
+  }
+
+  .is-content .demo-card-block,
+  .is-content .demo-card-template {
+    width: calc(50% - 8px);
+  }
+</style>

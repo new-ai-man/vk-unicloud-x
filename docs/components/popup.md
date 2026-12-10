@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/feedback/popup/popup" title="Popup 弹出层" />
+<h5-demo src="pages-template/components/feedback/popup/popup" title="Popup 弹出层" />
 
 # Popup 弹出层
 

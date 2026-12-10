@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/data/loading-icon/loading-icon" title="LoadingIcon 加载动画" />
+<h5-demo src="pages-template/components/data/loading-icon/loading-icon" title="LoadingIcon 加载动画" />
 
 # LoadingIcon 加载动画
 

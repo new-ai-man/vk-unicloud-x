@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/navigation/sticky/sticky" title="Sticky 吸顶" />
+<h5-demo src="pages-template/components/navigation/sticky/sticky" title="Sticky 吸顶" />
 
 # Sticky 吸顶
 

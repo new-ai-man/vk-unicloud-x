@@ -4,7 +4,7 @@ After [installation](/guide/install), use one page to verify components, events,
 
 ## 1. Create a page
 
-Create `pages-template/vk/demo/demo.uvue`:
+Create `pages-template/showcase/demo.uvue`:
 
 ```vue
 <template>
@@ -59,7 +59,7 @@ Keep easycom in the project root `pages.json` and add the page path:
    },
    "pages": [
       {
-         "path": "pages-template/vk/demo/demo",
+         "path": "pages-template/showcase/demo",
          "style": {
             "navigationBarTitleText": "Quick start"
          }

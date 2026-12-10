@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/calendar/calendar" title="Calendar 日历" />
+<h5-demo src="pages-template/components/form/calendar/calendar" title="Calendar 日历" />
 
 # Calendar 日历
 

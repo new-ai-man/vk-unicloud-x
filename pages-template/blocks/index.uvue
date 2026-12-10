@@ -1,0 +1,10 @@
+<template>
+  <demo-index-page type="block" kicker="MODULES" />
+</template>
+
+<script setup>
+  import DemoIndexPage from '../showcase/components/demo-index-page.uvue';
+  import { usePageWindowSize } from '@/common/layout';
+
+  usePageWindowSize();
+</script>

@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/data/index-list/index-list" title="IndexList 索引列表" />
+<h5-demo src="pages-template/components/data/index-list/index-list" title="IndexList 索引列表" />
 
 # IndexList 索引列表
 

@@ -1,4 +1,4 @@
-<h5-demo src="pages-template/uvx/form/search/search" title="Search 搜索" />
+<h5-demo src="pages-template/components/form/search/search" title="Search 搜索" />
 
 # Search 搜索
 

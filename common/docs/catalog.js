@@ -154,7 +154,7 @@ export const DOC_CATALOG = {
     {
       "slug": "action-sheet",
       "category": "navigation",
-      "demo": "pages-template/uvx/navigation/action-sheet/action-sheet",
+      "demo": "pages-template/components/navigation/action-sheet/action-sheet",
       "order": 0,
       "title": {
         "zh-Hans": "ActionSheet 上拉菜单",
@@ -170,7 +170,7 @@ export const DOC_CATALOG = {
     {
       "slug": "album",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/album/album",
+      "demo": "pages-template/components/layout/album/album",
       "order": 1,
       "title": {
         "zh-Hans": "Album 相册",
@@ -186,7 +186,7 @@ export const DOC_CATALOG = {
     {
       "slug": "alert",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/alert/alert",
+      "demo": "pages-template/components/feedback/alert/alert",
       "order": 2,
       "title": {
         "zh-Hans": "Alert 警告提示",
@@ -202,7 +202,7 @@ export const DOC_CATALOG = {
     {
       "slug": "avatar",
       "category": "data",
-      "demo": "pages-template/uvx/data/avatar/avatar",
+      "demo": "pages-template/components/data/avatar/avatar",
       "order": 3,
       "title": {
         "zh-Hans": "Avatar 头像",
@@ -218,7 +218,7 @@ export const DOC_CATALOG = {
     {
       "slug": "backtop",
       "category": "navigation",
-      "demo": "pages-template/uvx/navigation/backtop/backtop",
+      "demo": "pages-template/components/navigation/backtop/backtop",
       "order": 4,
       "title": {
         "zh-Hans": "BackTop 返回顶部",
@@ -234,7 +234,7 @@ export const DOC_CATALOG = {
     {
       "slug": "badge",
       "category": "data",
-      "demo": "pages-template/uvx/data/badge/badge",
+      "demo": "pages-template/components/data/badge/badge",
       "order": 5,
       "title": {
         "zh-Hans": "Badge 徽标数",
@@ -250,7 +250,7 @@ export const DOC_CATALOG = {
     {
       "slug": "barcode",
       "category": "data",
-      "demo": "pages-template/uvx/data/barcode/barcode",
+      "demo": "pages-template/components/data/barcode/barcode",
       "order": 6,
       "title": {
         "zh-Hans": "Barcode 条形码",
@@ -266,7 +266,7 @@ export const DOC_CATALOG = {
     {
       "slug": "button",
       "category": "basic",
-      "demo": "pages-template/uvx/basic/button/button",
+      "demo": "pages-template/components/basic/button/button",
       "order": 7,
       "title": {
         "zh-Hans": "Button 按钮",
@@ -282,7 +282,7 @@ export const DOC_CATALOG = {
     {
       "slug": "calendar",
       "category": "form",
-      "demo": "pages-template/uvx/form/calendar/calendar",
+      "demo": "pages-template/components/form/calendar/calendar",
       "order": 8,
       "title": {
         "zh-Hans": "Calendar 日历",
@@ -298,7 +298,7 @@ export const DOC_CATALOG = {
     {
       "slug": "cell",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/cell/cell",
+      "demo": "pages-template/components/layout/cell/cell",
       "order": 9,
       "title": {
         "zh-Hans": "Cell 单元格",
@@ -314,7 +314,7 @@ export const DOC_CATALOG = {
     {
       "slug": "checkbox",
       "category": "form",
-      "demo": "pages-template/uvx/form/checkbox/checkbox",
+      "demo": "pages-template/components/form/checkbox/checkbox",
       "order": 10,
       "title": {
         "zh-Hans": "Checkbox 复选框",
@@ -330,7 +330,7 @@ export const DOC_CATALOG = {
     {
       "slug": "code-input",
       "category": "form",
-      "demo": "pages-template/uvx/form/code-input/code-input",
+      "demo": "pages-template/components/form/code-input/code-input",
       "order": 11,
       "title": {
         "zh-Hans": "CodeInput 验证码输入",
@@ -346,7 +346,7 @@ export const DOC_CATALOG = {
     {
       "slug": "code",
       "category": "form",
-      "demo": "pages-template/uvx/form/code/code",
+      "demo": "pages-template/components/form/code/code",
       "order": 12,
       "title": {
         "zh-Hans": "Code 验证码倒计时",
@@ -362,7 +362,7 @@ export const DOC_CATALOG = {
     {
       "slug": "collapse",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/collapse/collapse",
+      "demo": "pages-template/components/layout/collapse/collapse",
       "order": 13,
       "title": {
         "zh-Hans": "Collapse 折叠面板",
@@ -378,7 +378,7 @@ export const DOC_CATALOG = {
     {
       "slug": "color",
       "category": "basic",
-      "demo": "pages-template/uvx/basic/color/color",
+      "demo": "pages-template/components/basic/color/color",
       "order": 14,
       "title": {
         "zh-Hans": "Color 色彩",
@@ -394,7 +394,7 @@ export const DOC_CATALOG = {
     {
       "slug": "count-down",
       "category": "data",
-      "demo": "pages-template/uvx/data/count-down/count-down",
+      "demo": "pages-template/components/data/count-down/count-down",
       "order": 15,
       "title": {
         "zh-Hans": "CountDown 倒计时",
@@ -410,7 +410,7 @@ export const DOC_CATALOG = {
     {
       "slug": "count-to",
       "category": "data",
-      "demo": "pages-template/uvx/data/count-to/count-to",
+      "demo": "pages-template/components/data/count-to/count-to",
       "order": 16,
       "title": {
         "zh-Hans": "CountTo 数字滚动",
@@ -426,7 +426,7 @@ export const DOC_CATALOG = {
     {
       "slug": "datetime-picker",
       "category": "form",
-      "demo": "pages-template/uvx/form/datetime-picker/datetime-picker",
+      "demo": "pages-template/components/form/datetime-picker/datetime-picker",
       "order": 17,
       "title": {
         "zh-Hans": "DatetimePicker 时间选择器",
@@ -442,7 +442,7 @@ export const DOC_CATALOG = {
     {
       "slug": "divider",
       "category": "other",
-      "demo": "pages-template/uvx/other/divider/divider",
+      "demo": "pages-template/components/other/divider/divider",
       "order": 18,
       "title": {
         "zh-Hans": "Divider 分割线",
@@ -458,7 +458,7 @@ export const DOC_CATALOG = {
     {
       "slug": "drop-down",
       "category": "form",
-      "demo": "pages-template/uvx/form/drop-down/drop-down",
+      "demo": "pages-template/components/form/drop-down/drop-down",
       "order": 19,
       "title": {
         "zh-Hans": "DropDown 下拉筛选",
@@ -474,7 +474,7 @@ export const DOC_CATALOG = {
     {
       "slug": "empty",
       "category": "data",
-      "demo": "pages-template/uvx/data/empty/empty",
+      "demo": "pages-template/components/data/empty/empty",
       "order": 20,
       "title": {
         "zh-Hans": "Empty 内容为空",
@@ -490,7 +490,7 @@ export const DOC_CATALOG = {
     {
       "slug": "float-drawer",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/float-drawer/float-drawer",
+      "demo": "pages-template/components/layout/float-drawer/float-drawer",
       "order": 21,
       "title": {
         "zh-Hans": "FloatDrawer 浮动面板",
@@ -506,7 +506,7 @@ export const DOC_CATALOG = {
     {
       "slug": "form",
       "category": "form",
-      "demo": "pages-template/uvx/form/form/form",
+      "demo": "pages-template/components/form/form/form",
       "order": 22,
       "title": {
         "zh-Hans": "Form 表单",
@@ -522,7 +522,7 @@ export const DOC_CATALOG = {
     {
       "slug": "gap",
       "category": "other",
-      "demo": "pages-template/uvx/other/gap/gap",
+      "demo": "pages-template/components/other/gap/gap",
       "order": 23,
       "title": {
         "zh-Hans": "Gap 间隔槽",
@@ -538,7 +538,7 @@ export const DOC_CATALOG = {
     {
       "slug": "grid",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/grid/grid",
+      "demo": "pages-template/components/layout/grid/grid",
       "order": 24,
       "title": {
         "zh-Hans": "Grid 宫格布局",
@@ -554,7 +554,7 @@ export const DOC_CATALOG = {
     {
       "slug": "icon",
       "category": "basic",
-      "demo": "pages-template/uvx/basic/icon/icon",
+      "demo": "pages-template/components/basic/icon/icon",
       "order": 25,
       "title": {
         "zh-Hans": "Icon 图标",
@@ -570,7 +570,7 @@ export const DOC_CATALOG = {
     {
       "slug": "image",
       "category": "basic",
-      "demo": "pages-template/uvx/basic/image/image",
+      "demo": "pages-template/components/basic/image/image",
       "order": 26,
       "title": {
         "zh-Hans": "Image 图片",
@@ -586,7 +586,7 @@ export const DOC_CATALOG = {
     {
       "slug": "index-list",
       "category": "data",
-      "demo": "pages-template/uvx/data/index-list/index-list",
+      "demo": "pages-template/components/data/index-list/index-list",
       "order": 27,
       "title": {
         "zh-Hans": "IndexList 索引列表",
@@ -602,7 +602,7 @@ export const DOC_CATALOG = {
     {
       "slug": "input",
       "category": "form",
-      "demo": "pages-template/uvx/form/input/input",
+      "demo": "pages-template/components/form/input/input",
       "order": 28,
       "title": {
         "zh-Hans": "Input 输入框",
@@ -634,7 +634,7 @@ export const DOC_CATALOG = {
     {
       "slug": "keyboard",
       "category": "form",
-      "demo": "pages-template/uvx/form/keyboard/keyboard",
+      "demo": "pages-template/components/form/keyboard/keyboard",
       "order": 30,
       "title": {
         "zh-Hans": "Keyboard 键盘",
@@ -650,7 +650,7 @@ export const DOC_CATALOG = {
     {
       "slug": "layout",
       "category": "basic",
-      "demo": "pages-template/uvx/basic/layout/layout",
+      "demo": "pages-template/components/basic/layout/layout",
       "order": 31,
       "title": {
         "zh-Hans": "Layout 布局",
@@ -666,7 +666,7 @@ export const DOC_CATALOG = {
     {
       "slug": "line",
       "category": "other",
-      "demo": "pages-template/uvx/other/line/line",
+      "demo": "pages-template/components/other/line/line",
       "order": 32,
       "title": {
         "zh-Hans": "Line 线条",
@@ -682,7 +682,7 @@ export const DOC_CATALOG = {
     {
       "slug": "link",
       "category": "basic",
-      "demo": "pages-template/uvx/basic/link/link",
+      "demo": "pages-template/components/basic/link/link",
       "order": 33,
       "title": {
         "zh-Hans": "Link 超链接",
@@ -698,7 +698,7 @@ export const DOC_CATALOG = {
     {
       "slug": "list",
       "category": "data",
-      "demo": "pages-template/uvx/data/list/list",
+      "demo": "pages-template/components/data/list/list",
       "order": 34,
       "title": {
         "zh-Hans": "List 列表",
@@ -714,7 +714,7 @@ export const DOC_CATALOG = {
     {
       "slug": "load-more",
       "category": "data",
-      "demo": "pages-template/uvx/data/load-more/load-more",
+      "demo": "pages-template/components/data/load-more/load-more",
       "order": 35,
       "title": {
         "zh-Hans": "LoadMore 加载更多",
@@ -730,7 +730,7 @@ export const DOC_CATALOG = {
     {
       "slug": "loading-icon",
       "category": "data",
-      "demo": "pages-template/uvx/data/loading-icon/loading-icon",
+      "demo": "pages-template/components/data/loading-icon/loading-icon",
       "order": 36,
       "title": {
         "zh-Hans": "LoadingIcon 加载动画",
@@ -746,7 +746,7 @@ export const DOC_CATALOG = {
     {
       "slug": "loading-page",
       "category": "data",
-      "demo": "pages-template/uvx/data/loading-page/loading-page",
+      "demo": "pages-template/components/data/loading-page/loading-page",
       "order": 37,
       "title": {
         "zh-Hans": "LoadingPage 加载页",
@@ -762,7 +762,7 @@ export const DOC_CATALOG = {
     {
       "slug": "modal",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/modal/modal",
+      "demo": "pages-template/components/feedback/modal/modal",
       "order": 38,
       "title": {
         "zh-Hans": "Modal 模态框",
@@ -778,7 +778,7 @@ export const DOC_CATALOG = {
     {
       "slug": "navbar",
       "category": "navigation",
-      "demo": "pages-template/uvx/navigation/navbar/navbar",
+      "demo": "pages-template/components/navigation/navbar/navbar",
       "order": 39,
       "title": {
         "zh-Hans": "Navbar 导航栏",
@@ -794,7 +794,7 @@ export const DOC_CATALOG = {
     {
       "slug": "no-network",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/no-network/no-network",
+      "demo": "pages-template/components/feedback/no-network/no-network",
       "order": 40,
       "title": {
         "zh-Hans": "NoNetwork 无网络提示",
@@ -810,7 +810,7 @@ export const DOC_CATALOG = {
     {
       "slug": "notice-bar",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/notice-bar/notice-bar",
+      "demo": "pages-template/components/feedback/notice-bar/notice-bar",
       "order": 41,
       "title": {
         "zh-Hans": "NoticeBar 滚动通知",
@@ -826,7 +826,7 @@ export const DOC_CATALOG = {
     {
       "slug": "notify",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/notify/notify",
+      "demo": "pages-template/components/feedback/notify/notify",
       "order": 42,
       "title": {
         "zh-Hans": "Notify 消息提示",
@@ -842,7 +842,7 @@ export const DOC_CATALOG = {
     {
       "slug": "number-box",
       "category": "form",
-      "demo": "pages-template/uvx/form/number-box/number-box",
+      "demo": "pages-template/components/form/number-box/number-box",
       "order": 43,
       "title": {
         "zh-Hans": "NumberBox 步进器",
@@ -858,7 +858,7 @@ export const DOC_CATALOG = {
     {
       "slug": "overlay",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/overlay/overlay",
+      "demo": "pages-template/components/feedback/overlay/overlay",
       "order": 44,
       "title": {
         "zh-Hans": "Overlay 遮罩层",
@@ -890,7 +890,7 @@ export const DOC_CATALOG = {
     {
       "slug": "parse",
       "category": "other",
-      "demo": "pages-template/uvx/other/parse/parse",
+      "demo": "pages-template/components/other/parse/parse",
       "order": 46,
       "title": {
         "zh-Hans": "Parse 富文本",
@@ -906,7 +906,7 @@ export const DOC_CATALOG = {
     {
       "slug": "pick-color",
       "category": "form",
-      "demo": "pages-template/uvx/form/pick-color/pick-color",
+      "demo": "pages-template/components/form/pick-color/pick-color",
       "order": 47,
       "title": {
         "zh-Hans": "PickColor 颜色选择器",
@@ -922,7 +922,7 @@ export const DOC_CATALOG = {
     {
       "slug": "picker",
       "category": "form",
-      "demo": "pages-template/uvx/form/picker/picker",
+      "demo": "pages-template/components/form/picker/picker",
       "order": 48,
       "title": {
         "zh-Hans": "Picker 选择器",
@@ -938,7 +938,7 @@ export const DOC_CATALOG = {
     {
       "slug": "popup",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/popup/popup",
+      "demo": "pages-template/components/feedback/popup/popup",
       "order": 49,
       "title": {
         "zh-Hans": "Popup 弹出层",
@@ -954,7 +954,7 @@ export const DOC_CATALOG = {
     {
       "slug": "progress",
       "category": "data",
-      "demo": "pages-template/uvx/data/progress/progress",
+      "demo": "pages-template/components/data/progress/progress",
       "order": 50,
       "title": {
         "zh-Hans": "Progress 进度条",
@@ -970,7 +970,7 @@ export const DOC_CATALOG = {
     {
       "slug": "qrcode",
       "category": "data",
-      "demo": "pages-template/uvx/data/qrcode/qrcode",
+      "demo": "pages-template/components/data/qrcode/qrcode",
       "order": 51,
       "title": {
         "zh-Hans": "QRCode 二维码",
@@ -986,7 +986,7 @@ export const DOC_CATALOG = {
     {
       "slug": "radio",
       "category": "form",
-      "demo": "pages-template/uvx/form/radio/radio",
+      "demo": "pages-template/components/form/radio/radio",
       "order": 52,
       "title": {
         "zh-Hans": "Radio 单选框",
@@ -1002,7 +1002,7 @@ export const DOC_CATALOG = {
     {
       "slug": "rate",
       "category": "form",
-      "demo": "pages-template/uvx/form/rate/rate",
+      "demo": "pages-template/components/form/rate/rate",
       "order": 53,
       "title": {
         "zh-Hans": "Rate 评分",
@@ -1018,7 +1018,7 @@ export const DOC_CATALOG = {
     {
       "slug": "read-more",
       "category": "other",
-      "demo": "pages-template/uvx/other/read-more/read-more",
+      "demo": "pages-template/components/other/read-more/read-more",
       "order": 54,
       "title": {
         "zh-Hans": "ReadMore 展开阅读更多",
@@ -1034,7 +1034,7 @@ export const DOC_CATALOG = {
     {
       "slug": "region-picker",
       "category": "form",
-      "demo": "pages-template/uvx/form/region-picker/region-picker",
+      "demo": "pages-template/components/form/region-picker/region-picker",
       "order": 55,
       "title": {
         "zh-Hans": "RegionPicker 地区选择",
@@ -1050,7 +1050,7 @@ export const DOC_CATALOG = {
     {
       "slug": "scroll-list",
       "category": "data",
-      "demo": "pages-template/uvx/data/scroll-list/scroll-list",
+      "demo": "pages-template/components/data/scroll-list/scroll-list",
       "order": 56,
       "title": {
         "zh-Hans": "ScrollList 横向滚动列表",
@@ -1066,7 +1066,7 @@ export const DOC_CATALOG = {
     {
       "slug": "search",
       "category": "form",
-      "demo": "pages-template/uvx/form/search/search",
+      "demo": "pages-template/components/form/search/search",
       "order": 57,
       "title": {
         "zh-Hans": "Search 搜索",
@@ -1082,7 +1082,7 @@ export const DOC_CATALOG = {
     {
       "slug": "signature",
       "category": "form",
-      "demo": "pages-template/uvx/form/signature/signature",
+      "demo": "pages-template/components/form/signature/signature",
       "order": 58,
       "title": {
         "zh-Hans": "Signature 签名板",
@@ -1098,7 +1098,7 @@ export const DOC_CATALOG = {
     {
       "slug": "skeleton",
       "category": "data",
-      "demo": "pages-template/uvx/data/skeleton/skeleton",
+      "demo": "pages-template/components/data/skeleton/skeleton",
       "order": 59,
       "title": {
         "zh-Hans": "Skeleton 骨架屏",
@@ -1114,7 +1114,7 @@ export const DOC_CATALOG = {
     {
       "slug": "slider",
       "category": "form",
-      "demo": "pages-template/uvx/form/slider/slider",
+      "demo": "pages-template/components/form/slider/slider",
       "order": 60,
       "title": {
         "zh-Hans": "Slider 滑动选择器",
@@ -1130,7 +1130,7 @@ export const DOC_CATALOG = {
     {
       "slug": "steps",
       "category": "navigation",
-      "demo": "pages-template/uvx/navigation/steps/steps",
+      "demo": "pages-template/components/navigation/steps/steps",
       "order": 61,
       "title": {
         "zh-Hans": "Steps 步骤条",
@@ -1146,7 +1146,7 @@ export const DOC_CATALOG = {
     {
       "slug": "sticky",
       "category": "navigation",
-      "demo": "pages-template/uvx/navigation/sticky/sticky",
+      "demo": "pages-template/components/navigation/sticky/sticky",
       "order": 62,
       "title": {
         "zh-Hans": "Sticky 吸顶",
@@ -1162,7 +1162,7 @@ export const DOC_CATALOG = {
     {
       "slug": "subsection",
       "category": "navigation",
-      "demo": "pages-template/uvx/navigation/subsection/subsection",
+      "demo": "pages-template/components/navigation/subsection/subsection",
       "order": 63,
       "title": {
         "zh-Hans": "Subsection 分段器",
@@ -1178,7 +1178,7 @@ export const DOC_CATALOG = {
     {
       "slug": "swipe-action",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/swipe-action/swipe-action",
+      "demo": "pages-template/components/layout/swipe-action/swipe-action",
       "order": 64,
       "title": {
         "zh-Hans": "SwipeAction 滑动单元格",
@@ -1194,7 +1194,7 @@ export const DOC_CATALOG = {
     {
       "slug": "swiper",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/swiper/swiper",
+      "demo": "pages-template/components/layout/swiper/swiper",
       "order": 65,
       "title": {
         "zh-Hans": "Swiper 轮播图",
@@ -1210,7 +1210,7 @@ export const DOC_CATALOG = {
     {
       "slug": "switch",
       "category": "form",
-      "demo": "pages-template/uvx/form/switch/switch",
+      "demo": "pages-template/components/form/switch/switch",
       "order": 66,
       "title": {
         "zh-Hans": "Switch 开关选择器",
@@ -1226,7 +1226,7 @@ export const DOC_CATALOG = {
     {
       "slug": "tabbar",
       "category": "navigation",
-      "demo": "pages-template/uvx/navigation/tabbar/tabbar",
+      "demo": "pages-template/components/navigation/tabbar/tabbar",
       "order": 67,
       "title": {
         "zh-Hans": "Tabbar 底部导航栏",
@@ -1242,7 +1242,7 @@ export const DOC_CATALOG = {
     {
       "slug": "tabs",
       "category": "navigation",
-      "demo": "pages-template/uvx/navigation/tabs/tabs",
+      "demo": "pages-template/components/navigation/tabs/tabs",
       "order": 68,
       "title": {
         "zh-Hans": "Tabs 标签页",
@@ -1258,7 +1258,7 @@ export const DOC_CATALOG = {
     {
       "slug": "tags",
       "category": "data",
-      "demo": "pages-template/uvx/data/tags/tags",
+      "demo": "pages-template/components/data/tags/tags",
       "order": 69,
       "title": {
         "zh-Hans": "Tags 标签",
@@ -1274,7 +1274,7 @@ export const DOC_CATALOG = {
     {
       "slug": "text",
       "category": "basic",
-      "demo": "pages-template/uvx/basic/text/text",
+      "demo": "pages-template/components/basic/text/text",
       "order": 70,
       "title": {
         "zh-Hans": "Text 文本",
@@ -1290,7 +1290,7 @@ export const DOC_CATALOG = {
     {
       "slug": "textarea",
       "category": "form",
-      "demo": "pages-template/uvx/form/textarea/textarea",
+      "demo": "pages-template/components/form/textarea/textarea",
       "order": 71,
       "title": {
         "zh-Hans": "Textarea 文本域",
@@ -1306,7 +1306,7 @@ export const DOC_CATALOG = {
     {
       "slug": "toast",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/toast/toast",
+      "demo": "pages-template/components/feedback/toast/toast",
       "order": 72,
       "title": {
         "zh-Hans": "Toast 消息提示",
@@ -1322,7 +1322,7 @@ export const DOC_CATALOG = {
     {
       "slug": "tooltip",
       "category": "feedback",
-      "demo": "pages-template/uvx/feedback/tooltip/tooltip",
+      "demo": "pages-template/components/feedback/tooltip/tooltip",
       "order": 73,
       "title": {
         "zh-Hans": "Tooltip 长按提示",
@@ -1338,7 +1338,7 @@ export const DOC_CATALOG = {
     {
       "slug": "transition",
       "category": "basic",
-      "demo": "pages-template/uvx/basic/transition/transition",
+      "demo": "pages-template/components/basic/transition/transition",
       "order": 74,
       "title": {
         "zh-Hans": "Transition 动画",
@@ -1354,7 +1354,7 @@ export const DOC_CATALOG = {
     {
       "slug": "upload",
       "category": "form",
-      "demo": "pages-template/uvx/form/upload/upload",
+      "demo": "pages-template/components/form/upload/upload",
       "order": 75,
       "title": {
         "zh-Hans": "Upload 上传",
@@ -1370,7 +1370,7 @@ export const DOC_CATALOG = {
     {
       "slug": "vtabs",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/vtabs/vtabs",
+      "demo": "pages-template/components/layout/vtabs/vtabs",
       "order": 76,
       "title": {
         "zh-Hans": "Vtabs 垂直选项卡",
@@ -1386,7 +1386,7 @@ export const DOC_CATALOG = {
     {
       "slug": "waterfall",
       "category": "layout",
-      "demo": "pages-template/uvx/layout/waterfall/waterfall",
+      "demo": "pages-template/components/layout/waterfall/waterfall",
       "order": 77,
       "title": {
         "zh-Hans": "Waterfall 瀑布流布局",
