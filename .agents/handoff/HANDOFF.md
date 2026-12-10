@@ -1,9 +1,9 @@
 ---
 status: active
-updated: 2026-12-10T16:35:00+0800
+updated: 2026-12-10T22:00:00+0800
 branch: main
-base_commit: fe19c20
-next: "提交 A+B+C 与 Web 部署改动并推送"
+base_commit: 8457f1e
+next: "无；继续使用 hash 静态站，遇到 SSR 先读本文件"
 ---
 
 # 交接说明
@@ -16,12 +16,13 @@ next: "提交 A+B+C 与 Web 部署改动并推送"
 
 ## 当前状态
 
-- 更新时间：2026-12-10 10:48
+- 更新时间：2026-12-10 22:00
 - 分支：main
-- 最近提交：f7d36c2 chore: 归档 stale 校准交接
-- 工作区：A+B+C 与 Web 部署改动尚未提交
-- 能否运行：静态、文档、浏览器、CLI、小程序编译全部 PASS；Web 已部署到支付宝云前端托管
-- 线上地址：`https://env-00jy5y14aq5l-static.normal.cloudstatic.cn/`（服务空间 `mytest002` / `env-00jy5y14aq5l`）
+- 最近提交：8457f1e feat: 新增文档站 SEO 与前端托管部署配置
+- 工作区：干净
+- 能否运行：静态、文档、浏览器、CLI、小程序编译全部 PASS；hash 静态部署已在线验证
+- 静态地址：`https://env-00jy5y14aq5l-static.normal.cloudstatic.cn/`（服务空间 `mytest002` / `env-00jy5y14aq5l`）
+- SSR 结论：已探索并标记不可用；相关实现已移除，记录见下方
 
 ## 已完成
 
@@ -41,8 +42,13 @@ next: "提交 A+B+C 与 Web 部署改动并推送"
 - 移除 VitePress 集成：删除 `docs/.vitepress`、`docs/package*.json`、`.env.example`、`index.md`、`demo.md`、`public`，移除根脚本 `docs:install/dev/build`；保留 `docs/guide`、`components`、`i18n`、`site.manifest.json` 作为 App 内文档站内容源
 - Web SEO 基础：`index.html` 增加 `<!--head-meta-->`；文档详情用 `page-meta` 输出 title / description / keywords / canonical / OG；新增 `config/seo.js`、`common/seo/url.js`、`.agents/tools/docs/build-seo.mjs` 与 `vite.config.js`，支持 `npm run seo:build` 生成 sitemap/robots 并复制到 Web 发行目录。`SITE_ORIGIN` 需部署前填写
 - 部署配置收敛到 `config/deploy.js`（mode / hosting / base / origin / ssrBase）：`vite.config.js` 据此计算路由资源基址，`build-seo.mjs` 校验 origin 与 base 一致；新增 `check-deploy.mjs`、`npm run deploy:check` 并接入 `npm test`，按云厂商与托管方式校验路由模式，并输出 uniCloud / Nginx / Apache 回退配置
-- Web 路由改为 `hash`：支付宝云前端网页托管不支持 history 深链回退，子路径会被 302 到 `index.html`/`404.html` 且原始路径丢失（`document.referrer` 为空），无法用脚本还原；hash 路由下刷新和分享均可用。`index.html` 把 `/index.html` 归一化为 `/`；前端托管「网站首页」「404 页面」均配置为 `index.html`。需要 history 与最强 SEO 时改用 SSR 或 Nginx/Apache
+- Web 路由改为 `hash`：支付宝云前端网页托管不支持 history 深链回退，子路径会被 302 到 `index.html`/`404.html` 且原始路径丢失（`document.referrer` 为空），无法用脚本还原；hash 路由下刷新和分享均可用。`index.html` 把 `/index.html` 归一化为 `/`；前端托管「网站首页」「404 页面」均配置为 `index.html`。需要 history 与更强 SEO 时改用 Nginx/Apache、预渲染或独立文档站
 - 已用 `cli publish web --webHosting true --provider alipay --spaceId env-00jy5y14aq5l` 上传 370 个文件到前端托管，线上验证首页、文档 hash 深链、canonical、组件 iframe 预览与 sitemap 均正常
+- SSR 探索（已标记不可用，相关实现已移除）：
+  - 尝试 uni-app x Web SSR：服务端能输出正确 HTML（title/description/canonical/正文），但客户端 `router.isReady()` 始终不 resolve，`#app.__vue_app__` 不存在，页面不 hydration
+  - 已排除：router base `/site/` 与 `/`、安装/跳过 vk、Pinia store 适配、`onAppRoute` 延后注册、CORS 与资源 404
+  - 结论：HBuilderX 5.39 + 支付宝云环境下 uni-app x SSR 客户端 runtime 问题；`uni_modules/uni-ssr`、SSR 兼容补丁、云函数与 `/site` URL 化均已移除
+  - 后续再遇到 SSR：先读本条，不要直接重试；优先 Nginx/Apache history、预渲染/独立文档站，或升级 HBuilderX 后用官方最小示例验证
 - C：`config/showcase.manifest.json` 作为单一源
   - 生成 `common/demo/catalog.js`
   - 生成 `config/pages.demo.json` 的 subPackages
@@ -87,6 +93,7 @@ app.config.js / package.json / README.md
 - `npm run test:browser`：PASS（三入口切换、封面加载、组件卡片直达文档页、组件文档右侧预览、文档三栏与左栏拖拽、1440/375）
 - Web 发行：`cli publish web` 成功（370 文件）；线上 `/#/pages-template/docs/detail?slug=guide-install` 标题/描述/canonical 正确，`/index.html#/...` 会归一化为 `/#/...`，组件文档 iframe 预览正常
 - SEO：`SITE_ORIGIN=... npm run seo:build` 生成 hash 路由的 sitemap/robots，并已验证构建复制到 Web 发行目录根部与线上可访问
+- 回退验证：hash 静态站重新上传 371 文件；`#/pages-template/docs/detail?slug=guide-install` 标题/正文正常，`#app.__vue_app__` 存在，桌面宽屏布局生效
 - 部署门禁：根目录 uniCloud、子目录 `/docs/` + Nginx、SSR 配置均通过 `npm run deploy:check`；子目录 sitemap URL 已验证带 `/docs/` 前缀
 - `npm run test:cli`：PASS（clean / demo）
 - `npm run test:mp`：PASS
@@ -95,13 +102,14 @@ app.config.js / package.json / README.md
 
 ## 下一步（最多 3 条）
 
-1. 提交并推送 A+B+C 与 Web 部署改动
-2. 如改用正式域名：更新 `config/deploy.js` 的 `origin`、`config/seo.js` 的 `SITE_ORIGIN`，重新 `npm run seo:build` 并部署
-3. 需要 history 与最强 SEO 时按 `docs/README.md` 执行 uni-app x SSR 发行，或部署到 Nginx/Apache 并切回 history
+1. 继续使用 hash 静态站；需要 history/SEO 时评估 Nginx/Apache、预渲染或独立文档站
+2. 下次遇到 SSR：先读本记录，不要直接恢复旧代码重试
+3. 升级 HBuilderX 后，用官方最小 uni-app x SSR 示例验证客户端 hydration，再决定是否重试
 
 ## 坑 / 不要重试
 
-- 不要给支付宝云前端托管使用 history 路由：其 404/首页都是 302，深链原始路径会丢失；默认保持 hash
+- 不要给支付宝云前端托管使用 history 路由：其 404/首页都是 302，深链原始路径会丢失；静态托管默认保持 hash
+- SSR 已标记不可用（HBuilderX 5.39 + 支付宝云 + uni-app x）：服务端 HTML 正常，但客户端 `router.isReady()` 不 resolve；`uni_modules/uni-ssr`、兼容补丁、云函数与 `/site` URL 化均已移除，重试前先升级或做官方最小示例验证
 - 不要手改 `common/demo/catalog.js` 或 `config/pages.demo.json`，会被 `showcase:check` 拦下
 - 改 manifest 后必须依次执行 `npm run showcase:build`、`npm run pages:demo`
 - 新增条目必须准备 `static/showcase/<type>s/<slug>.jpg`，除非显式 `preview: false`
