@@ -1,30 +1,38 @@
 ---
 status: active
-updated: 2026-12-10T23:00:00+0800
+updated: 2026-12-11T11:42:56+0800
 branch: main
-base_commit: d76f2bb
-next: "无；继续使用 hash 静态站，遇到 SSR 先读本文件"
+base_commit: 2ca665e
+next: "浏览器验证文档站大纲与 Markdown 示例页；Markdown 主题跟随项目；解析契约一致性测试"
 ---
 
 # 交接说明
 
 ## 目标 / 非目标
 
-完成 A（目录分层）、B（三入口/差异化详情/预览图/代码面板）、C（manifest 单一源生成 catalog 与页面注册）三个阶段。
+完成 Markdown 渲染组件化：解析层、递归渲染层、目录组件分层落地，并把文档站目录统一到 `uvx-markdown-toc`。
 
-非目标：暂无；后续只剩内容扩充和视觉微调。
+非目标：不引入 HTML / rich-text 渲染；不改文档站三栏布局与构建期 Block JSON 方案。
 
 ## 当前状态
 
-- 更新时间：2026-12-10 23:00
+- 更新时间：2026-12-11 11:42
 - 分支：main
-- 最近提交：本轮移动端文档布局与悬浮球优化
-- 工作区：干净（本轮改动已提交）
-- 能否运行：静态、文档、浏览器、CLI、小程序编译全部 PASS；hash 静态部署已在线验证
+- 最近提交：2ca665e feat(markdown): 新增 uvx-markdown 渲染组件并统一文档站目录实现
+- 工作区：仅交接文件待提交
+- 能否运行：`npm test`、`npm run test:mp`、`npm run test:platform`、`npm run test:docs` 全部 PASS
 - 静态地址：`https://env-00jy5y14aq5l-static.normal.cloudstatic.cn/`（服务空间 `mytest002` / `env-00jy5y14aq5l`）
 - SSR 结论：已探索并标记不可用；相关实现已移除，记录见下方
 
 ## 已完成
+
+- Markdown 组件化（本轮）：
+  - `uvx-markdown` 门面：解析调度、流式节流、主题、事件聚合、锚点滚动、`getToc` / `scrollToAnchor`
+  - 内部 `uvx-markdown/blocks/` 递归渲染层：`md-content-node` 递归处理列表 / 引用 / callout，代码、表格、公式、Mermaid、图片为独立叶子块；依赖方向 `uvx-markdown → blocks → lib` 单向
+  - 运行时 GFM 子集解析器输出 Block JSON，与构建期 markdown-it 共用契约；支持代码高亮、表格、任务列表、脚注、行内/块级公式、Mermaid、安全过滤
+  - `uvx-markdown-toc` 独立展示组件，`title` 与展开/收起接入组件库语言包；文档站右侧大纲改用它，删除重复的 `doc-toc.uvue`
+  - 新增 Markdown 示例页、组件文档、KaTeX / Mermaid 离线资源、解析器回归测试与展示预览图
+  - 代码块：自动换行、独立语义高亮色板、400px 折叠、行首缩进保留；移动端标题字号与页面边距调整，示例页目录默认折叠
 
 - A：`pages-template` 按 `components` / `blocks` / `templates` / `showcase` / `docs` 分层
 - B：三个独立入口、差异化详情、84 张卡片预览图、模块/页面代码面板与复制
@@ -50,6 +58,17 @@ next: "无；继续使用 hash 静态站，遇到 SSR 先读本文件"
 - 顶部 Web 导航栏移除移动端返回按钮（`web-back`）：窄屏只保留品牌入口回首页，避免与文档面包屑/悬浮球重复；`web-header` 删除 `showBack` 属性与 `goBack`
 - 移动端（小程序 / App / 手机 H5）右下角单个悬浮球改为向上展开的 speed-dial：汉堡图标点击后变 X，操作项「示例 / 目录」以胶囊形态向上浮出（带过渡动画）；支持拖拽（H5 用 pointer 同时兼容鼠标/触摸，小程序与 App 用 touch）、松手吸附左右边缘，闲置 5 秒自动隐藏为边缘窄条，点击窄条恢复。移除顶部原「目录」按钮
 - 移动端 H5 打开示例改为 `uni.navigateTo` 同页入栈，示例页返回会回到当前组件文档；宽屏 H5 仍用新标签页打开。App / 小程序继续用 `vk.navigateTo` 保留页面栈
+- 文档渲染增强（继续使用构建期 block JSON，不引入 HTML/rich-text）：
+  - 代码高亮：`build-docs.mjs` 用 `highlight.js` 把代码块转成带语义的 token（keyword/string/comment/function 等），运行期用原生 `text` 着色；`uts` 映射 TypeScript、`vue/uvue` 映射 XML
+  - Markdown 补全：删除线、任务列表（`[ ]` / `[x]`）、表格列对齐、行内图片拆成独立 image block
+  - 标题锚点：每个 h2/h3 显示 `#`，点击复制 `?slug=...&anchor=...` 链接并滚动到该标题；`onLoad` 支持 anchor 直接定位
+  - TOC 联动：滚动文档时根据标题位置高亮右侧当前章节（H5 宽屏）
+  - 图片预览：文档图片点击调用 `uni.previewImage`
+  - 表格：按列数设置最小宽度，窄屏保持横向滚动，支持列对齐
+  - 表格样式修正：单元格改为 flex 等分并填充整行，首列加权（1.8）避免文字挤压，表头加粗；修复右侧留空和首列过窄
+  - 引用/提示样式修正：`::: warning` 改为中性灰提示条（危险仍红色、tip 用强调色）；blockquote 改为浅底色 + 圆角 + 灰条
+  - 标题锚点改为紧贴标题文字，默认低透明度，Web 悬停高亮，不再悬浮在内容最右侧
+  - 新增构建依赖 `highlight.js`（已登记 deps-allowlist）
 - 修复窄屏内容无法滚动：H5 窄窗口给 `doc-stage` 明确高度 `calc(100vh - 61px)`，避免 flex 高度链失效；`common/layout` 新增 `viewportSize` / `windowHeight` 并随窗口尺寸同步
 - SSR 探索（已标记不可用，相关实现已移除）：
   - 尝试 uni-app x Web SSR：服务端能输出正确 HTML（title/description/canonical/正文），但客户端 `router.isReady()` 始终不 resolve，`#app.__vue_app__` 不存在，页面不 hydration
@@ -93,13 +112,36 @@ locale/{zh-Hans,zh-Hant,en}.json
 app.config.js / package.json / README.md
 ```
 
+### 本轮改动文件
+
+```text
+uni_modules/uvx-ui/components/uvx-markdown/**（uvx-markdown.uvue、blocks/、lib/、types/）
+uni_modules/uvx-ui/components/uvx-markdown-toc/uvx-markdown-toc.uvue
+uni_modules/uvx-ui/locales/{zh-cn,zh-tw,en}.json
+pages-template/components/other/markdown/markdown.uvue
+pages-template/docs/detail.uvue
+pages-template/docs/components/{doc-content,doc-code-block,doc-table-block}.uvue
+pages-template/docs/components/{doc-span.js,doc-breadcrumb.uvue}
+pages-template/docs/components/{doc-toc,components}.uvue（删除）
+pages-template/docs/data/**（重新生成）
+docs/components/markdown.md
+static/markdown/**、static/showcase/components/markdown.jpg
+.agents/evals/scripts/{check.sh,check-markdown.mjs}
+.agents/tools/docs/build-docs.mjs
+common/css/themes.css / pages.json / package.json
+```
+
 ## 验证结果
 
+- Markdown 组件回归：`npm test`、`npm run test:mp`、`npm run test:platform`、`npm run test:docs` 全部 PASS
+- 解析器用例覆盖标题 / 列表 / 表格 / 脚注 / 公式 / Mermaid / 安全过滤；小程序编译验证新组件路径与 easycom 注册
+- 未验证：文档站右侧大纲与 Markdown 示例页的浏览器实机效果
 - `npm test`：PASS（含 manifest 生成物校验）
 - `npm run test:docs`：PASS（163 个 key 三语对齐）
 - `npm run test:browser`：PASS（三入口切换、封面加载、组件卡片直达文档页、组件文档右侧预览、文档三栏与左栏拖拽、1440/375）
 - 移动端布局回归：375 组件文档断言 `.split-aside` 不存在、正文/面包屑/单个悬浮球存在、无横向溢出；触摸滑动可滚动并能滚到底；悬浮球可拖拽吸边、菜单可打开目录抽屉、闲置后自动隐藏；示例页打开后返回仍停留在组件文档；所有页面顶部导航不再出现 `.web-back`
 - 1440 组件文档断言右侧预览、面包屑存在且无「打开示例」卡片、无悬浮球
+- 文档渲染回归：1440 断言代码高亮 token、标题锚点存在，滚动后 TOC 当前项高亮；375 断言标题锚点、表格宽度样式，表格可横向滚动；Modal 页人工核对表头加粗、首列加宽、warning 提示条为中性灰
 - 注意：H5 同一路由仅 query 变化（如 docs/detail 换 slug）不会重新触发 `onLoad`，浏览器冒烟用 `navigate(force_reload=True)` 整页刷新规避
 - Web 发行：`cli publish web` 成功（370 文件）；线上 `/#/pages-template/docs/detail?slug=guide-install` 标题/描述/canonical 正确，`/index.html#/...` 会归一化为 `/#/...`，组件文档 iframe 预览正常
 - SEO：`SITE_ORIGIN=... npm run seo:build` 生成 hash 路由的 sitemap/robots，并已验证构建复制到 Web 发行目录根部与线上可访问
@@ -112,9 +154,9 @@ app.config.js / package.json / README.md
 
 ## 下一步（最多 3 条）
 
-1. 继续使用 hash 静态站；需要 history/SEO 时评估 Nginx/Apache、预渲染或独立文档站
-2. 下次遇到 SSR：先读本记录，不要直接恢复旧代码重试
-3. 升级 HBuilderX 后，用官方最小 uni-app x SSR 示例验证客户端 hydration，再决定是否重试
+1. 浏览器验证文档站右侧大纲与 Markdown 示例页（含移动端目录折叠、代码块折叠）
+2. Markdown 主题改为跟随项目：移除组件内 `.mode-dark` 等类名探测，`mode` 仅保留显式 light/dark
+3. 补构建期 markdown-it 与运行时 parser 的 Block 类型契约一致性测试
 
 ## 坑 / 不要重试
 
