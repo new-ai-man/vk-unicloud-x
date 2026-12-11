@@ -1,0 +1,194 @@
+<template>
+  <view class="uvx-md-math">
+    <!-- #ifdef H5 -->
+    <view :id="hostId" class="uvx-md-math-host"></view>
+    <!-- #endif -->
+    <!-- #ifdef APP -->
+    <web-view
+      v-if="!failed"
+      class="uvx-md-math-webview"
+      :src="webviewSrc"
+      :style="webviewStyle"
+      :vertical-scroll-bar-access="false"
+      @error="onWebviewError"
+      @contentheightchange="onContentHeightChange"
+      @message="onWebviewMessage"
+    />
+    <view v-else class="uvx-md-math-fallback">
+      <text class="uvx-md-fallback-tip">{{ webviewErrorTip }}</text>
+      <md-code-block :code="tex" lang="math" :copyable="false" :max-height="0" />
+    </view>
+    <!-- #endif -->
+    <!-- #ifndef H5 -->
+    <!-- #ifndef APP -->
+    <view class="uvx-md-math-fallback">
+      <text class="uvx-md-fallback-tip">{{ fallbackTip }}</text>
+      <md-code-block :code="tex" lang="math" :copyable="false" :max-height="0" />
+    </view>
+    <!-- #endif -->
+    <!-- #endif -->
+  </view>
+</template>
+
+<script setup>
+  import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+  import { t } from '../../../core/i18n';
+  import MdCodeBlock from './md-code-block.uvue';
+
+  defineOptions({
+    name: 'md-math-block',
+  });
+
+  const props = defineProps({
+    tex: { type: String, default: '' },
+  });
+
+  const hostId = 'uvx-md-math-host-' + Math.floor(Math.random() * 100000000);
+  const failed = ref(false);
+  const fallbackTip = computed(() => t('当前平台暂不支持公式渲染，以下为 LaTeX 源码'));
+  const webviewErrorTip = computed(() => t('公式渲染页加载失败，以下为 LaTeX 源码'));
+
+  const appHeight = ref(0);
+
+  const webviewStyle = computed(() => {
+    const length = String(props.tex || '').length;
+    const estimated = Math.max(84, Math.min(320, 56 + Math.ceil(length / 42) * 34));
+    const height = appHeight.value > 0 ? appHeight.value : estimated;
+    return { width: '100%', height: Math.min(1200, Math.max(24, height)) + 'px' };
+  });
+
+  function onContentHeightChange(event) {
+    const height = event.detail.height;
+    if (height > 0) {
+      appHeight.value = Math.ceil(height);
+      failed.value = false;
+    }
+  }
+
+  const webviewSrc = computed(() => {
+    return '/static/markdown/math.html#tex=' + encodeURIComponent(String(props.tex || '')) + '&platform=app';
+  });
+
+  function onWebviewError() {
+    failed.value = true;
+  }
+
+  // #ifdef APP
+  function onWebviewMessage(event) {
+    const list = event.detail.data;
+    if (list == null || list.length === 0) return;
+    const message = list[list.length - 1];
+    if (message['type'] != 'uvx-md-save-image') return;
+    saveImageToAlbum(message['dataUrl'] as string);
+  }
+
+  function saveImageToAlbum(dataUrl: string) {
+    const index = dataUrl.indexOf(',');
+    if (index < 0) return;
+    const base64 = dataUrl.substring(index + 1);
+    const filePath = uni.env.USER_DATA_PATH + '/uvx-md-' + Date.now() + '.png';
+    uni.getFileSystemManager().writeFile({
+      filePath,
+      data: uni.base64ToArrayBuffer(base64),
+      success: () => {
+        uni.saveImageToPhotosAlbum({
+          filePath,
+          success: () => uni.showToast({ title: '已保存到相册', icon: 'none' }),
+          fail: () => uni.showToast({ title: '保存失败，请检查相册权限', icon: 'none' }),
+        });
+      },
+      fail: () => uni.showToast({ title: '图片写入失败', icon: 'none' }),
+    });
+  }
+  // #endif
+
+  // #ifdef H5
+  let frame: HTMLIFrameElement | null = null;
+
+  function buildFrameSrc() {
+    let base = '/static/markdown/math.html';
+    try {
+      base = new URL('static/markdown/math.html', document.baseURI).href;
+    } catch (e) {}
+    return base + '#tex=' + encodeURIComponent(String(props.tex || '')) + '&platform=web';
+  }
+
+  function onWindowMessage(event: MessageEvent) {
+    if (frame == null || event.source !== frame.contentWindow) return;
+    const data: any = event.data;
+    if (data == null || data.type !== 'uvx-md-math-height') return;
+    const next = Math.ceil(Number(data.height));
+    if (!next || next <= 0) return;
+    frame.style.height = Math.min(1200, Math.max(24, next)) + 'px';
+  }
+
+  function mountFrame() {
+    try {
+      const host = document.getElementById(hostId);
+      if (host == null) return;
+      if (frame == null) {
+        frame = document.createElement('iframe');
+        frame.setAttribute('scrolling', 'no');
+        frame.style.width = '100%';
+        frame.style.border = '0';
+        frame.style.display = 'block';
+        frame.style.height = '0px';
+        frame.style.backgroundColor = 'transparent';
+        host.appendChild(frame);
+        window.addEventListener('message', onWindowMessage);
+      }
+      frame.src = buildFrameSrc();
+    } catch (e) {}
+  }
+
+  onMounted(() => {
+    mountFrame();
+  });
+
+  watch(
+    () => props.tex,
+    () => {
+      if (frame != null) frame.src = buildFrameSrc();
+    },
+  );
+
+  onUnmounted(() => {
+    try {
+      window.removeEventListener('message', onWindowMessage);
+      if (frame != null) {
+        if (frame.parentNode != null) frame.parentNode.removeChild(frame);
+        frame = null;
+      }
+    } catch (e) {}
+  });
+  // #endif
+</script>
+
+<style>
+  .uvx-md-math {
+    width: 100%;
+    margin: 12px 0;
+  }
+
+  .uvx-md-math-host {
+    width: 100%;
+    min-height: 24px;
+  }
+
+  .uvx-md-math-webview {
+    width: 100%;
+    background-color: transparent;
+  }
+
+  .uvx-md-math-fallback {
+    width: 100%;
+  }
+
+  .uvx-md-fallback-tip {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--uvx-text-tips);
+  }
+</style>

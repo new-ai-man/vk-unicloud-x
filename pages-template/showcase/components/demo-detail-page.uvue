@@ -21,18 +21,7 @@
       <template #main>
         <view class="detail-main-wrap">
           <view class="detail-main-head">
-            <view class="detail-breadcrumb">
-              <view
-                class="detail-breadcrumb-link"
-                hover-class="detail-breadcrumb-hover"
-                @click="goSummary"
-              >
-                <text class="detail-breadcrumb-arrow">‹</text>
-                <text class="detail-breadcrumb-text">{{ t('demo.detail.back') }}{{ t('demo.type.' + item.type) }}</text>
-              </view>
-              <text class="detail-breadcrumb-sep">/</text>
-              <text class="detail-breadcrumb-text detail-breadcrumb-current">{{ t('category.' + item.category) }}</text>
-            </view>
+            <doc-breadcrumb :type="item.type" :current="t('category.' + item.category)" size="md" @back="goSummary" />
           </view>
 
           <scroll-view class="detail-main" direction="vertical">
@@ -103,6 +92,7 @@
   import { DEMO_CATEGORIES, getDemoItem, getDemoItems, localizeDemo } from '@/common/demo/catalog.js';
   import { appBaseUrl, appRouteUrl } from '@/common/seo/url.js';
   import DocSidebar from '../../docs/components/doc-sidebar.uvue';
+  import DocBreadcrumb from '../../docs/components/doc-breadcrumb.uvue';
   import DemoPreview from './demo-preview.uvue';
   import SplitLayout from './split-layout.uvue';
 
@@ -276,62 +266,6 @@
     flex-shrink: 0;
     padding: 15px 36px 6px;
     background-color: var(--color-surface);
-  }
-
-  .detail-breadcrumb {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .detail-breadcrumb-link {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 5px 12px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-soft);
-    cursor: pointer;
-  }
-
-  .detail-breadcrumb-hover {
-    border-color: var(--color-accent);
-    opacity: 0.82;
-  }
-
-  .detail-breadcrumb-arrow {
-    margin-right: 6px;
-    font-size: 18px;
-    line-height: 22px;
-    color: var(--color-ink);
-  }
-
-  .detail-breadcrumb-text {
-    font-family: var(--font-mono);
-    font-size: 16px;
-    line-height: 22px;
-    letter-spacing: 1px;
-    color: var(--color-muted);
-  }
-
-  .detail-breadcrumb-link .detail-breadcrumb-text {
-    color: var(--color-ink);
-    font-weight: bold;
-  }
-
-  .detail-breadcrumb-current {
-    color: var(--color-muted-strong);
-  }
-
-  .detail-breadcrumb-sep {
-    margin: 0 10px;
-    font-family: var(--font-mono);
-    font-size: 16px;
-    line-height: 22px;
-    color: var(--color-muted);
   }
 
   .detail-body {

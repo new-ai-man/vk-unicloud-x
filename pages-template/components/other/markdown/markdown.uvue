@@ -1,0 +1,421 @@
+<template>
+  <uvx-page>
+    <!-- #ifdef APP -->
+    <scroll-view class="markdown-page-scroll">
+    <!-- #endif -->
+      <view class="uvx-page-demo markdown-page-demo">
+        <view class="uvx-demo-block">
+          <view class="uvx-demo-block__title">
+            <uvx-text type="main" text="Markdown 渲染" :size="28" line-height="36px" :bold="true"></uvx-text>
+          </view>
+          <view class="uvx-demo-block__content">
+            <view class="markdown-theme-bar">
+              <view
+                v-for="item in themeOptions"
+                :key="item.id"
+                class="markdown-theme-chip"
+                :class="activeTheme === item.id ? 'markdown-theme-chip-active' : ''"
+                @click="activeTheme = item.id"
+              >
+                <text class="markdown-theme-chip-text">{{ item.name }}</text>
+              </view>
+              <text class="markdown-theme-hint">跟随页面明暗</text>
+            </view>
+            <uvx-markdown-toc
+              class="markdown-toc"
+              :items="toc"
+              :active="activeToc"
+              title="目录"
+              collapsible
+              :default-collapsed="true"
+              @select="handleTocSelect"
+            />
+            <uvx-markdown
+              ref="markdownRef"
+              :content="markdown"
+              :theme="activeTheme"
+              :code-max-height="320"
+              :preview-image="true"
+              @ready="handleReady"
+              @link="handleLink"
+              @image="handleImage"
+              @anchor="handleAnchor"
+              @code-copy="handleCodeCopy"
+            />
+          </view>
+        </view>
+
+        <view class="uvx-demo-block">
+          <view class="uvx-demo-block__title">
+            <uvx-text type="main" text="流式与事件" :size="16" line-height="24px" :bold="true"></uvx-text>
+          </view>
+          <view class="uvx-demo-block__content">
+            <uvx-text class="markdown-status" :text="statusText" type="content"></uvx-text>
+            <uvx-button class="markdown-toggle" type="primary" :text="streaming ? '停止流式' : '模拟流式输出'" @click="toggleStreaming" />
+            <view class="markdown-stream-box">
+              <text class="markdown-stream-label">流式预览</text>
+              <uvx-markdown
+                :content="streaming ? streamMarkdown : streamSample"
+                :theme="activeTheme"
+                :streaming="true"
+                :anchor="false"
+                :copyable="false"
+                :preview-image="false"
+                :code-max-height="200"
+              />
+            </view>
+          </view>
+        </view>
+      </view>
+    <!-- #ifdef APP -->
+    </scroll-view>
+    <!-- #endif -->
+  </uvx-page>
+</template>
+
+<script setup>
+  const markdown = [
+    '一屏先看能力速览，向下滚动可查看标题、列表、代码、表格、引用和提示块。',
+    '',
+    '## 能力速览',
+    '',
+    '| 语法 | 示例 |',
+    '| :--- | :--- |',
+    '| 标题 | `#` / `===` |',
+    '| 行内 | **粗体**、*斜体*、~~删除线~~、`代码` |',
+    '| 块级 | 列表、代码块、表格、引用、提示 |',
+    '| 扩展 | 脚注、数学公式、Mermaid |',
+    '',
+    '## 行内语法',
+    '',
+    '- **加粗** / *斜体* / ***粗斜体*** / ~~删除线~~ / `行内代码`',
+    '- 转义：\\*不是斜体\\*，\\`不是代码\\`',
+    '- 行内链接：[示例](https://example.com)，引用式链接：[引用链接][ref]',
+    '- 自动链接：<https://example.com>、https://example.com、test@example.com',
+    '- 实体：&copy; &hellip; &alpha;',
+    '',
+    'Setext 标题',
+    '===',
+    '',
+    '### H3 标题',
+    '',
+    '#### H4 标题',
+    '',
+    '##### H5 标题',
+    '',
+    '###### H6 标题',
+    '',
+    '## 列表',
+    '',
+    '- 无序一',
+    '  - 嵌套一',
+    '  - 嵌套二',
+    '- 无序二',
+    '',
+    '1. 有序一',
+    '2. 有序二',
+    '   - 嵌套有序',
+    '',
+    '- [x] 已完成',
+    '- [ ] 未完成',
+    '',
+    '- 松散列表第一段',
+    '',
+    '  松散列表第二段',
+    '',
+    '## 代码',
+    '',
+    '```vue',
+    '<template>',
+    '  <view class="demo">',
+    '    <text>{{ message }}</text>',
+    '  </view>',
+    '</template>',
+    '',
+    '<script setup>',
+    "const message = 'hello'",
+    '</scr' + 'ipt>',
+    '```',
+    '',
+    '```ts',
+    'interface User {',
+    '  name: string',
+    '}',
+    '',
+    "const user: User = { name: 'uvx' }",
+    '// 注释',
+    '```',
+    '',
+    '```css',
+    '.card {',
+    '  color: #3c9cff;',
+    '  padding: 8px 12px;',
+    '}',
+    '```',
+    '',
+    '```json',
+    '{',
+    '  "name": "uvx",',
+    '  "ok": true,',
+    '  "count": 3',
+    '}',
+    '```',
+    '',
+    '```bash',
+    'npm run build && echo "done" # 构建',
+    '```',
+    '',
+    '    const indented = true',
+    '',
+    '## 表格',
+    '',
+    '| 能力 | Android | iOS | H5 | 微信 |',
+    '| :--- | :-: | :-: | :-: | :-: |',
+    '| 标题 | √ | √ | √ | √ |',
+    '| 代码块 | √ | √ | √ | √ |',
+    '| 表格 | √ | √ | √ | √ |',
+    '',
+    '## 引用与提示',
+    '',
+    '> 引用第一行',
+    '> 引用第二行',
+    '',
+    '::: tip 提示',
+    '支持 **行内样式** 和 `代码`。',
+    ':::',
+    '',
+    '::: warning 注意',
+    '这是一段警告内容。',
+    ':::',
+    '',
+    '::: danger 危险',
+    '这是一段危险内容。',
+    ':::',
+    '',
+    '## 脚注',
+    '',
+    '脚注引用会显示为上标编号[^note]，点击可跳到文末定义；同一脚注多次引用共用一个编号[^note]，另一个尾注是[^api]。',
+    '',
+    '## 数学公式',
+    '',
+    '行内公式：质能方程 $E = mc^2$、求和 $\\sum_{i=1}^{n} x_i$、分式 $\\frac{a+b}{c}$，以及 $\\mathbb{R}^n$。',
+    '',
+    '复杂行内结构（如矩阵 $\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$）会自动升级为块级公式。',
+    '',
+    '块级公式：',
+    '',
+    '$$',
+    '\\int_{0}^{1} x^2 \\, dx = \\frac{1}{3}',
+    '$$',
+    '',
+    '```math',
+    '\\left( \\sum_{k=1}^{n} k \\right) = \\frac{n(n+1)}{2}',
+    '```',
+    '',
+    '## Mermaid 图表',
+    '',
+    '```mermaid',
+    'graph TD',
+    '  A[开始] --> B{是否支持}',
+    '  B -->|是| C[渲染图表]',
+    '  B -->|否| D[显示源码]',
+    '```',
+    '',
+    '## 图片与分割线',
+    '',
+    '![uvx-ui](/static/logo.png)',
+    '',
+    '---',
+    '',
+    '## 其他说明',
+    '',
+    '脚注、公式与 Mermaid 在 H5 / App 端可正常渲染；小程序端受 web-view 全屏限制，降级为源码。定义列表和原生 HTML 渲染暂未内置。',
+    '',
+    '[ref]: https://example.com "示例链接"',
+    '[^note]: 脚注内容支持 **加粗**、`行内代码` 和 [链接](https://example.com)。',
+    '[^api]: 尾注按首次引用顺序编号，定义可以写在文档任意位置。',
+  ].join('\n');
+
+  const streamSample = [
+    '# 流式输出演示',
+    '',
+    '内容正在逐段写入，**加粗**、`代码` 和列表会实时解析。',
+    '',
+    '- 第一段内容',
+    '- 第二段内容',
+    '',
+    '> 这是一段引用。',
+    '',
+    '```ts',
+    "const message = 'streaming'",
+    '```',
+  ].join('\n');
+
+  const themeOptions = [
+    { id: 'default', name: '默认' },
+    { id: 'github', name: 'GitHub' },
+    { id: 'vue', name: 'Vue' },
+    { id: 'ink', name: '墨韵' },
+  ];
+  const activeTheme = ref('default');
+
+  const statusText = ref('等待渲染');
+  const toc = ref([]);
+  const activeToc = ref('');
+  const streaming = ref(false);
+  const streamMarkdown = ref('');
+  const markdownRef = ref(null);
+  let streamTimer = null;
+
+  function handleReady(payload) {
+    toc.value = payload.toc || [];
+    statusText.value = '已渲染，共 ' + toc.value.length + ' 个标题';
+  }
+
+  function handleTocSelect(id) {
+    activeToc.value = id;
+    if (markdownRef.value) markdownRef.value.scrollToAnchor(id);
+  }
+
+  function handleLink(href) {
+    statusText.value = '点击链接：' + href;
+  }
+
+  function handleImage(src) {
+    statusText.value = '点击图片：' + src;
+  }
+
+  function handleAnchor(id) {
+    statusText.value = '点击锚点：' + id;
+  }
+
+  function handleCodeCopy(payload) {
+    statusText.value = '复制代码：' + payload.lang;
+  }
+
+  function stopStreaming(finished) {
+    if (streamTimer) {
+      clearInterval(streamTimer);
+      streamTimer = null;
+    }
+    streaming.value = false;
+    if (finished) {
+      streamMarkdown.value = streamSample;
+      statusText.value = '流式输出完成';
+    } else {
+      statusText.value = '已停止流式输出';
+    }
+  }
+
+  function startStreaming() {
+    streamMarkdown.value = '';
+    streaming.value = true;
+    statusText.value = '流式输出中 0%';
+    const step = Math.max(4, Math.ceil(streamSample.length / 45));
+    streamTimer = setInterval(() => {
+      if (streamMarkdown.value.length >= streamSample.length) {
+        stopStreaming(true);
+        return;
+      }
+      const next = Math.min(streamSample.length, streamMarkdown.value.length + step);
+      streamMarkdown.value = streamSample.slice(0, next);
+      statusText.value = '流式输出中 ' + Math.round((next / streamSample.length) * 100) + '%';
+    }, 35);
+  }
+
+  function toggleStreaming() {
+    if (streaming.value) stopStreaming(false);
+    else startStreaming();
+  }
+
+  onUnmounted(() => {
+    if (streamTimer) {
+      clearInterval(streamTimer);
+      streamTimer = null;
+    }
+  });
+</script>
+
+<style lang="scss">
+  @import "@/common/demo.scss";
+
+  .markdown-page-scroll {
+    flex: 1;
+  }
+
+  .uvx-page-demo.markdown-page-demo {
+    padding: 20px 16px 32px;
+  }
+
+  .markdown-toc {
+    margin-bottom: 12px;
+  }
+
+  .markdown-toggle {
+    margin-bottom: 10px;
+  }
+
+  .markdown-theme-bar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .markdown-theme-chip {
+    margin-right: 6px;
+    margin-bottom: 6px;
+    padding: 4px 10px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--uvx-border);
+    border-radius: 999px;
+    background-color: var(--uvx-page);
+    cursor: pointer;
+  }
+
+  .markdown-theme-chip-active {
+    border-color: var(--uvx-primary);
+    background-color: var(--uvx-primary);
+  }
+
+  .markdown-theme-chip-text {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--uvx-text-content);
+  }
+
+  .markdown-theme-chip-active .markdown-theme-chip-text {
+    color: #ffffff;
+  }
+
+  .markdown-theme-hint {
+    margin-left: auto;
+    margin-bottom: 6px;
+    font-size: 11px;
+    line-height: 18px;
+    color: var(--uvx-text-tips);
+  }
+
+  .markdown-stream-box {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    padding: 10px 12px 4px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--uvx-border);
+    border-radius: 10px;
+    background-color: var(--uvx-container);
+  }
+
+  .markdown-stream-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--uvx-text-tips);
+  }
+</style>

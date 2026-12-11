@@ -878,10 +878,27 @@ const COMPONENTS = [
     "type": "component"
   },
   {
+    "slug": "markdown",
+    "category": "other",
+    "demo": "pages-template/components/other/markdown/markdown",
+    "order": 38,
+    "title": {
+      "zh-Hans": "Markdown 渲染",
+      "zh-Hant": "Markdown 渲染",
+      "en": "Markdown"
+    },
+    "description": {
+      "zh-Hans": "uvx-markdown 是面向 uni-app x 的运行时 Markdown 渲染组件。它把 Markdown 解析成结构化 Block，再用原生 view / text / scroll-view 渲染；只有块级公式和 Mermaid 会借助 iframe / web-v…",
+      "zh-Hant": "uvx-markdown 是面向 uni-app x 的運行時 Markdown 渲染組件。它把 Markdown 解析成結構化 Block，再用原生 view / text / scroll-view 渲染；只有塊級公式和 Mermaid 會藉助 iframe / web-v…",
+      "en": "Markdown is a utility component for uni-app x."
+    },
+    "type": "component"
+  },
+  {
     "slug": "modal",
     "category": "feedback",
     "demo": "pages-template/components/feedback/modal/modal",
-    "order": 38,
+    "order": 39,
     "title": {
       "zh-Hans": "Modal 模态框",
       "zh-Hant": "Modal 模態框",
@@ -898,7 +915,7 @@ const COMPONENTS = [
     "slug": "navbar",
     "category": "navigation",
     "demo": "pages-template/components/navigation/navbar/navbar",
-    "order": 39,
+    "order": 40,
     "title": {
       "zh-Hans": "Navbar 导航栏",
       "zh-Hant": "Navbar 導航欄",
@@ -915,7 +932,7 @@ const COMPONENTS = [
     "slug": "no-network",
     "category": "feedback",
     "demo": "pages-template/components/feedback/no-network/no-network",
-    "order": 40,
+    "order": 41,
     "title": {
       "zh-Hans": "NoNetwork 无网络提示",
       "zh-Hant": "NoNetwork 無網絡提示",
@@ -932,7 +949,7 @@ const COMPONENTS = [
     "slug": "notice-bar",
     "category": "feedback",
     "demo": "pages-template/components/feedback/notice-bar/notice-bar",
-    "order": 41,
+    "order": 42,
     "title": {
       "zh-Hans": "NoticeBar 滚动通知",
       "zh-Hant": "NoticeBar 滾動通知",
@@ -949,7 +966,7 @@ const COMPONENTS = [
     "slug": "notify",
     "category": "feedback",
     "demo": "pages-template/components/feedback/notify/notify",
-    "order": 42,
+    "order": 43,
     "title": {
       "zh-Hans": "Notify 消息提示",
       "zh-Hant": "Notify 消息提示",
@@ -966,7 +983,7 @@ const COMPONENTS = [
     "slug": "number-box",
     "category": "form",
     "demo": "pages-template/components/form/number-box/number-box",
-    "order": 43,
+    "order": 44,
     "title": {
       "zh-Hans": "NumberBox 步进器",
       "zh-Hant": "NumberBox 步進器",
@@ -983,7 +1000,7 @@ const COMPONENTS = [
     "slug": "overlay",
     "category": "feedback",
     "demo": "pages-template/components/feedback/overlay/overlay",
-    "order": 44,
+    "order": 45,
     "title": {
       "zh-Hans": "Overlay 遮罩层",
       "zh-Hant": "Overlay 遮罩層",
@@ -1000,7 +1017,7 @@ const COMPONENTS = [
     "slug": "parse",
     "category": "other",
     "demo": "pages-template/components/other/parse/parse",
-    "order": 46,
+    "order": 47,
     "title": {
       "zh-Hans": "Parse 富文本",
       "zh-Hant": "Parse 富文本",
@@ -1017,7 +1034,7 @@ const COMPONENTS = [
     "slug": "pick-color",
     "category": "form",
     "demo": "pages-template/components/form/pick-color/pick-color",
-    "order": 47,
+    "order": 48,
     "title": {
       "zh-Hans": "PickColor 颜色选择器",
       "zh-Hant": "PickColor 顏色選擇器",
@@ -1034,7 +1051,7 @@ const COMPONENTS = [
     "slug": "picker",
     "category": "form",
     "demo": "pages-template/components/form/picker/picker",
-    "order": 48,
+    "order": 49,
     "title": {
       "zh-Hans": "Picker 选择器",
       "zh-Hant": "Picker 選擇器",
@@ -1051,7 +1068,7 @@ const COMPONENTS = [
     "slug": "popup",
     "category": "feedback",
     "demo": "pages-template/components/feedback/popup/popup",
-    "order": 49,
+    "order": 50,
     "title": {
       "zh-Hans": "Popup 弹出层",
       "zh-Hant": "Popup 彈出層",
@@ -1068,7 +1085,7 @@ const COMPONENTS = [
     "slug": "progress",
     "category": "data",
     "demo": "pages-template/components/data/progress/progress",
-    "order": 50,
+    "order": 51,
     "title": {
       "zh-Hans": "Progress 进度条",
       "zh-Hant": "Progress 進度條",
@@ -1085,7 +1102,7 @@ const COMPONENTS = [
     "slug": "qrcode",
     "category": "data",
     "demo": "pages-template/components/data/qrcode/qrcode",
-    "order": 51,
+    "order": 52,
     "title": {
       "zh-Hans": "QRCode 二维码",
       "zh-Hant": "QRCode 二維碼",
@@ -1102,7 +1119,7 @@ const COMPONENTS = [
     "slug": "radio",
     "category": "form",
     "demo": "pages-template/components/form/radio/radio",
-    "order": 52,
+    "order": 53,
     "title": {
       "zh-Hans": "Radio 单选框",
       "zh-Hant": "Radio 單選框",
@@ -1119,7 +1136,7 @@ const COMPONENTS = [
     "slug": "rate",
     "category": "form",
     "demo": "pages-template/components/form/rate/rate",
-    "order": 53,
+    "order": 54,
     "title": {
       "zh-Hans": "Rate 评分",
       "zh-Hant": "Rate 評分",
@@ -1136,7 +1153,7 @@ const COMPONENTS = [
     "slug": "read-more",
     "category": "other",
     "demo": "pages-template/components/other/read-more/read-more",
-    "order": 54,
+    "order": 55,
     "title": {
       "zh-Hans": "ReadMore 展开阅读更多",
       "zh-Hant": "ReadMore 展開閱讀更多",
@@ -1153,7 +1170,7 @@ const COMPONENTS = [
     "slug": "region-picker",
     "category": "form",
     "demo": "pages-template/components/form/region-picker/region-picker",
-    "order": 55,
+    "order": 56,
     "title": {
       "zh-Hans": "RegionPicker 地区选择",
       "zh-Hant": "RegionPicker 地區選擇",
@@ -1170,7 +1187,7 @@ const COMPONENTS = [
     "slug": "scroll-list",
     "category": "data",
     "demo": "pages-template/components/data/scroll-list/scroll-list",
-    "order": 56,
+    "order": 57,
     "title": {
       "zh-Hans": "ScrollList 横向滚动列表",
       "zh-Hant": "ScrollList 橫向滾動列表",
@@ -1187,7 +1204,7 @@ const COMPONENTS = [
     "slug": "search",
     "category": "form",
     "demo": "pages-template/components/form/search/search",
-    "order": 57,
+    "order": 58,
     "title": {
       "zh-Hans": "Search 搜索",
       "zh-Hant": "Search 搜索",
@@ -1204,7 +1221,7 @@ const COMPONENTS = [
     "slug": "signature",
     "category": "form",
     "demo": "pages-template/components/form/signature/signature",
-    "order": 58,
+    "order": 59,
     "title": {
       "zh-Hans": "Signature 签名板",
       "zh-Hant": "Signature 簽名板",
@@ -1221,7 +1238,7 @@ const COMPONENTS = [
     "slug": "skeleton",
     "category": "data",
     "demo": "pages-template/components/data/skeleton/skeleton",
-    "order": 59,
+    "order": 60,
     "title": {
       "zh-Hans": "Skeleton 骨架屏",
       "zh-Hant": "Skeleton 骨架屏",
@@ -1238,7 +1255,7 @@ const COMPONENTS = [
     "slug": "slider",
     "category": "form",
     "demo": "pages-template/components/form/slider/slider",
-    "order": 60,
+    "order": 61,
     "title": {
       "zh-Hans": "Slider 滑动选择器",
       "zh-Hant": "Slider 滑動選擇器",
@@ -1255,7 +1272,7 @@ const COMPONENTS = [
     "slug": "steps",
     "category": "navigation",
     "demo": "pages-template/components/navigation/steps/steps",
-    "order": 61,
+    "order": 62,
     "title": {
       "zh-Hans": "Steps 步骤条",
       "zh-Hant": "Steps 步驟條",
@@ -1272,7 +1289,7 @@ const COMPONENTS = [
     "slug": "sticky",
     "category": "navigation",
     "demo": "pages-template/components/navigation/sticky/sticky",
-    "order": 62,
+    "order": 63,
     "title": {
       "zh-Hans": "Sticky 吸顶",
       "zh-Hant": "Sticky 吸頂",
@@ -1289,7 +1306,7 @@ const COMPONENTS = [
     "slug": "subsection",
     "category": "navigation",
     "demo": "pages-template/components/navigation/subsection/subsection",
-    "order": 63,
+    "order": 64,
     "title": {
       "zh-Hans": "Subsection 分段器",
       "zh-Hant": "Subsection 分段器",
@@ -1306,7 +1323,7 @@ const COMPONENTS = [
     "slug": "swipe-action",
     "category": "layout",
     "demo": "pages-template/components/layout/swipe-action/swipe-action",
-    "order": 64,
+    "order": 65,
     "title": {
       "zh-Hans": "SwipeAction 滑动单元格",
       "zh-Hant": "SwipeAction 滑動單元格",
@@ -1323,7 +1340,7 @@ const COMPONENTS = [
     "slug": "swiper",
     "category": "layout",
     "demo": "pages-template/components/layout/swiper/swiper",
-    "order": 65,
+    "order": 66,
     "title": {
       "zh-Hans": "Swiper 轮播图",
       "zh-Hant": "Swiper 輪播圖",
@@ -1340,7 +1357,7 @@ const COMPONENTS = [
     "slug": "switch",
     "category": "form",
     "demo": "pages-template/components/form/switch/switch",
-    "order": 66,
+    "order": 67,
     "title": {
       "zh-Hans": "Switch 开关选择器",
       "zh-Hant": "Switch 開關選擇器",
@@ -1357,7 +1374,7 @@ const COMPONENTS = [
     "slug": "tabbar",
     "category": "navigation",
     "demo": "pages-template/components/navigation/tabbar/tabbar",
-    "order": 67,
+    "order": 68,
     "title": {
       "zh-Hans": "Tabbar 底部导航栏",
       "zh-Hant": "Tabbar 底部導航欄",
@@ -1374,7 +1391,7 @@ const COMPONENTS = [
     "slug": "tabs",
     "category": "navigation",
     "demo": "pages-template/components/navigation/tabs/tabs",
-    "order": 68,
+    "order": 69,
     "title": {
       "zh-Hans": "Tabs 标签页",
       "zh-Hant": "Tabs 標籤頁",
@@ -1391,7 +1408,7 @@ const COMPONENTS = [
     "slug": "tags",
     "category": "data",
     "demo": "pages-template/components/data/tags/tags",
-    "order": 69,
+    "order": 70,
     "title": {
       "zh-Hans": "Tags 标签",
       "zh-Hant": "Tags 標籤",
@@ -1408,7 +1425,7 @@ const COMPONENTS = [
     "slug": "text",
     "category": "basic",
     "demo": "pages-template/components/basic/text/text",
-    "order": 70,
+    "order": 71,
     "title": {
       "zh-Hans": "Text 文本",
       "zh-Hant": "Text 文本",
@@ -1425,7 +1442,7 @@ const COMPONENTS = [
     "slug": "textarea",
     "category": "form",
     "demo": "pages-template/components/form/textarea/textarea",
-    "order": 71,
+    "order": 72,
     "title": {
       "zh-Hans": "Textarea 文本域",
       "zh-Hant": "Textarea 文本域",
@@ -1442,7 +1459,7 @@ const COMPONENTS = [
     "slug": "toast",
     "category": "feedback",
     "demo": "pages-template/components/feedback/toast/toast",
-    "order": 72,
+    "order": 73,
     "title": {
       "zh-Hans": "Toast 消息提示",
       "zh-Hant": "Toast 消息提示",
@@ -1459,7 +1476,7 @@ const COMPONENTS = [
     "slug": "tooltip",
     "category": "feedback",
     "demo": "pages-template/components/feedback/tooltip/tooltip",
-    "order": 73,
+    "order": 74,
     "title": {
       "zh-Hans": "Tooltip 长按提示",
       "zh-Hant": "Tooltip 長按提示",
@@ -1476,7 +1493,7 @@ const COMPONENTS = [
     "slug": "transition",
     "category": "basic",
     "demo": "pages-template/components/basic/transition/transition",
-    "order": 74,
+    "order": 75,
     "title": {
       "zh-Hans": "Transition 动画",
       "zh-Hant": "Transition 動畫",
@@ -1493,7 +1510,7 @@ const COMPONENTS = [
     "slug": "upload",
     "category": "form",
     "demo": "pages-template/components/form/upload/upload",
-    "order": 75,
+    "order": 76,
     "title": {
       "zh-Hans": "Upload 上传",
       "zh-Hant": "Upload 上傳",
@@ -1510,7 +1527,7 @@ const COMPONENTS = [
     "slug": "vtabs",
     "category": "layout",
     "demo": "pages-template/components/layout/vtabs/vtabs",
-    "order": 76,
+    "order": 77,
     "title": {
       "zh-Hans": "Vtabs 垂直选项卡",
       "zh-Hant": "Vtabs 垂直選項卡",
@@ -1527,7 +1544,7 @@ const COMPONENTS = [
     "slug": "waterfall",
     "category": "layout",
     "demo": "pages-template/components/layout/waterfall/waterfall",
-    "order": 77,
+    "order": 78,
     "title": {
       "zh-Hans": "Waterfall 瀑布流布局",
       "zh-Hant": "Waterfall 瀑布流佈局",
@@ -1572,7 +1589,7 @@ export const DEMO_CATEGORIES = {
     },
     {
       "id": "other",
-      "count": 5
+      "count": 6
     }
   ],
   "block": [

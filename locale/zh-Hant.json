@@ -93,6 +93,8 @@
   "docs.demo.title": "即時示例",
   "docs.demo.desc": "在完整示例頁中查看這個組件的互動與樣式。",
   "docs.demo.open": "開啟示例",
+  "docs.code.expand": "展開全部（{count} 行）",
+  "docs.code.collapse": "收起",
   "docs.back": "返回文檔",
   "components.title": "組件庫",
   "components.lede": "{count} 個 uvx-ui 組件，查看文檔或直接開啟即時示例。",

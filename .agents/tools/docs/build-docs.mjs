@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import markdownItContainer from 'markdown-it-container';
+import hljs from 'highlight.js';
 import * as OpenCC from 'opencc-js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -22,6 +23,108 @@ const CONTAINERS = ['warning', 'tip', 'info', 'danger', 'details', 'note'];
 const CATEGORIES = ['basic', 'data', 'feedback', 'form', 'layout', 'navigation', 'other'];
 const md = new MarkdownIt({ html: true, linkify: false, typographer: false });
 for (const name of CONTAINERS) md.use(markdownItContainer, name);
+
+// 代码高亮：构建期用 highlight.js 生成 token，运行期用原生 text 着色。
+const HLJS_ALIASES = { uts: 'typescript', uvue: 'xml', vue: 'xml', sh: 'bash', shell: 'bash', zsh: 'bash', html: 'xml' };
+const TOKEN_TYPES = [
+  ['keyword', 'keyword'],
+  ['built_in', 'meta'],
+  ['type', 'type'],
+  ['literal', 'literal'],
+  ['number', 'number'],
+  ['string', 'string'],
+  ['regexp', 'string'],
+  ['subst', 'string'],
+  ['comment', 'comment'],
+  ['doctag', 'comment'],
+  ['meta', 'meta'],
+  ['title', 'function'],
+  ['function', 'function'],
+  ['class', 'type'],
+  ['tag', 'tag'],
+  ['name', 'tag'],
+  ['attr', 'attr'],
+  ['attribute', 'attr'],
+  ['property', 'attr'],
+  ['variable', 'attr'],
+  ['operator', 'punct'],
+  ['punctuation', 'punct'],
+  ['symbol', 'string'],
+  ['selector', 'tag'],
+];
+
+function decodeEntities(text) {
+  return String(text || '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+function tokenType(classText) {
+  const names = String(classText || '')
+    .split(/\s+/)
+    .map((name) => name.replace(/^hljs-/, '').replace(/_$/, ''))
+    .filter(Boolean);
+  for (const name of names) {
+    const hit = TOKEN_TYPES.find(([key]) => name === key || name.startsWith(key));
+    if (hit) return hit[1];
+  }
+  return '';
+}
+
+function parseHighlighted(html) {
+  const lines = [[]];
+  const stack = [];
+  let i = 0;
+  const pushText = (text) => {
+    if (!text) return;
+    const parts = text.split('\n');
+    parts.forEach((part, index) => {
+      if (index > 0) lines.push([]);
+      if (!part) return;
+      const type = stack.length ? tokenType(stack[stack.length - 1]) : '';
+      const line = lines[lines.length - 1];
+      const last = line[line.length - 1];
+      if (last && (last.t || '') === type) last.text += part;
+      else line.push(type ? { text: part, t: type } : { text: part });
+    });
+  };
+  while (i < html.length) {
+    if (html.startsWith('<span', i)) {
+      const end = html.indexOf('>', i);
+      const tag = html.slice(i, end + 1);
+      const match = /class="([^"]*)"/.exec(tag);
+      stack.push(match ? match[1] : '');
+      i = end + 1;
+    } else if (html.startsWith('</span>', i)) {
+      stack.pop();
+      i += 7;
+    } else if (html[i] === '<') {
+      const end = html.indexOf('>', i);
+      i = end === -1 ? html.length : end + 1;
+    } else {
+      let next = html.indexOf('<', i);
+      if (next === -1) next = html.length;
+      pushText(decodeEntities(html.slice(i, next)));
+      i = next;
+    }
+  }
+  return lines.map((line) => (line.length ? line : [{ text: ' ' }]));
+}
+
+function highlightCode(code, lang) {
+  const language = HLJS_ALIASES[lang] || lang;
+  if (!language || language === 'text' || language === 'plaintext' || !hljs.getLanguage(language)) return null;
+  try {
+    const lines = parseHighlighted(hljs.highlight(code, { language, ignoreIllegals: true }).value);
+    // 没有任何语义 token 时没必要存一份重复的代码文本
+    return lines.some((line) => line.some((token) => token.t)) ? lines : null;
+  } catch (e) {
+    return null;
+  }
+}
 
 const warnings = [];
 const warn = (message) => warnings.push(message);
@@ -48,19 +151,24 @@ function convertText(text) {
 }
 
 function pushSpan(spans, span) {
-  if (!span.text) return;
-  const next = { text: span.text };
+  if (!span.text && !span.image) return;
+  const next = { text: span.text || '' };
   if (span.code) next.code = true;
   if (span.bold) next.bold = true;
   if (span.italic) next.italic = true;
+  if (span.strike) next.strike = true;
   if (span.href) next.href = span.href;
+  if (span.image) next.image = span.image;
   const last = spans[spans.length - 1];
   if (
     last &&
+    !last.image &&
+    !next.image &&
     !last.code &&
     !next.code &&
     !!last.bold === !!next.bold &&
     !!last.italic === !!next.italic &&
+    !!last.strike === !!next.strike &&
     (last.href || '') === (next.href || '')
   ) {
     last.text += next.text;
@@ -71,15 +179,27 @@ function pushSpan(spans, span) {
 
 function parseInline(children) {
   const spans = [];
-  const state = { bold: 0, italic: 0, href: '' };
+  const state = { bold: 0, italic: 0, strike: 0, href: '' };
   for (const child of children || []) {
     switch (child.type) {
       case 'text':
-        pushSpan(spans, { text: child.content, bold: state.bold > 0, italic: state.italic > 0, href: state.href });
+        pushSpan(spans, {
+          text: child.content,
+          bold: state.bold > 0,
+          italic: state.italic > 0,
+          strike: state.strike > 0,
+          href: state.href,
+        });
         break;
       case 'softbreak':
       case 'hardbreak':
-        pushSpan(spans, { text: '\n', bold: state.bold > 0, italic: state.italic > 0, href: state.href });
+        pushSpan(spans, {
+          text: '\n',
+          bold: state.bold > 0,
+          italic: state.italic > 0,
+          strike: state.strike > 0,
+          href: state.href,
+        });
         break;
       case 'strong_open':
         state.bold += 1;
@@ -93,6 +213,12 @@ function parseInline(children) {
       case 'em_close':
         state.italic = Math.max(0, state.italic - 1);
         break;
+      case 's_open':
+        state.strike += 1;
+        break;
+      case 's_close':
+        state.strike = Math.max(0, state.strike - 1);
+        break;
       case 'code_inline':
         pushSpan(spans, { text: child.content, code: true });
         break;
@@ -103,22 +229,62 @@ function parseInline(children) {
         state.href = '';
         break;
       case 'image':
-        pushSpan(spans, { text: child.content || child.attrGet('alt') || '' });
+        pushSpan(spans, {
+          text: child.content || child.attrGet('alt') || '',
+          image: child.attrGet('src') || '',
+          href: state.href,
+        });
         break;
       case 'html_inline': {
         const text = String(child.content || '')
           .replace(/<br\s*\/?>/gi, '\n')
           .replace(/<[^>]+>/g, '');
-        if (text) pushSpan(spans, { text, bold: state.bold > 0, italic: state.italic > 0, href: state.href });
+        if (text) {
+          pushSpan(spans, {
+            text,
+            bold: state.bold > 0,
+            italic: state.italic > 0,
+            strike: state.strike > 0,
+            href: state.href,
+          });
+        }
         break;
       }
       default:
         if (child.content && !String(child.type || '').endsWith('_open') && !String(child.type || '').endsWith('_close')) {
-          pushSpan(spans, { text: child.content, bold: state.bold > 0, italic: state.italic > 0, href: state.href });
+          pushSpan(spans, {
+            text: child.content,
+            bold: state.bold > 0,
+            italic: state.italic > 0,
+            strike: state.strike > 0,
+            href: state.href,
+          });
         }
     }
   }
   return spans;
+}
+
+// 段落里出现图片时拆成独立的 image block，运行期才能预览。
+function spansToBlocks(spans) {
+  const blocks = [];
+  let paragraph = [];
+  const flush = () => {
+    if (paragraph.length) {
+      blocks.push({ type: 'paragraph', spans: paragraph });
+      paragraph = [];
+    }
+  };
+  for (const span of spans || []) {
+    if (span.image) {
+      flush();
+      blocks.push({ type: 'image', src: span.image, alt: span.text || '' });
+    } else {
+      paragraph.push(span);
+    }
+  }
+  flush();
+  return blocks;
 }
 
 function findClose(tokens, start, end, openType, closeType) {
@@ -141,10 +307,24 @@ function parseList(tokens, start, end, ordered) {
       const close = findClose(tokens, i, end, 'list_item_open', 'list_item_close');
       const inner = parseBlocks(tokens, i + 1, close);
       const paragraph = inner.find((block) => block.type === 'paragraph');
-      items.push({
-        spans: paragraph ? paragraph.spans : [],
+      let spans = paragraph ? paragraph.spans : [];
+      let checked = null;
+      // 无插件时把开头的 [ ] / [x] 识别为任务列表
+      const first = spans[0];
+      if (first && !first.code && !first.image) {
+        const match = /^\[([ xX])\]\s+/.exec(first.text || '');
+        if (match) {
+          checked = match[1].toLowerCase() === 'x';
+          const rest = String(first.text || '').slice(match[0].length);
+          spans = rest ? [{ ...first, text: rest }, ...spans.slice(1)] : spans.slice(1);
+        }
+      }
+      const item = {
+        spans,
         blocks: inner.filter((block) => block !== paragraph),
-      });
+      };
+      if (checked !== null) item.checked = checked;
+      items.push(item);
       i = close + 1;
     } else {
       i += 1;
@@ -156,6 +336,7 @@ function parseList(tokens, start, end, ordered) {
 function parseTable(tokens, start, end) {
   const head = [];
   const rows = [];
+  const aligns = [];
   let current = null;
   let inHead = false;
   for (let i = start + 1; i < end; i += 1) {
@@ -163,14 +344,18 @@ function parseTable(tokens, start, end) {
     if (token.type === 'thead_open') inHead = true;
     else if (token.type === 'thead_close') inHead = false;
     else if (token.type === 'tr_open') current = [];
-    else if (token.type === 'tr_close') {
+    else if (token.type === 'th_open') {
+      const style = String(token.attrGet('style') || '');
+      const match = /text-align:\s*(left|center|right)/.exec(style);
+      aligns.push(match ? match[1] : '');
+    } else if (token.type === 'tr_close') {
       if (current) (inHead ? head : rows).push(current);
       current = null;
     } else if (token.type === 'inline' && current) {
       current.push(parseInline(token.children));
     }
   }
-  return { type: 'table', head, rows };
+  return { type: 'table', head, rows, aligns };
 }
 
 function parseAttrs(text) {
@@ -231,7 +416,7 @@ function parseBlocks(tokens, start, end) {
       case 'paragraph_open': {
         const inline = tokens[i + 1];
         const spans = inline && inline.type === 'inline' ? parseInline(inline.children) : [];
-        if (spans.length) blocks.push({ type: 'paragraph', spans });
+        blocks.push(...spansToBlocks(spans));
         i += 3;
         break;
       }
@@ -247,7 +432,11 @@ function parseBlocks(tokens, start, end) {
       case 'fence':
       case 'code_block': {
         const info = String(token.info || '').trim().split(/\s+/)[0] || '';
-        blocks.push({ type: 'code', lang: info, code: String(token.content || '').replace(/\n$/, '') });
+        const code = String(token.content || '').replace(/\n$/, '');
+        const block = { type: 'code', lang: info, code };
+        const tokens = highlightCode(code, info);
+        if (tokens) block.tokens = tokens;
+        blocks.push(block);
         i += 1;
         break;
       }
@@ -274,7 +463,7 @@ function parseBlocks(tokens, start, end) {
         break;
       case 'inline': {
         const spans = parseInline(token.children);
-        if (spans.length) blocks.push({ type: 'paragraph', spans });
+        blocks.push(...spansToBlocks(spans));
         i += 1;
         break;
       }
@@ -324,6 +513,25 @@ function collectToc(blocks) {
     .map((block) => ({ id: block.id, level: block.level, text: plain(block.spans) }));
 }
 
+// 构建期为每个块和列表项写入稳定 key，运行期不再用数组下标当 key。
+function assignBlockKeys(blocks, counter) {
+  return (blocks || []).map((block) => {
+    block.k = counter.value;
+    counter.value += 1;
+    if (block.type === 'list') {
+      block.items = (block.items || []).map((item) => {
+        item.k = counter.value;
+        counter.value += 1;
+        if (item.blocks && item.blocks.length) item.blocks = assignBlockKeys(item.blocks, counter);
+        return item;
+      });
+    } else if ((block.type === 'callout' || block.type === 'quote') && block.blocks) {
+      block.blocks = assignBlockKeys(block.blocks, counter);
+    }
+    return block;
+  });
+}
+
 function convertSpans(spans) {
   return (spans || []).map((span) => (span.code ? span : { ...span, text: convertText(span.text) }));
 }
@@ -338,6 +546,7 @@ function convertBlocks(blocks) {
         return {
           ...block,
           items: block.items.map((item) => ({
+            ...item,
             spans: convertSpans(item.spans),
             blocks: convertBlocks(item.blocks),
           })),
@@ -368,7 +577,7 @@ function convertBlocks(blocks) {
 
 function parseMarkdown(source, fallbackTitle) {
   const tokens = md.parse(stripFrontmatter(source), {});
-  const blocks = parseBlocks(tokens, 0, tokens.length);
+  const blocks = assignBlockKeys(parseBlocks(tokens, 0, tokens.length), { value: 0 });
   const meta = extractMeta(blocks, fallbackTitle);
   return {
     title: meta.title,

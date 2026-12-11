@@ -154,7 +154,7 @@ class CDP:
         deadline = time.time() + timeout
         body = ""
         while time.time() < deadline:
-            body = self.eval("document.body.innerText") or ""
+            body = self.eval("document.body ? document.body.innerText : ''") or ""
             if text in body:
                 return
             time.sleep(0.3)
@@ -543,6 +543,22 @@ def run() -> int:
         )
         log("PASS 文档详情三栏布局")
 
+        assert_true(
+            cdp.eval("document.querySelectorAll('.doc-token-keyword').length") > 0,
+            "文档代码块缺少语法高亮",
+        )
+        assert_true(
+            cdp.eval("document.querySelectorAll('.doc-anchor').length") > 0,
+            "文档标题缺少锚点",
+        )
+        cdp.eval(
+            "(() => { const el = [...document.querySelectorAll('.doc-scroll .uni-scroll-view')]"
+            ".find((e) => getComputedStyle(e).overflowY === 'auto'); if (el) el.scrollTop = 900; })()"
+        )
+        time.sleep(0.6)
+        assert_true(cdp.eval("!!document.querySelector('.doc-toc-item-active')"), "TOC 未随滚动高亮")
+        log("PASS 代码高亮/标题锚点/TOC 联动")
+
         cdp.navigate(DOC_COMPONENT_URL, force_reload=True)
         cdp.wait_text("Button 按钮")
         deadline = time.time() + 10
@@ -668,6 +684,11 @@ def run() -> int:
         )
         assert_true(cdp.eval("!!document.querySelector('.doc-article')"), "375 组件文档缺少正文")
         assert_true(cdp.eval("!!document.querySelector('.doc-breadcrumb')"), "375 组件文档缺少面包屑")
+        assert_true(cdp.eval("document.querySelectorAll('.doc-anchor').length") > 0, "375 组件文档缺少标题锚点")
+        assert_true(
+            cdp.eval("!!document.querySelector('.doc-table') && !!document.querySelector('.doc-table').style.width"),
+            "375 组件文档表格缺少最小宽度",
+        )
         assert_true(cdp.eval("document.querySelectorAll('.doc-fab-ball').length == 1"), "375 组件文档悬浮球不是单个")
         assert_true(cdp.eval("!!document.querySelector('.doc-demo')"), "375 组件文档缺少打开示例卡片")
         assert_no_horizontal_overflow(cdp, "375 组件文档")

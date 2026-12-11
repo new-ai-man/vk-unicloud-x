@@ -1,7 +1,8 @@
 <template>
   <view class="doc-content">
-    <view v-for="(block, index) in blocks" :key="index" class="doc-block">
+    <view v-for="(block, index) in blocks" :key="block.k === undefined ? index : block.k" class="doc-block">
       <view v-if="block.type === 'heading'" :id="block.id" class="doc-heading-wrap">
+        <text class="doc-anchor" @click.stop="onAnchor(block.id)">#</text>
         <text class="doc-heading" :class="'doc-h' + block.level">
           <text v-for="(span, si) in block.spans" :key="si" :class="spanClass(span)" @click.stop="onSpan(span)">{{ span.text }}</text>
         </text>
@@ -12,49 +13,33 @@
       </text>
 
       <view v-else-if="block.type === 'list'" class="doc-list">
-        <view v-for="(item, ii) in block.items" :key="ii" class="doc-list-item">
-          <text class="doc-list-marker">{{ listMarker(block, ii) }}</text>
+        <view v-for="(item, ii) in block.items" :key="item.k === undefined ? ii : item.k" class="doc-list-item">
+          <view class="doc-list-marker-wrap">
+            <view
+              v-if="item.checked !== null && item.checked !== undefined"
+              class="doc-task-box"
+              :class="item.checked ? 'doc-task-box-checked' : ''"
+            >
+              <view v-if="item.checked" class="doc-task-check"></view>
+            </view>
+            <text v-else class="doc-list-marker">{{ listMarker(block, ii) }}</text>
+          </view>
           <view class="doc-list-body">
             <text v-if="item.spans.length" class="doc-p">
               <text v-for="(span, si) in item.spans" :key="si" :class="spanClass(span)" @click.stop="onSpan(span)">{{ span.text }}</text>
             </text>
-            <doc-content v-if="item.blocks.length" :blocks="item.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" />
+            <doc-content v-if="item.blocks.length" :blocks="item.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" @anchor="onAnchor" @image="onImage" />
           </view>
         </view>
       </view>
 
-      <view v-else-if="block.type === 'code'" class="doc-code-block">
-        <view class="doc-code-head">
-          <text class="doc-code-lang">{{ block.lang || 'text' }}</text>
-          <text class="doc-code-copy" @click="copy(block.code)">{{ t('action.copy') }}</text>
-        </view>
-        <scroll-view class="doc-code-scroll" direction="horizontal">
-          <text class="doc-code" :selectable="true">{{ block.code }}</text>
-        </scroll-view>
-      </view>
+      <doc-code-block v-else-if="block.type === 'code'" :code="block.code" :lang="block.lang" :tokens="block.tokens" />
 
-      <scroll-view v-else-if="block.type === 'table'" class="doc-table-scroll" direction="horizontal">
-        <view class="doc-table">
-          <view v-if="block.head.length" class="doc-tr doc-thead">
-            <view v-for="(cell, ci) in block.head[0]" :key="ci" class="doc-th">
-              <text class="doc-cell-text">
-                <text v-for="(span, si) in cell" :key="si" :class="spanClass(span)">{{ span.text }}</text>
-              </text>
-            </view>
-          </view>
-          <view v-for="(row, ri) in block.rows" :key="ri" class="doc-tr">
-            <view v-for="(cell, ci) in row" :key="ci" class="doc-td">
-              <text class="doc-cell-text">
-                <text v-for="(span, si) in cell" :key="si" :class="spanClass(span)">{{ span.text }}</text>
-              </text>
-            </view>
-          </view>
-        </view>
-      </scroll-view>
+      <doc-table-block v-else-if="block.type === 'table'" :head="block.head" :rows="block.rows" :aligns="block.aligns" />
 
       <view v-else-if="block.type === 'callout'" class="doc-callout" :class="'doc-callout-' + block.kind">
         <text v-if="block.title" class="doc-callout-title">{{ block.title }}</text>
-        <doc-content :blocks="block.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" />
+        <doc-content :blocks="block.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" @anchor="onAnchor" @image="onImage" />
       </view>
 
       <view v-else-if="block.type === 'demo' && !hideDemo" class="doc-demo">
@@ -68,10 +53,10 @@
       </view>
 
       <view v-else-if="block.type === 'quote'" class="doc-quote">
-        <doc-content :blocks="block.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" />
+        <doc-content :blocks="block.blocks" :hide-demo="hideDemo" @demo="onDemo" @link="onLink" @anchor="onAnchor" @image="onImage" />
       </view>
 
-      <image v-else-if="block.type === 'image'" class="doc-image" :src="block.src" mode="widthFix" />
+      <image v-else-if="block.type === 'image'" class="doc-image" :src="block.src" mode="widthFix" @click="onImage(block.src)" />
 
       <view v-else-if="block.type === 'hr'" class="doc-hr"></view>
 
@@ -84,6 +69,9 @@
 
 <script setup>
   import { useI18n } from 'vue-i18n';
+  import DocCodeBlock from './doc-code-block.uvue';
+  import DocTableBlock from './doc-table-block.uvue';
+  import { spanClass } from './doc-span.js';
 
   defineOptions({
     name: 'doc-content',
@@ -103,17 +91,8 @@
     },
   });
 
-  const emit = defineEmits(['demo', 'link']);
+  const emit = defineEmits(['demo', 'link', 'anchor', 'image']);
   const { t } = useI18n();
-
-  function spanClass(span) {
-    return {
-      'doc-strong': !!span.bold,
-      'doc-em': !!span.italic,
-      'doc-inline-code': !!span.code,
-      'doc-link': !!span.href,
-    };
-  }
 
   function listMarker(block, index) {
     return block.ordered ? `${index + 1}.` : '•';
@@ -131,13 +110,12 @@
     emit('link', href);
   }
 
-  function copy(text) {
-    uni.setClipboardData({
-      data: String(text || ''),
-      success: () => {
-        uni.showToast({ title: t('action.copied'), icon: 'none' });
-      },
-    });
+  function onAnchor(id) {
+    emit('anchor', id);
+  }
+
+  function onImage(src) {
+    emit('image', src);
   }
 </script>
 
@@ -155,15 +133,41 @@
   }
 
   .doc-heading-wrap {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
     padding-top: 6px;
     margin-top: 22px;
     margin-bottom: 10px;
+    /* # 放在标题前，并用负边距让它进入左侧留白，标题文字仍与正文对齐 */
+    margin-left: -16px;
   }
 
   .doc-heading {
+    flex: 0 1 auto;
+    min-width: 0;
     font-weight: bold;
     color: var(--color-ink);
   }
+
+  .doc-anchor {
+    flex-shrink: 0;
+    width: 10px;
+    margin-right: 6px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-muted);
+    opacity: 0.35;
+    cursor: pointer;
+  }
+
+  /* #ifdef WEB */
+  .doc-heading-wrap:hover .doc-anchor {
+    opacity: 1;
+    color: var(--color-accent);
+  }
+  /* #endif */
 
   .doc-h2 {
     font-size: 24px;
@@ -187,6 +191,10 @@
 
   .doc-em {
     font-style: italic;
+  }
+
+  .doc-strike {
+    text-decoration: line-through;
   }
 
   .doc-inline-code {
@@ -214,106 +222,48 @@
     margin-bottom: 6px;
   }
 
-  .doc-list-marker {
+  .doc-list-marker-wrap {
+    display: flex;
+    align-items: flex-start;
     width: 22px;
     flex-shrink: 0;
+    padding-top: 6px;
+  }
+
+  .doc-list-marker {
     font-size: 14px;
-    line-height: 26px;
+    line-height: 20px;
     color: var(--color-muted);
+  }
+
+  .doc-task-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    box-sizing: border-box;
+  }
+
+  .doc-task-box-checked {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+  }
+
+  .doc-task-check {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-on-accent);
   }
 
   .doc-list-body {
     flex: 1;
     min-width: 0;
-  }
-
-  .doc-code-block {
-    margin: 16px 0;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background-color: var(--color-soft);
-  }
-
-  .doc-code-head {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-color: var(--color-border);
-  }
-
-  .doc-code-lang {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--color-muted);
-  }
-
-  .doc-code-copy {
-    font-size: 12px;
-    color: var(--color-accent);
-    cursor: pointer;
-  }
-
-  .doc-code-scroll {
-    width: 100%;
-  }
-
-  .doc-code {
-    padding: 12px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 20px;
-    color: var(--color-ink);
-    white-space: pre;
-  }
-
-  .doc-table-scroll {
-    width: 100%;
-    margin: 16px 0;
-  }
-
-  .doc-table {
-    display: flex;
-    flex-direction: column;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-  }
-
-  .doc-tr {
-    display: flex;
-    flex-direction: row;
-  }
-
-  .doc-thead {
-    background-color: var(--color-soft);
-  }
-
-  .doc-th,
-  .doc-td {
-    min-width: 120px;
-    padding: 8px 10px;
-    box-sizing: border-box;
-    border-right-width: 1px;
-    border-right-style: solid;
-    border-right-color: var(--color-border);
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-bottom-color: var(--color-border);
-  }
-
-  .doc-cell-text {
-    font-size: 13px;
-    line-height: 20px;
-    color: var(--color-muted-strong);
   }
 
   .doc-callout {
@@ -326,7 +276,10 @@
     background-color: var(--color-soft);
   }
 
-  .doc-callout-warning,
+  .doc-callout-warning {
+    border-left-color: var(--color-muted-strong);
+  }
+
   .doc-callout-danger {
     border-left-color: var(--color-danger);
   }
@@ -398,16 +351,24 @@
 
   .doc-quote {
     margin: 16px 0;
-    padding-left: 14px;
+    padding: 10px 14px;
     border-left-width: 3px;
     border-left-style: solid;
-    border-left-color: var(--color-border);
+    border-left-color: var(--color-divider);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .doc-quote .doc-p {
+    margin-bottom: 6px;
+    color: var(--color-muted);
   }
 
   .doc-image {
     width: 100%;
     margin: 16px 0;
     border-radius: var(--radius-md);
+    cursor: pointer;
   }
 
   .doc-hr {

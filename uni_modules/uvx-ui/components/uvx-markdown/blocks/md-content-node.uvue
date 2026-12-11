@@ -1,0 +1,587 @@
+<template>
+  <view class="uvx-md-content" :class="'uvx-md-style-' + theme">
+    <view v-for="(block, index) in blocks" :key="block.k === undefined ? index : block.k" class="uvx-md-block">
+      <view v-if="block.type === 'heading'" :id="block.id" class="uvx-md-heading-row" :class="'uvx-md-heading-' + block.k + ' uvx-md-level-' + block.level">
+        <text v-if="anchor" class="uvx-md-anchor" :class="'uvx-md-anchor-' + block.level" @click.stop="onAnchor(block.id)">#</text>
+        <text class="uvx-md-heading" :class="'uvx-md-h' + block.level" :selectable="selectable">
+          <text v-for="(span, si) in block.spans" :key="si" :class="spanClass(span, block.level)" @click.stop="onSpan(span)">{{ spanText(span) }}</text>
+        </text>
+      </view>
+
+      <text v-else-if="block.type === 'paragraph'" class="uvx-md-p" :selectable="selectable">
+        <text v-for="(span, si) in block.spans" :key="si" :id="spanId(span)" :class="spanClass(span)" @click.stop="onSpan(span)">{{ spanText(span) }}</text>
+      </text>
+
+      <view v-else-if="block.type === 'list'" class="uvx-md-list">
+        <view v-for="(item, ii) in block.items" :key="item.k === undefined ? ii : item.k" class="uvx-md-list-item">
+          <view class="uvx-md-list-marker-wrap">
+            <view
+              v-if="item.checked !== null && item.checked !== undefined"
+              class="uvx-md-task-box"
+              :class="item.checked ? 'uvx-md-task-box-checked' : ''"
+            >
+              <view v-if="item.checked" class="uvx-md-task-check"></view>
+            </view>
+            <text v-else class="uvx-md-list-marker">{{ listMarker(block, ii) }}</text>
+          </view>
+          <view class="uvx-md-list-body">
+            <text v-if="item.spans.length" class="uvx-md-p" :selectable="selectable">
+              <text v-for="(span, si) in item.spans" :key="si" :id="spanId(span)" :class="spanClass(span)" @click.stop="onSpan(span)">{{ spanText(span) }}</text>
+            </text>
+            <md-content-node
+              v-if="item.blocks.length"
+              :blocks="item.blocks"
+              :theme="theme"
+              :anchor="anchor"
+              :selectable="selectable"
+              :code-max-height="codeMaxHeight"
+              :copyable="copyable"
+              :wrap-code="wrapCode"
+              @link="onLink"
+              @image="onImage"
+              @anchor="onAnchor"
+              @code-copy="onCodeCopy"
+            />
+          </view>
+        </view>
+      </view>
+
+      <md-code-block
+        v-else-if="block.type === 'code'"
+        :code="block.code"
+        :lang="block.lang"
+        :tokens="block.tokens"
+        :max-height="codeMaxHeight"
+        :copyable="copyable"
+        :wrap="wrapCode"
+        @copy="onCodeCopy"
+      />
+
+      <md-table-block
+        v-else-if="block.type === 'table'"
+        :head="block.head"
+        :rows="block.rows"
+        :aligns="block.aligns"
+        @link="onLink"
+        @anchor="onAnchor"
+      />
+
+      <md-math-block v-else-if="block.type === 'math'" :tex="block.tex" />
+
+      <md-mermaid-block v-else-if="block.type === 'mermaid'" :code="block.code" />
+
+      <view v-else-if="block.type === 'footnotes'" class="uvx-md-footnotes">
+        <text class="uvx-md-footnotes-title">{{ t('脚注') }}</text>
+        <view v-for="(item, fi) in block.items" :key="fi" :id="item.anchor" class="uvx-md-footnote">
+          <text class="uvx-md-footnote-index">{{ item.index }}.</text>
+          <view class="uvx-md-footnote-body">
+            <text class="uvx-md-footnote-text" :selectable="selectable">
+              <text v-for="(span, si) in item.spans" :key="si" :class="spanClass(span)" @click.stop="onSpan(span)">{{ spanText(span) }}</text>
+            </text>
+            <text class="uvx-md-footnote-back" @click.stop="onFootnoteBack(item)">↩</text>
+          </view>
+        </view>
+      </view>
+
+      <view v-else-if="block.type === 'callout'" class="uvx-md-callout" :class="'uvx-md-callout-' + block.kind">
+        <view v-if="block.title" class="uvx-md-callout-head">
+          <view class="uvx-md-callout-dot"></view>
+          <text class="uvx-md-callout-title">{{ block.title }}</text>
+        </view>
+        <md-content-node
+          :blocks="block.blocks"
+          :theme="theme"
+          :anchor="anchor"
+          :selectable="selectable"
+          :code-max-height="codeMaxHeight"
+          :copyable="copyable"
+          :wrap-code="wrapCode"
+          @link="onLink"
+          @image="onImage"
+          @anchor="onAnchor"
+          @code-copy="onCodeCopy"
+        />
+      </view>
+
+      <view v-else-if="block.type === 'quote'" class="uvx-md-quote">
+        <md-content-node
+          :blocks="block.blocks"
+          :theme="theme"
+          :anchor="anchor"
+          :selectable="selectable"
+          :code-max-height="codeMaxHeight"
+          :copyable="copyable"
+          :wrap-code="wrapCode"
+          @link="onLink"
+          @image="onImage"
+          @anchor="onAnchor"
+          @code-copy="onCodeCopy"
+        />
+      </view>
+
+      <md-image-block v-else-if="block.type === 'image'" :src="block.src" @image="onImage" />
+
+      <view v-else-if="block.type === 'hr'" class="uvx-md-hr"></view>
+
+      <view v-else-if="block.type === 'note'" class="uvx-md-note">
+        <text class="uvx-md-note-text">{{ block.text }}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import MdCodeBlock from './md-code-block.uvue';
+  import MdTableBlock from './md-table-block.uvue';
+  import MdMathBlock from './md-math-block.uvue';
+  import MdMermaidBlock from './md-mermaid-block.uvue';
+  import MdImageBlock from './md-image-block.uvue';
+  import { t } from '../../../core/i18n';
+
+  defineOptions({
+    name: 'md-content-node',
+  });
+
+  defineProps({
+    blocks: { type: Array, default() { return []; } },
+    theme: { type: String, default: 'default' },
+    anchor: { type: Boolean, default: true },
+    selectable: { type: Boolean, default: false },
+    codeMaxHeight: { type: Number, default: 400 },
+    copyable: { type: Boolean, default: true },
+    wrapCode: { type: Boolean, default: true },
+  });
+
+  const emit = defineEmits(['link', 'image', 'anchor', 'code-copy']);
+
+  function spanClass(span, level) {
+    let classes = '';
+    if (span.bold) classes += ' uvx-md-strong';
+    if (span.italic) classes += ' uvx-md-em';
+    if (span.strike) classes += ' uvx-md-strike';
+    if (span.code) classes += ' uvx-md-inline-code';
+    if (span.href) classes += ' uvx-md-link';
+    if (span.math) classes += ' uvx-md-math-inline';
+    if (span.footnote) classes += ' uvx-md-footnote-ref';
+    if (level) classes += ' uvx-md-h' + level + '-span uvx-md-heading-span';
+    return classes;
+  }
+
+  function spanText(span) {
+    if (span && span.footnote) return '[' + span.text + ']';
+    return span ? span.text : '';
+  }
+
+  function spanId(span) {
+    if (span && span.footnote) return 'fnref-' + span.footnoteIndex;
+    return '';
+  }
+
+  function listMarker(block, index) {
+    if (!block.ordered) return '•';
+    const start = block.start || 1;
+    return start + index + '.';
+  }
+
+  function onSpan(span) {
+    if (!span) return;
+    if (span.footnote) {
+      emit('anchor', span.anchor);
+      return;
+    }
+    if (span.href) emit('link', span.href);
+  }
+
+  function onFootnoteBack(item) {
+    if (item && item.index) emit('anchor', 'fnref-' + item.index);
+  }
+
+  function onLink(href) {
+    emit('link', href);
+  }
+
+  function onImage(src) {
+    emit('image', src);
+  }
+
+  function onAnchor(id) {
+    emit('anchor', id);
+  }
+
+  function onCodeCopy(payload) {
+    emit('code-copy', payload);
+  }
+</script>
+
+<style>
+  .uvx-md-content {
+    width: 100%;
+  }
+
+  /* GitHub 主题：一、二级标题带细分隔线。 */
+  .uvx-md-style-github .uvx-md-level-1,
+  .uvx-md-style-github .uvx-md-level-2 {
+    padding-bottom: 4px;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--uvx-border);
+  }
+
+  /* 墨韵主题：标题使用衬线字体。 */
+  .uvx-md-style-ink .uvx-md-heading,
+  .uvx-md-style-ink .uvx-md-heading-span {
+    font-family: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+  }
+
+  .uvx-md-p {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--uvx-text-content);
+  }
+
+  .uvx-md-heading-row {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    margin-top: 24px;
+    margin-bottom: 10px;
+  }
+
+  .uvx-md-heading {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-weight: bold;
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-anchor {
+    flex-shrink: 0;
+    width: 12px;
+    margin-right: 10px;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 24px;
+    color: var(--uvx-text-tips);
+    opacity: 0.35;
+    cursor: pointer;
+  }
+
+  /* #ifdef WEB */
+  .uvx-md-heading-row:hover .uvx-md-anchor {
+    opacity: 1;
+    color: var(--uvx-primary);
+  }
+  /* #endif */
+
+  .uvx-md-h1,
+  .uvx-md-h1-span {
+    font-size: 26px;
+    line-height: 36px;
+    letter-spacing: 0.5px;
+  }
+
+  .uvx-md-h2,
+  .uvx-md-h2-span {
+    font-size: 21px;
+    line-height: 31px;
+    letter-spacing: 0.5px;
+  }
+
+  .uvx-md-h3,
+  .uvx-md-h3-span {
+    font-size: 18px;
+    line-height: 28px;
+    letter-spacing: 0.5px;
+  }
+
+  .uvx-md-h4,
+  .uvx-md-h4-span {
+    font-size: 16px;
+    line-height: 25px;
+    letter-spacing: 0.4px;
+  }
+
+  .uvx-md-h5,
+  .uvx-md-h5-span {
+    font-size: 15px;
+    line-height: 23px;
+    letter-spacing: 0.3px;
+  }
+
+  .uvx-md-h6,
+  .uvx-md-h6-span {
+    font-size: 14px;
+    line-height: 22px;
+    letter-spacing: 0.3px;
+  }
+
+  .uvx-md-anchor-1 {
+    font-size: 18px;
+    line-height: 36px;
+  }
+
+  .uvx-md-anchor-2 {
+    font-size: 16px;
+    line-height: 31px;
+  }
+
+  .uvx-md-anchor-3 {
+    font-size: 14px;
+    line-height: 28px;
+  }
+
+  .uvx-md-anchor-4 {
+    font-size: 13px;
+    line-height: 25px;
+  }
+
+  .uvx-md-anchor-5 {
+    font-size: 12px;
+    line-height: 23px;
+  }
+
+  .uvx-md-anchor-6 {
+    font-size: 12px;
+    line-height: 22px;
+  }
+
+  .uvx-md-strong {
+    font-weight: bold;
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-em {
+    font-style: italic;
+  }
+
+  .uvx-md-strike {
+    text-decoration: line-through;
+  }
+
+  .uvx-md-inline-code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background-color: var(--uvx-hover);
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-link {
+    color: var(--uvx-primary);
+    text-decoration: underline;
+  }
+
+  .uvx-md-list {
+    margin-bottom: 10px;
+  }
+
+  .uvx-md-list-item {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 4px;
+  }
+
+  .uvx-md-list-marker-wrap {
+    display: flex;
+    align-items: flex-start;
+    width: 22px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .uvx-md-list-marker {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--uvx-text-tips);
+  }
+
+  .uvx-md-task-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--uvx-border);
+    border-radius: 3px;
+    box-sizing: border-box;
+  }
+
+  .uvx-md-task-box-checked {
+    border-color: var(--uvx-primary);
+    background-color: var(--uvx-primary);
+  }
+
+  .uvx-md-task-check {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background-color: #ffffff;
+  }
+
+  .uvx-md-list-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .uvx-md-list-body .uvx-md-p {
+    margin-bottom: 3px;
+  }
+
+  .uvx-md-list-body .uvx-md-list {
+    margin-bottom: 0;
+  }
+
+  .uvx-md-callout {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background-color: var(--uvx-container);
+  }
+
+  .uvx-md-callout-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .uvx-md-callout-dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    margin-right: 8px;
+    border-radius: 4px;
+    background-color: var(--uvx-info);
+  }
+
+  .uvx-md-callout-tip .uvx-md-callout-dot,
+  .uvx-md-callout-success .uvx-md-callout-dot {
+    background-color: var(--uvx-success);
+  }
+
+  .uvx-md-callout-warning .uvx-md-callout-dot {
+    background-color: var(--uvx-warning);
+  }
+
+  .uvx-md-callout-danger .uvx-md-callout-dot,
+  .uvx-md-callout-error .uvx-md-callout-dot {
+    background-color: var(--uvx-error);
+  }
+
+  .uvx-md-callout-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-callout .uvx-md-p {
+    margin-bottom: 4px;
+  }
+
+  .uvx-md-quote {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background-color: var(--uvx-container);
+  }
+
+  .uvx-md-quote .uvx-md-p {
+    margin-bottom: 4px;
+    font-size: 14px;
+    line-height: 23px;
+    color: var(--uvx-text-tips);
+  }
+
+  .uvx-md-hr {
+    height: 1px;
+    margin: 20px 0;
+    background-color: var(--uvx-border);
+  }
+
+  .uvx-md-note {
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 10px;
+    background-color: var(--uvx-container);
+  }
+
+  .uvx-md-note-text {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--uvx-text-tips);
+  }
+
+  .uvx-md-math-inline {
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-footnote-ref {
+    font-size: 11px;
+    line-height: 1;
+    vertical-align: super;
+    color: var(--uvx-primary);
+    cursor: pointer;
+  }
+
+  .uvx-md-footnotes {
+    margin-top: 18px;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--uvx-border);
+  }
+
+  .uvx-md-footnotes-title {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--uvx-text-tips);
+  }
+
+  .uvx-md-footnote {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+
+  .uvx-md-footnote-index {
+    flex-shrink: 0;
+    width: 18px;
+    font-size: 13px;
+    line-height: 21px;
+    color: var(--uvx-text-tips);
+  }
+
+  .uvx-md-footnote-body {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .uvx-md-footnote-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 21px;
+    color: var(--uvx-text-tips);
+  }
+
+  .uvx-md-footnote-back {
+    flex-shrink: 0;
+    margin-left: 6px;
+    font-size: 12px;
+    line-height: 21px;
+    color: var(--uvx-primary);
+    cursor: pointer;
+  }
+</style>

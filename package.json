@@ -121,6 +121,7 @@
     "url": "https://github.com/LawyerCH/vk-unicloud-x.git"
   },
   "devDependencies": {
+    "highlight.js": "^11.12.0",
     "markdown-it": "^15.0.3",
     "markdown-it-container": "^4.0.0",
     "opencc-js": "^1.4.2"

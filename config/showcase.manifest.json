@@ -229,7 +229,6 @@
       "root": "pages-template/docs",
       "pages": [
         { "path": "detail", "style": { "navigationBarTitleText": "文档详情" } },
-        { "path": "components", "style": { "navigationBarTitleText": "组件库" } },
         { "path": "search", "style": { "navigationBarTitleText": "搜索" } }
       ]
     }

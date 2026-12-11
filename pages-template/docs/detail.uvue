@@ -40,16 +40,12 @@
           direction="vertical"
           :scroll-into-view="scrollTarget"
           :scroll-with-animation="true"
+          @scroll="onDocScroll"
         >
           <view v-if="doc" class="doc-body">
             <view class="doc-article">
-              <view v-if="isComponentDoc" class="doc-breadcrumb">
-                <view class="doc-breadcrumb-link" hover-class="doc-breadcrumb-hover" @click="goComponents">
-                  <text class="doc-breadcrumb-arrow">‹</text>
-                  <text class="doc-breadcrumb-text">{{ t('demo.detail.back') }}{{ t('demo.type.component') }}</text>
-                </view>
-                <text class="doc-breadcrumb-sep">/</text>
-                <text class="doc-breadcrumb-current">{{ categoryLabel }}</text>
+              <view v-if="isComponentDoc" class="doc-breadcrumb-wrap">
+                <doc-breadcrumb type="component" :current="categoryLabel" @back="goComponents" />
               </view>
 
               <text v-if="!isComponentDoc" class="doc-eyebrow">{{ categoryLabel }}</text>
@@ -64,6 +60,8 @@
                 :hide-demo="hideInlineDemo"
                 @demo="openDemo"
                 @link="openLink"
+                @anchor="copyAnchor"
+                @image="previewImage"
               />
 
               <view v-if="prevDoc || nextDoc" class="doc-pager">
@@ -90,7 +88,7 @@
       <template #aside>
         <demo-preview v-if="previewSrc" :src="previewSrc" />
         <scroll-view v-else-if="doc" class="doc-toc-side" direction="vertical">
-          <doc-toc :items="doc.toc" @jump="jumpTo" />
+          <uvx-markdown-toc :items="doc.toc" :active="activeTocId" :title="t('docs.toc.title')" @select="jumpTo" />
         </scroll-view>
       </template>
     </split-layout>
@@ -159,8 +157,8 @@
   import { DOCS as DOCS_HANT } from './data/zhHant.js';
   import { DOCS as DOCS_EN } from './data/en.js';
   import DocContent from './components/doc-content.uvue';
+  import DocBreadcrumb from './components/doc-breadcrumb.uvue';
   import DocSidebar from './components/doc-sidebar.uvue';
-  import DocToc from './components/doc-toc.uvue';
   import DemoPreview from '../showcase/components/demo-preview.uvue';
   import SplitLayout from '../showcase/components/split-layout.uvue';
 
@@ -172,6 +170,7 @@
   const slug = ref('');
   const mobileMenuOpen = ref(false);
   const scrollTarget = ref('');
+  const activeTocId = ref('');
 
   // 移动端悬浮球：单球菜单、拖拽吸边、闲置自动隐藏
   const FAB_SIZE = 54;
@@ -501,6 +500,10 @@
 
   onLoad((options) => {
     slug.value = options && options.slug ? options.slug : defaultSlug();
+    if (options && options.anchor) {
+      const anchor = options.anchor;
+      setTimeout(() => jumpTo(anchor), 400);
+    }
   });
 
   function defaultSlug() {
@@ -585,10 +588,67 @@
   }
 
   function jumpTo(id) {
+    if (!id) return;
+    activeTocId.value = id;
     scrollTarget.value = '';
     setTimeout(() => {
       scrollTarget.value = id;
     }, 60);
+  }
+
+  let tocTick = 0;
+  function onDocScroll() {
+    // #ifdef H5
+    const now = Date.now();
+    if (now - tocTick < 100) return;
+    tocTick = now;
+    try {
+      const nodes = document.querySelectorAll('.doc-scroll .doc-heading-wrap');
+      let current = '';
+      for (const node of nodes) {
+        if (node.getBoundingClientRect().top <= 140) current = node.id;
+        else break;
+      }
+      if (current && current !== activeTocId.value) activeTocId.value = current;
+    } catch (e) {}
+    // #endif
+  }
+
+  watch(doc, () => {
+    activeTocId.value = '';
+    // #ifdef H5
+    setTimeout(onDocScroll, 300);
+    // #endif
+  });
+
+  function copyAnchor(id) {
+    if (!id) return;
+    jumpTo(id);
+    let link = `/pages-template/docs/detail?slug=${slug.value}&anchor=${id}`;
+    // #ifdef H5
+    link = `${appBaseUrl()}${appRouteUrl(link)}`;
+    // #endif
+    uni.setClipboardData({
+      data: link,
+      success: () => {
+        uni.showToast({ title: t('action.copied'), icon: 'none' });
+      },
+    });
+  }
+
+  function previewImage(src) {
+    if (!src) return;
+    const url = src.startsWith('http') ? src : src.startsWith('/') ? src : `/${src}`;
+    // #ifdef H5
+    try {
+      uni.previewImage({ urls: [url], current: url });
+      return;
+    } catch (e) {}
+    window.open(`${appBaseUrl()}${url}`, '_blank');
+    // #endif
+    // #ifndef H5
+    uni.previewImage({ urls: [url], current: url });
+    // #endif
   }
 
   function openDemo(src) {
@@ -695,61 +755,8 @@
     box-sizing: border-box;
   }
 
-  .doc-breadcrumb {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
+  .doc-breadcrumb-wrap {
     margin-bottom: 18px;
-  }
-
-  .doc-breadcrumb-link {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 5px 12px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-border);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-soft);
-    cursor: pointer;
-  }
-
-  .doc-breadcrumb-hover {
-    border-color: var(--color-accent);
-    opacity: 0.82;
-  }
-
-  .doc-breadcrumb-arrow {
-    margin-right: 6px;
-    font-size: 18px;
-    line-height: 22px;
-    color: var(--color-ink);
-  }
-
-  .doc-breadcrumb-text {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: bold;
-    letter-spacing: 1px;
-    color: var(--color-ink);
-  }
-
-  .doc-breadcrumb-sep {
-    margin: 0 10px;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--color-muted);
-  }
-
-  .doc-breadcrumb-current {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    line-height: 20px;
-    letter-spacing: 1px;
-    color: var(--color-muted-strong);
   }
 
   .doc-fab {

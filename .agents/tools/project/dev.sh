@@ -97,7 +97,7 @@ case "$CMD" in
     ;;
   start)
     if url="$(find_preview)"; then
-      echo "PREVIEW: RUNNING $url（不重复启动）"
+      echo "PREVIEW: RUNNING ${url}（不重复启动）"
       exit 0
     fi
     if [ ! -x "$CLI" ]; then

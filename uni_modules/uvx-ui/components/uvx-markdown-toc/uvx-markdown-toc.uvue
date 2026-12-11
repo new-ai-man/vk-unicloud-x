@@ -1,0 +1,123 @@
+<template>
+  <view v-if="items.length" class="uvx-md-toc">
+    <view class="uvx-md-toc-head" :class="collapsible ? 'uvx-md-toc-head-clickable' : ''" @click="toggle">
+      <text class="uvx-md-toc-title">{{ resolvedTitle }}</text>
+      <text v-if="collapsible" class="uvx-md-toc-toggle">{{ open ? t('收起') : t('展开') }}</text>
+    </view>
+    <view v-if="!collapsible || open">
+      <view
+        v-for="item in items"
+        :key="item.id"
+        class="uvx-md-toc-item"
+        :class="{ 'uvx-md-toc-item-sub': item.level >= 3, 'uvx-md-toc-item-active': item.id === active }"
+        hover-class="uvx-md-toc-item-hover"
+        @click="select(item.id)"
+      >
+        <text class="uvx-md-toc-text">{{ item.text }}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { t } from '../../core/i18n';
+
+  defineOptions({
+    name: 'uvx-markdown-toc',
+  });
+
+  const props = defineProps({
+    items: { type: Array, default() { return []; } },
+    active: { type: String, default: '' },
+    title: { type: String, default: '' },
+    // 是否显示展开/收起。
+    collapsible: { type: Boolean, default: false },
+    // 折叠模式下默认收起。
+    defaultCollapsed: { type: Boolean, default: false },
+  });
+
+  const emit = defineEmits(['select']);
+  const open = ref(!props.defaultCollapsed);
+
+  // 未传 title 时跟随组件库语言包，页面可传入已翻译标题覆盖。
+  const resolvedTitle = computed(() => props.title || t('本页目录'));
+
+  function toggle() {
+    if (!props.collapsible) return;
+    open.value = !open.value;
+  }
+
+  function select(id) {
+    if (!id) return;
+    emit('select', id);
+  }
+</script>
+
+<style>
+  .uvx-md-toc {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--uvx-border);
+    border-radius: 8px;
+    background-color: var(--uvx-page);
+  }
+
+  .uvx-md-toc-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .uvx-md-toc-head-clickable {
+    cursor: pointer;
+  }
+
+  .uvx-md-toc-title {
+    font-size: 13px;
+    line-height: 19px;
+    font-weight: bold;
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-toc-toggle {
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--uvx-primary);
+  }
+
+  .uvx-md-toc-item {
+    padding: 6px 0;
+    cursor: pointer;
+  }
+
+  .uvx-md-toc-item-sub {
+    padding: 5px 0 5px 14px;
+  }
+
+  .uvx-md-toc-item-hover {
+    opacity: 0.62;
+  }
+
+  .uvx-md-toc-text {
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--uvx-text-content);
+  }
+
+  .uvx-md-toc-item-sub .uvx-md-toc-text {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--uvx-text-tips);
+  }
+
+  .uvx-md-toc-item-active .uvx-md-toc-text {
+    font-weight: bold;
+    color: var(--uvx-primary);
+  }
+</style>

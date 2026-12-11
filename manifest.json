@@ -19,6 +19,14 @@
 			"minified": true,
 			"postcss": true
 		},
+		"packOptions": {
+			"ignore": [
+				{
+					"type": "folder",
+					"value": "static/markdown"
+				}
+			]
+		},
 		"usingComponents": true,
 		"uniStatistics": {
 			"enable": false

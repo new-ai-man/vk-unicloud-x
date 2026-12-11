@@ -1,0 +1,107 @@
+<template>
+  <view class="doc-breadcrumb" :class="'doc-breadcrumb-' + size">
+    <view class="doc-breadcrumb-link" hover-class="doc-breadcrumb-hover" @click="onBack">
+      <text class="doc-breadcrumb-arrow">‹</text>
+      <text class="doc-breadcrumb-text">{{ t('demo.detail.back') }}{{ t('demo.type.' + type) }}</text>
+    </view>
+    <text class="doc-breadcrumb-sep">/</text>
+    <text class="doc-breadcrumb-current">{{ current }}</text>
+  </view>
+</template>
+
+<script setup>
+  import { useI18n } from 'vue-i18n';
+
+  defineOptions({
+    name: 'doc-breadcrumb',
+  });
+
+  defineProps({
+    // component / block / template，用于拼出「返回组件 / 返回模块 / 返回页面」。
+    type: {
+      type: String,
+      default: 'component',
+    },
+    current: {
+      type: String,
+      default: '',
+    },
+    // sm：文档正文（14px）；md：演示详情（16px）。
+    size: {
+      type: String,
+      default: 'sm',
+    },
+  });
+
+  const emit = defineEmits(['back']);
+  const { t } = useI18n();
+
+  function onBack() {
+    emit('back');
+  }
+</script>
+
+<style>
+  .doc-breadcrumb {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .doc-breadcrumb-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-soft);
+    cursor: pointer;
+  }
+
+  .doc-breadcrumb-hover {
+    border-color: var(--color-accent);
+    opacity: 0.82;
+  }
+
+  .doc-breadcrumb-arrow {
+    margin-right: 6px;
+    font-size: 18px;
+    line-height: 22px;
+    color: var(--color-ink);
+  }
+
+  .doc-breadcrumb-text {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: var(--color-ink);
+  }
+
+  .doc-breadcrumb-sep {
+    margin: 0 10px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-muted);
+  }
+
+  .doc-breadcrumb-current {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 1px;
+    color: var(--color-muted-strong);
+  }
+
+  .doc-breadcrumb-md .doc-breadcrumb-text,
+  .doc-breadcrumb-md .doc-breadcrumb-sep,
+  .doc-breadcrumb-md .doc-breadcrumb-current {
+    font-size: 16px;
+    line-height: 22px;
+  }
+</style>

@@ -283,6 +283,13 @@
           }
         },
         {
+          "path": "other/markdown/markdown",
+          "style": {
+            "navigationBarTitleText": "Markdown 渲染",
+            "navigationStyle": "default"
+          }
+        },
+        {
           "path": "feedback/modal/modal",
           "style": {
             "navigationBarTitleText": "Modal 模态框",
@@ -687,12 +694,6 @@
           "path": "detail",
           "style": {
             "navigationBarTitleText": "文档详情"
-          }
-        },
-        {
-          "path": "components",
-          "style": {
-            "navigationBarTitleText": "组件库"
           }
         },
         {

@@ -120,6 +120,7 @@ bash .agents/tools/project/create.sh ../my-app --design warm-service
 | 边框、分割线 | `--color-border` / `--color-divider` |
 | 强调色、强调色上的文字 | `--color-accent` / `--color-on-accent` |
 | 危险状态 | `--color-danger` |
+| 代码语法 | `--color-code-keyword` / `--color-code-string` / `--color-code-number` / `--color-code-comment` / `--color-code-function` / `--color-code-type` / `--color-code-tag` / `--color-code-attr` / `--color-code-meta` / `--color-code-punct` |
 
 规则：
 

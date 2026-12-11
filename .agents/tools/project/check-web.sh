@@ -42,7 +42,7 @@ import re
 from pathlib import Path
 
 root = Path('.')
-skip_parts = {'uni_modules', 'docs', 'node_modules', 'unpackage', '.agents', '.tmp', '.git'}
+skip_parts = {'uni_modules', 'docs', 'node_modules', 'unpackage', '.agents', '.tmp', '.git', 'vendor'}
 files = []
 for pattern in ('**/*.uvue', '**/*.vue', '**/*.ts', '**/*.uts', '**/*.js'):
     for path in root.glob(pattern):

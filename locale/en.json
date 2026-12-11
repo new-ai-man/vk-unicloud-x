@@ -93,6 +93,8 @@
   "docs.demo.title": "Live example",
   "docs.demo.desc": "Open the full example page to see this component in action.",
   "docs.demo.open": "Open example",
+  "docs.code.expand": "Expand all ({count} lines)",
+  "docs.code.collapse": "Collapse",
   "docs.back": "Back to docs",
   "components.title": "Components",
   "components.lede": "{count} uvx-ui components. Read the docs or open a live example.",

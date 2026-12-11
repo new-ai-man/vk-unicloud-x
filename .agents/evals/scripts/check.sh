@@ -72,6 +72,14 @@ else
   fail '密钥扫描'
 fi
 
+echo '== Markdown 解析器 =='
+if node "$ROOT/.agents/evals/scripts/check-markdown.mjs" >/tmp/vk-markdown-check.log 2>&1; then
+  pass 'Markdown 解析器'
+else
+  fail 'Markdown 解析器'
+  tail -30 /tmp/vk-markdown-check.log >&2 || true
+fi
+
 if [ "$DEMO_PRESENT" = 1 ]; then
   echo '== 场景 01 页面 =='
   check_file pages-template/components/index.uvue
@@ -82,7 +90,6 @@ if [ "$DEMO_PRESENT" = 1 ]; then
   check_file static/showcase/blocks/request-form.jpg
   check_file static/showcase/templates/login.jpg
   check_file pages-template/docs/detail.uvue
-  check_file pages-template/docs/components.uvue
   check_file pages-template/docs/search.uvue
   check_contains pages-template/docs/detail.uvue 'doc-toc-side' '固定右侧大纲'
   check_contains pages-template/docs/detail.uvue 'defaultSlug' '文档默认首篇'
@@ -108,10 +115,32 @@ PY
   check_contains docs/README.md 'SITE_ORIGIN' 'SEO 域名配置'
   check_file common/docs/catalog.js
   check_file pages-template/docs/components/doc-content.uvue
+  check_file pages-template/docs/components/doc-code-block.uvue
+  check_contains pages-template/docs/components/doc-code-block.uvue 'doc-token-' '代码块语法高亮'
+  check_contains pages-template/docs/components/doc-code-block.uvue 'white-space: pre-wrap' '代码自动换行'
+  check_contains pages-template/docs/components/doc-code-block.uvue 'doc-code-token' '代码缩进保留'
+  check_contains pages-template/docs/components/doc-code-block.uvue 'maxHeight' '代码最大高度'
+  check_contains pages-template/docs/components/doc-code-block.uvue 'doc-code-footer' '长代码折叠'
+  check_file pages-template/docs/components/doc-table-block.uvue
+  check_contains pages-template/docs/components/doc-table-block.uvue 'doc-table' '表格块'
+  check_file pages-template/docs/components/doc-breadcrumb.uvue
+  check_contains pages-template/docs/components/doc-breadcrumb.uvue 'doc-breadcrumb-md' '面包屑尺寸'
+  check_file pages-template/docs/components/doc-span.js
+  check_contains pages-template/docs/components/doc-span.js 'spanClass' '行内 span 样式映射'
+  check_file uni_modules/uvx-ui/components/uvx-markdown/uvx-markdown.uvue
+  check_file uni_modules/uvx-ui/components/uvx-markdown/lib/markdown-parser.js
+  check_file uni_modules/uvx-ui/components/uvx-markdown-toc/uvx-markdown-toc.uvue
+  check_contains uni_modules/uvx-ui/components/uvx-markdown/uvx-markdown.uvue 'streaming' 'Markdown 流式解析'
+  check_contains uni_modules/uvx-ui/components/uvx-markdown/uvx-markdown.uvue 'scrollToAnchor' 'Markdown 锚点跳转'
+  check_contains pages-template/docs/components/doc-content.uvue 'doc-anchor' '标题锚点'
+  check_contains pages-template/docs/components/doc-content.uvue 'doc-task-box' '任务列表'
+  check_contains pages-template/docs/components/doc-content.uvue 'block.k' '文档块稳定 key'
+  check_contains .agents/tools/docs/build-docs.mjs 'highlight.js' '构建期代码高亮'
   check_file pages-template/docs/components/doc-sidebar.uvue
   check_contains pages-template/docs/components/doc-sidebar.uvue 'uvx-sticky' '分类标题吸顶'
   check_contains pages-template/docs/components/doc-sidebar.uvue 'doc-side-sticky-head' '吸顶标题样式'
-  check_file pages-template/docs/components/doc-toc.uvue
+  check_contains pages-template/docs/detail.uvue 'uvx-markdown-toc' '文档大纲复用 uvx-markdown-toc'
+  check_contains uni_modules/uvx-ui/components/uvx-markdown-toc/uvx-markdown-toc.uvue 'uvx-md-toc-item-active' 'TOC 当前项高亮'
   check_file pages-template/blocks/request/request.uvue
   check_file pages-template/showcase/examples/pinia/pinia.uvue
   check_file pages-template/showcase/examples/pinia/sync.uvue
@@ -173,7 +202,6 @@ PY
   for file in \
     pages/index/index.uvue \
     pages-template/docs/detail.uvue \
-    pages-template/docs/components.uvue \
     pages-template/docs/search.uvue \
     pages-template/showcase/components/demo-index-page.uvue \
     pages-template/showcase/components/demo-detail-page.uvue \
@@ -263,7 +291,7 @@ expected = {
     'pages-template/blocks': {'index', 'detail', 'request/request', 'feedback/feedback', 'star-rating/star-rating', 'design-system/design'},
     'pages-template/templates': {'index', 'detail', 'auth/index/index', 'auth/register/register', 'auth/forget/forget', 'account/closeAccount', 'system/404'},
     'pages-template/showcase': {'examples/pinia/pinia', 'examples/pinia/sync'},
-    'pages-template/docs': {'detail', 'components', 'search'},
+    'pages-template/docs': {'detail', 'search'},
 }
 roots = {p.get('root'): {x.get('path') for x in p.get('pages', [])} for p in pages.get('subPackages', [])}
 for root, paths in expected.items():

@@ -1,0 +1,200 @@
+<template>
+  <view class="uvx-md-mermaid">
+    <!-- #ifdef H5 -->
+    <view :id="hostId" class="uvx-md-mermaid-host"></view>
+    <!-- #endif -->
+    <!-- #ifdef APP -->
+    <web-view
+      v-if="!failed"
+      class="uvx-md-mermaid-webview"
+      :src="webviewSrc"
+      :style="webviewStyle"
+      :vertical-scroll-bar-access="false"
+      @error="onWebviewError"
+      @contentheightchange="onContentHeightChange"
+      @message="onWebviewMessage"
+    />
+    <view v-else class="uvx-md-mermaid-fallback">
+      <text class="uvx-md-fallback-tip">{{ webviewErrorTip }}</text>
+      <md-code-block :code="code" lang="mermaid" :copyable="false" :max-height="0" />
+    </view>
+    <!-- #endif -->
+    <!-- #ifndef H5 -->
+    <!-- #ifndef APP -->
+    <view class="uvx-md-mermaid-fallback">
+      <text class="uvx-md-fallback-tip">{{ fallbackTip }}</text>
+      <md-code-block :code="code" lang="mermaid" :copyable="false" :max-height="0" />
+    </view>
+    <!-- #endif -->
+    <!-- #endif -->
+  </view>
+</template>
+
+<script setup>
+  import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+  import { t } from '../../../core/i18n';
+  import MdCodeBlock from './md-code-block.uvue';
+
+  defineOptions({
+    name: 'md-mermaid-block',
+  });
+
+  const props = defineProps({
+    code: { type: String, default: '' },
+  });
+
+  const hostId = 'uvx-md-mermaid-host-' + Math.floor(Math.random() * 100000000);
+  const failed = ref(false);
+  const fallbackTip = computed(() => t('当前平台暂不支持 Mermaid 图形渲染，以下为图表源码'));
+  const webviewErrorTip = computed(() => t('Mermaid 渲染页加载失败，以下为图表源码'));
+
+  const appHeight = ref(0);
+
+  const webviewStyle = computed(() => {
+    const lines = String(props.code || '').split('\n').length;
+    const estimated = Math.max(240, Math.min(520, 120 + lines * 24));
+    const height = appHeight.value > 0 ? appHeight.value : estimated;
+    return { width: '100%', height: Math.min(1600, Math.max(80, height)) + 'px' };
+  });
+
+  function onContentHeightChange(event) {
+    const height = event.detail.height;
+    if (height > 0) {
+      appHeight.value = Math.ceil(height);
+      failed.value = false;
+    }
+  }
+
+  const webviewSrc = computed(() => {
+    return '/static/markdown/mermaid.html#code=' + encodeURIComponent(String(props.code || '')) + '&platform=app';
+  });
+
+  function onWebviewError() {
+    failed.value = true;
+  }
+
+  // #ifdef APP
+  function onWebviewMessage(event) {
+    const list = event.detail.data;
+    if (list == null || list.length === 0) return;
+    const message = list[list.length - 1];
+    if (message['type'] != 'uvx-md-save-image') return;
+    saveImageToAlbum(message['dataUrl'] as string);
+  }
+
+  function saveImageToAlbum(dataUrl: string) {
+    const index = dataUrl.indexOf(',');
+    if (index < 0) return;
+    const base64 = dataUrl.substring(index + 1);
+    const filePath = uni.env.USER_DATA_PATH + '/uvx-md-' + Date.now() + '.png';
+    uni.getFileSystemManager().writeFile({
+      filePath,
+      data: uni.base64ToArrayBuffer(base64),
+      success: () => {
+        uni.saveImageToPhotosAlbum({
+          filePath,
+          success: () => uni.showToast({ title: '已保存到相册', icon: 'none' }),
+          fail: () => uni.showToast({ title: '保存失败，请检查相册权限', icon: 'none' }),
+        });
+      },
+      fail: () => uni.showToast({ title: '图片写入失败', icon: 'none' }),
+    });
+  }
+  // #endif
+
+  // #ifdef H5
+  let frame: HTMLIFrameElement | null = null;
+
+  function buildFrameSrc() {
+    let base = '/static/markdown/mermaid.html';
+    try {
+      base = new URL('static/markdown/mermaid.html', document.baseURI).href;
+    } catch (e) {}
+    return base + '#code=' + encodeURIComponent(String(props.code || '')) + '&platform=web';
+  }
+
+  function onWindowMessage(event: MessageEvent) {
+    if (frame == null || event.source !== frame.contentWindow) return;
+    const data: any = event.data;
+    if (data == null || data.type !== 'uvx-md-mermaid-height') return;
+    const next = Math.ceil(Number(data.height));
+    if (!next || next <= 0) return;
+    frame.style.height = Math.min(1600, Math.max(80, next)) + 'px';
+  }
+
+  function mountFrame() {
+    try {
+      const host = document.getElementById(hostId);
+      if (host == null) return;
+      if (frame == null) {
+        frame = document.createElement('iframe');
+        frame.setAttribute('scrolling', 'no');
+        frame.style.width = '100%';
+        frame.style.border = '0';
+        frame.style.display = 'block';
+        frame.style.height = '0px';
+        frame.style.backgroundColor = 'transparent';
+        host.appendChild(frame);
+        window.addEventListener('message', onWindowMessage);
+      }
+      frame.src = buildFrameSrc();
+    } catch (e) {}
+  }
+
+  onMounted(() => {
+    mountFrame();
+  });
+
+  watch(
+    () => props.code,
+    () => {
+      if (frame != null) frame.src = buildFrameSrc();
+    },
+  );
+
+  onUnmounted(() => {
+    try {
+      window.removeEventListener('message', onWindowMessage);
+      if (frame != null) {
+        if (frame.parentNode != null) frame.parentNode.removeChild(frame);
+        frame = null;
+      }
+    } catch (e) {}
+  });
+  // #endif
+</script>
+
+<style>
+  .uvx-md-mermaid {
+    width: 100%;
+    margin: 12px 0;
+    padding: 8px 0;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--uvx-border);
+    border-radius: 8px;
+    background-color: var(--uvx-container);
+  }
+
+  .uvx-md-mermaid-host {
+    width: 100%;
+    min-height: 80px;
+  }
+
+  .uvx-md-mermaid-webview {
+    width: 100%;
+    background-color: transparent;
+  }
+
+  .uvx-md-mermaid-fallback {
+    width: 100%;
+  }
+
+  .uvx-md-fallback-tip {
+    display: block;
+    padding: 0 12px 6px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--uvx-text-tips);
+  }
+</style>

@@ -1,0 +1,128 @@
+<template>
+  <scroll-view class="doc-table-scroll" direction="horizontal">
+    <view class="doc-table" :style="tableStyle">
+      <view v-if="head.length" class="doc-tr doc-thead">
+        <view v-for="(cell, ci) in head[0]" :key="ci" class="doc-th" :class="ci === 0 ? 'doc-cell-key' : ''">
+          <text class="doc-cell-text" :class="cellAlign(ci)">
+            <text v-for="(span, si) in cell" :key="si" :class="spanClass(span)">{{ span.text }}</text>
+          </text>
+        </view>
+      </view>
+      <view v-for="(row, ri) in rows" :key="ri" class="doc-tr">
+        <view v-for="(cell, ci) in row" :key="ci" class="doc-td" :class="ci === 0 ? 'doc-cell-key' : ''">
+          <text class="doc-cell-text" :class="cellAlign(ci)">
+            <text v-for="(span, si) in cell" :key="si" :class="spanClass(span)">{{ span.text }}</text>
+          </text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</template>
+
+<script setup>
+  import { computed } from 'vue';
+  import { spanClass } from './doc-span.js';
+
+  defineOptions({
+    name: 'doc-table-block',
+  });
+
+  const props = defineProps({
+    head: {
+      type: Array,
+      default() {
+        return [];
+      },
+    },
+    rows: {
+      type: Array,
+      default() {
+        return [];
+      },
+    },
+    aligns: {
+      type: Array,
+      default() {
+        return [];
+      },
+    },
+  });
+
+  const tableStyle = computed(() => {
+    const firstRow = props.head.length ? props.head[0] : props.rows.length ? props.rows[0] : [];
+    return {
+      width: Math.max(firstRow.length, 1) * 110 + 'px',
+      minWidth: '100%',
+    };
+  });
+
+  function cellAlign(index) {
+    const align = props.aligns[index];
+    if (align === 'center') return 'doc-cell-center';
+    if (align === 'right') return 'doc-cell-right';
+    return '';
+  }
+</script>
+
+<style>
+  .doc-table-scroll {
+    width: 100%;
+    margin: 16px 0;
+  }
+
+  .doc-table {
+    display: flex;
+    flex-direction: column;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .doc-tr {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .doc-thead {
+    background-color: var(--color-soft);
+  }
+
+  .doc-th,
+  .doc-td {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: var(--color-border);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--color-border);
+  }
+
+  .doc-cell-key {
+    flex: 1.8;
+  }
+
+  .doc-thead .doc-cell-text {
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .doc-cell-text {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--color-muted-strong);
+  }
+
+  .doc-cell-center {
+    text-align: center;
+  }
+
+  .doc-cell-right {
+    text-align: right;
+  }
+</style>

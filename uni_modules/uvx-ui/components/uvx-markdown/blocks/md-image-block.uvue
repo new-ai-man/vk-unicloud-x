@@ -1,0 +1,156 @@
+<template>
+  <view class="uvx-md-image-wrap">
+    <image class="uvx-md-image" :src="src" mode="widthFix" @click="onPreview" @longpress="openActions" />
+    <view class="uvx-md-image-tools" hover-class="uvx-md-image-tools-hover" @click.stop="openActions">
+      <text class="uvx-md-image-tools-text">⋯</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { t } from '../../../core/i18n';
+
+  defineOptions({
+    name: 'md-image-block',
+  });
+
+  const props = defineProps({
+    src: { type: String, default: '' },
+  });
+
+  const emit = defineEmits(['image']);
+
+  function onPreview() {
+    if (props.src) emit('image', props.src);
+  }
+
+  function openActions() {
+    if (!props.src) return;
+    // #ifdef H5
+    uni.showActionSheet({
+      itemList: [t('预览图片'), t('保存图片'), t('复制图片'), t('复制链接')],
+      success: (res) => {
+        if (res.tapIndex === 0) onPreview();
+        else if (res.tapIndex === 1) saveImage();
+        else if (res.tapIndex === 2) copyImage();
+        else if (res.tapIndex === 3) copyLink();
+      },
+    });
+    // #endif
+    // #ifndef H5
+    uni.showActionSheet({
+      itemList: [t('预览图片'), t('保存图片'), t('复制链接')],
+      success: (res) => {
+        if (res.tapIndex === 0) onPreview();
+        else if (res.tapIndex === 1) saveImage();
+        else if (res.tapIndex === 2) copyLink();
+      },
+    });
+    // #endif
+  }
+
+  function fileName() {
+    const value = String(props.src || '').split('?')[0];
+    const name = value.split('/').pop();
+    return name && name.indexOf('.') > -1 ? name : 'uvx-image.png';
+  }
+
+  function saveImage() {
+    // #ifdef H5
+    try {
+      fetch(props.src).then((response: Response) => response.blob()).then((blob: Blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName();
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        uni.showToast({ title: t('已开始下载'), icon: 'none' });
+      }).catch(() => {
+        window.open(props.src, '_blank');
+      });
+    } catch (e) {
+      uni.showToast({ title: t('保存失败'), icon: 'none' });
+    }
+    // #endif
+    // #ifndef H5
+    uni.getImageInfo({
+      src: props.src,
+      success: (info) => {
+        uni.saveImageToPhotosAlbum({
+          filePath: info.path,
+          success: () => uni.showToast({ title: t('已保存到相册'), icon: 'none' }),
+          fail: () => uni.showToast({ title: t('保存失败，请检查相册权限'), icon: 'none' }),
+        });
+      },
+      fail: () => uni.showToast({ title: t('图片获取失败'), icon: 'none' }),
+    });
+    // #endif
+  }
+
+  // #ifdef H5
+  function copyImage() {
+    fetch(props.src).then((response: Response) => response.blob()).then((blob: Blob) => {
+      if (!navigator.clipboard || !window.ClipboardItem) {
+        copyLink();
+        return;
+      }
+      navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(() => {
+        uni.showToast({ title: t('已复制图片'), icon: 'none' });
+      }).catch(() => {
+        copyLink();
+      });
+    }).catch(() => {
+      copyLink();
+    });
+  }
+  // #endif
+
+  function copyLink() {
+    uni.setClipboardData({
+      data: props.src,
+      success: () => uni.showToast({ title: t('链接已复制'), icon: 'none' }),
+    });
+  }
+</script>
+
+<style>
+  .uvx-md-image-wrap {
+    position: relative;
+    width: 100%;
+    margin: 12px 0;
+  }
+
+  .uvx-md-image {
+    width: 100%;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .uvx-md-image-tools {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    background-color: rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .uvx-md-image-tools-hover {
+    background-color: rgba(0, 0, 0, 0.55);
+  }
+
+  .uvx-md-image-tools-text {
+    color: #ffffff;
+    font-size: 15px;
+    line-height: 20px;
+  }
+</style>

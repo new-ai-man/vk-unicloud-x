@@ -1,0 +1,259 @@
+<template>
+  <view class="uvx-md-code">
+    <view class="uvx-md-code-head">
+      <text class="uvx-md-code-lang">{{ lang || 'text' }}</text>
+      <text v-if="copyable" class="uvx-md-code-copy" @click="copy">{{ t('复制') }}</text>
+    </view>
+    <view class="uvx-md-code-clip" :class="{ 'uvx-md-code-clip-collapsed': isLong && !expanded }" :style="clipStyle">
+      <scroll-view v-if="!wrap" class="uvx-md-code-hscroll" direction="horizontal">
+        <view class="uvx-md-code-body uvx-md-code-body-nowrap">
+          <text v-for="(line, li) in lines" :key="li" class="uvx-md-code-line"><text v-for="(token, ti) in line" :key="ti" class="uvx-md-code-token" :class="tokenClass(token.t)">{{ tokenText(token.text) }}</text></text>
+        </view>
+      </scroll-view>
+      <view v-else class="uvx-md-code-body">
+        <text v-for="(line, li) in lines" :key="li" class="uvx-md-code-line"><text v-for="(token, ti) in line" :key="ti" class="uvx-md-code-token" :class="tokenClass(token.t)">{{ tokenText(token.text) }}</text></text>
+      </view>
+    </view>
+    <view v-if="isLong" class="uvx-md-code-footer" hover-class="uvx-md-code-footer-hover" @click="toggle">
+      <text class="uvx-md-code-footer-text">{{ expanded ? t('收起') : t('展开全部') }}</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { t } from '../../../core/i18n';
+
+  defineOptions({
+    name: 'md-code-block',
+  });
+
+  const props = defineProps({
+    code: { type: String, default: '' },
+    lang: { type: String, default: '' },
+    tokens: { type: Array, default() { return []; } },
+    maxHeight: { type: Number, default: 400 },
+    copyable: { type: Boolean, default: true },
+    wrap: { type: Boolean, default: true },
+  });
+
+  const emit = defineEmits(['copy']);
+  const expanded = ref(false);
+
+  const lines = computed(() => {
+    if (props.tokens && props.tokens.length) return props.tokens;
+    const code = String(props.code || '').replace(/\n$/, '');
+    return (code ? code.split('\n') : ['']).map((line) => (line ? [{ text: line }] : [{ text: ' ' }]));
+  });
+
+  const maxLines = computed(() => Math.max(1, Math.floor((props.maxHeight - 28) / 21)));
+
+  const isLong = computed(() => {
+    if (props.maxHeight <= 0) return false;
+    let visualLines = 0;
+    for (const line of lines.value) {
+      let length = 0;
+      for (const token of line) length += String(token.text || '').length;
+      if (props.wrap) visualLines += Math.max(1, Math.ceil(length / 48));
+      else visualLines += 1;
+      if (visualLines > maxLines.value) return true;
+    }
+    return false;
+  });
+
+  const clipStyle = computed(() => {
+    if (!isLong.value || expanded.value) return {};
+    return { maxHeight: 28 + maxLines.value * 21 + 'px' };
+  });
+
+  function toggle() {
+    expanded.value = !expanded.value;
+  }
+
+  function tokenClass(type) {
+    return type ? `uvx-md-token-${type}` : '';
+  }
+
+  function tokenText(text) {
+    const value = String(text || '');
+    let out = '';
+    for (let i = 0; i < value.length; i += 1) {
+      const ch = value.charAt(i);
+      if (ch !== ' ') {
+        out += ch;
+        continue;
+      }
+      const prev = i > 0 ? value.charAt(i - 1) : '';
+      const next = i + 1 < value.length ? value.charAt(i + 1) : '';
+      out += i === 0 || i === value.length - 1 || prev === ' ' || next === ' ' ? '\u00A0' : ' ';
+    }
+    return out;
+  }
+
+  function copy() {
+    uni.setClipboardData({
+      data: String(props.code || ''),
+      success: () => {
+        uni.showToast({ title: t('复制成功'), icon: 'none' });
+        emit('copy', { lang: props.lang, code: props.code });
+      },
+    });
+  }
+</script>
+
+<style>
+  .uvx-md-code {
+    display: flex;
+    flex-direction: column;
+    margin: 12px 0;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--uvx-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--uvx-container);
+    --uvx-md-keyword: var(--uvx-primary);
+    --uvx-md-string: var(--uvx-success);
+    --uvx-md-number: var(--uvx-warning);
+    --uvx-md-comment: var(--uvx-text-tips);
+    --uvx-md-function: var(--uvx-primary);
+    --uvx-md-type: var(--uvx-info);
+    --uvx-md-tag: var(--uvx-error);
+    --uvx-md-attr: var(--uvx-warning);
+    --uvx-md-meta: var(--uvx-info);
+    --uvx-md-punct: var(--uvx-text-tips);
+  }
+
+  .uvx-md-code-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--uvx-border);
+    background-color: var(--uvx-hover);
+  }
+
+  .uvx-md-code-lang {
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--uvx-text-tips);
+  }
+
+  .uvx-md-code-copy {
+    font-size: 12px;
+    color: var(--uvx-primary);
+    cursor: pointer;
+  }
+
+  .uvx-md-code-clip {
+    width: 100%;
+  }
+
+  .uvx-md-code-clip-collapsed {
+    overflow: hidden;
+  }
+
+  .uvx-md-code-hscroll {
+    width: 100%;
+  }
+
+  .uvx-md-code-body {
+    width: 100%;
+    padding: 14px 16px;
+    box-sizing: border-box;
+  }
+
+  .uvx-md-code-body-nowrap {
+    width: auto;
+    min-width: 100%;
+  }
+
+  .uvx-md-code-line {
+    display: block;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 21px;
+    color: var(--uvx-text-main);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .uvx-md-code-body-nowrap .uvx-md-code-line {
+    white-space: pre;
+    word-break: normal;
+  }
+
+  .uvx-md-code-token {
+    white-space: pre-wrap;
+  }
+
+  .uvx-md-code-footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--uvx-border);
+    background-color: var(--uvx-hover);
+    cursor: pointer;
+  }
+
+  .uvx-md-code-footer-hover {
+    opacity: 0.72;
+  }
+
+  .uvx-md-code-footer-text {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--uvx-primary);
+  }
+
+  .uvx-md-token-keyword {
+    color: var(--uvx-md-keyword);
+    font-weight: bold;
+  }
+
+  .uvx-md-token-string {
+    color: var(--uvx-md-string);
+  }
+
+  .uvx-md-token-number,
+  .uvx-md-token-literal {
+    color: var(--uvx-md-number);
+  }
+
+  .uvx-md-token-comment {
+    color: var(--uvx-md-comment);
+    font-style: italic;
+  }
+
+  .uvx-md-token-function {
+    color: var(--uvx-md-function);
+    font-weight: bold;
+  }
+
+  .uvx-md-token-type {
+    color: var(--uvx-md-type);
+  }
+
+  .uvx-md-token-attr {
+    color: var(--uvx-md-attr);
+  }
+
+  .uvx-md-token-tag {
+    color: var(--uvx-md-tag);
+  }
+
+  .uvx-md-token-meta {
+    color: var(--uvx-md-meta);
+  }
+
+  .uvx-md-token-punct {
+    color: var(--uvx-md-punct);
+  }
+</style>

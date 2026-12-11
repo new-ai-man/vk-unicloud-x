@@ -1,0 +1,412 @@
+<template>
+  <scroll-view :id="scrollId" class="uvx-md-table-scroll" direction="horizontal">
+    <view class="uvx-md-table" :style="tableStyle">
+      <view v-if="head.length" class="uvx-md-tr uvx-md-thead">
+        <view v-for="(cell, ci) in head[0]" :key="ci" class="uvx-md-th" :class="cellClass(ci)" :style="cellStyle(ci)">
+          <text class="uvx-md-cell-text" :class="cellAlign(ci)">
+            <text v-for="(span, si) in cell" :key="si" :class="spanClass(span)" @click.stop="onSpan(span)">{{ spanText(span) }}</text>
+          </text>
+          <view
+            :id="resizerId(ci)"
+            class="uvx-md-col-resizer"
+            @touchstart.stop.prevent="onResizeTouchStart($event, ci)"
+            @touchmove.stop.prevent="onResizeTouchMove"
+            @touchend.stop="onResizeEnd"
+            @touchcancel.stop="onResizeEnd"
+          ></view>
+        </view>
+      </view>
+      <view v-for="(row, ri) in rows" :key="ri" class="uvx-md-tr">
+        <view v-for="(cell, ci) in row" :key="ci" class="uvx-md-td" :class="cellClass(ci)" :style="cellStyle(ci)">
+          <text class="uvx-md-cell-text" :class="cellAlign(ci)">
+            <text v-for="(span, si) in cell" :key="si" :class="spanClass(span)" @click.stop="onSpan(span)">{{ spanText(span) }}</text>
+          </text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</template>
+
+<script setup>
+  import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+
+  defineOptions({
+    name: 'md-table-block',
+  });
+
+  const props = defineProps({
+    head: { type: Array, default() { return []; } },
+    rows: { type: Array, default() { return []; } },
+    aligns: { type: Array, default() { return []; } },
+  });
+
+  const emit = defineEmits(['link', 'anchor']);
+
+  const instance = getCurrentInstance()!.proxy!;
+  const uid = 'uvx-md-table-' + Math.floor(Math.random() * 100000000);
+  const scrollId = uid + '-scroll';
+  const widths = ref<number[]>([]);
+  const viewportWidth = ref(0);
+  let filled = false;
+
+  const tableStyle = computed(() => {
+    let total = 0;
+    for (const width of widths.value) total += width;
+    return { width: (total > 0 ? total : 240) + 'px' };
+  });
+
+  function resizerId(index: number): string {
+    return uid + '-resizer-' + index;
+  }
+
+  function cellClass(index: number): string {
+    let classes = index === 0 ? ' uvx-md-cell-key' : '';
+    if (index === widths.value.length - 1) classes += ' uvx-md-cell-last';
+    return classes;
+  }
+
+  function cellStyle(index: number) {
+    const width = widths.value[index] || 96;
+    return {
+      width: width + 'px',
+      minWidth: width + 'px',
+      flexShrink: '0',
+    };
+  }
+
+  function cellAlign(index: number): string {
+    const align = props.aligns[index];
+    if (align === 'center') return 'uvx-md-cell-center';
+    if (align === 'right') return 'uvx-md-cell-right';
+    return '';
+  }
+
+  function spanClass(span) {
+    let classes = '';
+    if (span.bold) classes += ' uvx-md-strong';
+    if (span.italic) classes += ' uvx-md-em';
+    if (span.strike) classes += ' uvx-md-strike';
+    if (span.code) classes += ' uvx-md-inline-code';
+    if (span.href) classes += ' uvx-md-link';
+    if (span.math) classes += ' uvx-md-math-inline';
+    if (span.footnote) classes += ' uvx-md-footnote-ref';
+    return classes;
+  }
+
+  function spanText(span) {
+    if (span && span.footnote) return '[' + span.text + ']';
+    return span ? span.text : '';
+  }
+
+  function onSpan(span) {
+    if (!span) return;
+    if (span.footnote) {
+      emit('anchor', span.anchor);
+      return;
+    }
+    if (span.href) emit('link', span.href);
+  }
+
+  function cellText(cell) {
+    let text = '';
+    for (const span of cell || []) text += String(span.text || '');
+    return text;
+  }
+
+  function visualLength(text) {
+    let total = 0;
+    for (let i = 0; i < text.length; i += 1) {
+      total += text.charCodeAt(i) > 255 ? 2 : 1;
+    }
+    return total;
+  }
+
+  function computeWidths() {
+    const headerRow = props.head.length ? props.head[0] : [];
+    let columns = headerRow.length;
+    for (const row of props.rows) columns = Math.max(columns, row.length);
+    if (columns <= 0) {
+      widths.value = [];
+      return;
+    }
+    const next: number[] = [];
+    for (let ci = 0; ci < columns; ci += 1) {
+      let maxLength = 0;
+      if (headerRow[ci]) maxLength = visualLength(cellText(headerRow[ci]));
+      for (const row of props.rows) {
+        if (row[ci]) maxLength = Math.max(maxLength, visualLength(cellText(row[ci])));
+      }
+      const width = Math.min(240, Math.max(ci === 0 ? 88 : 72, 40 + maxLength * 7));
+      next.push(Math.round(width));
+    }
+    widths.value = next;
+    filled = false;
+  }
+
+  function applyFill() {
+    if (filled || viewportWidth.value <= 0 || widths.value.length === 0) return;
+    let total = 0;
+    for (const width of widths.value) total += width;
+    if (total < viewportWidth.value) {
+      const list = widths.value.slice();
+      list[list.length - 1] += viewportWidth.value - total;
+      widths.value = list;
+    }
+    filled = true;
+  }
+
+  function measureWidth() {
+    // #ifdef H5
+    try {
+      const element = document.getElementById(scrollId);
+      if (element != null) {
+        const width = element.getBoundingClientRect().width;
+        if (width > 0) {
+          viewportWidth.value = width;
+          applyFill();
+          return;
+        }
+      }
+    } catch (e) {}
+    // #endif
+    uni.createSelectorQuery()
+      .in(instance)
+      .select('#' + scrollId)
+      .boundingClientRect()
+      .exec((result) => {
+        if (result.length === 0 || result[0] == null) return;
+        const rect = result[0] as NodeInfo;
+        if (rect.width != null && rect.width > 0) {
+          viewportWidth.value = rect.width;
+          applyFill();
+        }
+      });
+  }
+
+  let resizeIndex = -1;
+  let resizeStartX = 0;
+  let resizeStartWidth = 0;
+
+  function beginResize(clientX: number, index: number) {
+    resizeIndex = index;
+    resizeStartX = clientX;
+    resizeStartWidth = widths.value[index] || 96;
+  }
+
+  function moveResize(clientX: number) {
+    if (resizeIndex < 0) return;
+    const next = Math.round(resizeStartWidth + clientX - resizeStartX);
+    const list = widths.value.slice();
+    list[resizeIndex] = Math.max(56, next);
+    widths.value = list;
+  }
+
+  function endResize() {
+    resizeIndex = -1;
+  }
+
+  function onResizeTouchStart(event: UniTouchEvent, index: number) {
+    if (event.touches.length > 0) beginResize(event.touches[0].clientX, index);
+  }
+
+  function onResizeTouchMove(event: UniTouchEvent) {
+    if (resizeIndex < 0) return;
+    if (event.touches.length > 0) moveResize(event.touches[0].clientX);
+  }
+
+  function onResizeEnd() {
+    endResize();
+  }
+
+  // #ifdef H5
+  function onDocumentMouseMove(event: MouseEvent) {
+    moveResize(event.clientX);
+  }
+
+  function onDocumentMouseUp() {
+    endResize();
+    document.removeEventListener('mousemove', onDocumentMouseMove);
+    document.removeEventListener('mouseup', onDocumentMouseUp);
+  }
+
+  function bindMouseResizers() {
+    for (let ci = 0; ci < widths.value.length; ci += 1) {
+      const element = document.getElementById(resizerId(ci));
+      if (element == null) continue;
+      if (element.dataset.uvxResizeBound === '1') continue;
+      element.dataset.uvxResizeBound = '1';
+      element.addEventListener('mousedown', (event: MouseEvent) => {
+        event.preventDefault();
+        beginResize(event.clientX, ci);
+        document.addEventListener('mousemove', onDocumentMouseMove);
+        document.addEventListener('mouseup', onDocumentMouseUp);
+      });
+    }
+  }
+
+  function injectScrollbarStyle() {
+    try {
+      if (document.getElementById('uvx-md-scrollbar-style')) return;
+      const style = document.createElement('style');
+      style.id = 'uvx-md-scrollbar-style';
+      style.textContent =
+        '.uvx-md-table-scroll .uni-scroll-view::-webkit-scrollbar{height:4px;width:4px}' +
+        '.uvx-md-table-scroll .uni-scroll-view::-webkit-scrollbar-track{background:transparent}' +
+        '.uvx-md-table-scroll .uni-scroll-view::-webkit-scrollbar-thumb{background:rgba(128,128,128,.32);border-radius:999px}' +
+        '.uvx-md-table-scroll .uni-scroll-view::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,.55)}' +
+        '.uvx-md-table-scroll .uni-scroll-view{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.35) transparent}';
+      document.head.appendChild(style);
+    } catch (e) {}
+  }
+  // #endif
+
+  watch(
+    [() => props.head, () => props.rows],
+    () => {
+      computeWidths();
+      nextTick(() => {
+        measureWidth();
+        // #ifdef H5
+        bindMouseResizers();
+        // #endif
+      });
+    },
+    { deep: true, immediate: true },
+  );
+
+  onMounted(() => {
+    nextTick(() => {
+      measureWidth();
+    });
+    // #ifdef H5
+    injectScrollbarStyle();
+    bindMouseResizers();
+    // #endif
+  });
+
+  onUnmounted(() => {
+    // #ifdef H5
+    document.removeEventListener('mousemove', onDocumentMouseMove);
+    document.removeEventListener('mouseup', onDocumentMouseUp);
+    // #endif
+  });
+</script>
+
+<style>
+  .uvx-md-table-scroll {
+    width: 100%;
+    margin: 12px 0;
+  }
+
+  .uvx-md-table {
+    display: flex;
+    flex-direction: column;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--uvx-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .uvx-md-tr {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .uvx-md-thead {
+    background-color: var(--uvx-container);
+  }
+
+  .uvx-md-th,
+  .uvx-md-td {
+    position: relative;
+    padding: 9px 12px;
+    box-sizing: border-box;
+    border-right-width: 1px;
+    border-right-style: solid;
+    border-right-color: var(--uvx-border);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--uvx-border);
+  }
+
+  .uvx-md-cell-last {
+    border-right-width: 0;
+  }
+
+  .uvx-md-thead .uvx-md-cell-text {
+    font-weight: bold;
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-cell-text {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--uvx-text-content);
+    word-break: break-word;
+  }
+
+  .uvx-md-strong {
+    font-weight: bold;
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-em {
+    font-style: italic;
+  }
+
+  .uvx-md-strike {
+    text-decoration: line-through;
+  }
+
+  .uvx-md-inline-code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background-color: var(--uvx-hover);
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-link {
+    color: var(--uvx-primary);
+    text-decoration: underline;
+  }
+
+  .uvx-md-math-inline {
+    color: var(--uvx-text-main);
+  }
+
+  .uvx-md-footnote-ref {
+    font-size: 11px;
+    line-height: 1;
+    vertical-align: super;
+    color: var(--uvx-primary);
+    cursor: pointer;
+  }
+
+  .uvx-md-cell-center {
+    text-align: center;
+  }
+
+  .uvx-md-cell-right {
+    text-align: right;
+  }
+
+  .uvx-md-col-resizer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    z-index: 3;
+    cursor: col-resize;
+  }
+
+  /* #ifdef WEB */
+  .uvx-md-col-resizer:hover {
+    background-color: var(--uvx-primary);
+    opacity: 0.12;
+  }
+  /* #endif */
+</style>

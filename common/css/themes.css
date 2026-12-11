@@ -263,3 +263,37 @@
   --uvx-error: #ff9b9b;
   --uvx-info: #a3a6ad;
 }
+
+/* 代码块语法配色：与品牌主题解耦，统一亮/暗两套，保证不同语言的 token 有稳定区分度 */
+.theme-ink,
+.theme-ocean,
+.theme-sand {
+  --color-code-keyword: #2563eb;
+  --color-code-string: #16a34a;
+  --color-code-number: #c2410c;
+  --color-code-comment: #6b7280;
+  --color-code-function: #0e7490;
+  --color-code-type: #a16207;
+  --color-code-tag: #b91c1c;
+  --color-code-attr: #a16207;
+  --color-code-meta: #0e7490;
+  --color-code-punct: #6b7280;
+}
+
+.theme-ink.mode-dark,
+.theme-ink .mode-dark,
+.theme-ocean.mode-dark,
+.theme-ocean .mode-dark,
+.theme-sand.mode-dark,
+.theme-sand .mode-dark {
+  --color-code-keyword: #61afef;
+  --color-code-string: #98c379;
+  --color-code-number: #d19a66;
+  --color-code-comment: #7f848e;
+  --color-code-function: #56b6c2;
+  --color-code-type: #e5c07b;
+  --color-code-tag: #e06c75;
+  --color-code-attr: #e5c07b;
+  --color-code-meta: #56b6c2;
+  --color-code-punct: #abb2bf;
+}

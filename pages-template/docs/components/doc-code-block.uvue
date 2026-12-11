@@ -1,0 +1,245 @@
+<template>
+  <view class="doc-code-block">
+    <view class="doc-code-head">
+      <text class="doc-code-lang">{{ lang || 'text' }}</text>
+      <text class="doc-code-copy" @click="copy">{{ t('action.copy') }}</text>
+    </view>
+    <view class="doc-code-clip" :class="{ 'doc-code-clip-collapsed': isLong && !expanded }" :style="clipStyle">
+      <view class="doc-code-body">
+        <text v-for="(line, li) in lines" :key="li" class="doc-code-line"><text v-for="(token, ti) in line" :key="ti" class="doc-code-token" :class="tokenClass(token.t)">{{ tokenText(token.text) }}</text></text>
+      </view>
+    </view>
+    <view v-if="isLong" class="doc-code-footer" hover-class="doc-code-footer-hover" @click="toggle">
+      <text class="doc-code-footer-text">{{ expanded ? t('docs.code.collapse') : t('docs.code.expand', { count: lines.length }) }}</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { useI18n } from 'vue-i18n';
+
+  defineOptions({
+    name: 'doc-code-block',
+  });
+
+  const props = defineProps({
+    code: {
+      type: String,
+      default: '',
+    },
+    lang: {
+      type: String,
+      default: '',
+    },
+    // 构建期已生成的高亮 token；缺失时退化为纯文本行。
+    tokens: {
+      type: Array,
+      default() {
+        return [];
+      },
+    },
+    // 折叠后的最大高度，单位 px；设为 0 表示不折叠。
+    maxHeight: {
+      type: Number,
+      default: 400,
+    },
+  });
+
+  const { t } = useI18n();
+  const expanded = ref(false);
+
+  const lines = computed(() => {
+    if (props.tokens && props.tokens.length) return props.tokens;
+    const code = String(props.code || '').replace(/\n$/, '');
+    return (code ? code.split('\n') : ['']).map((line) => (line ? [{ text: line }] : [{ text: ' ' }]));
+  });
+
+  // 按行数和保守的每行字符数估算高度，避免长代码块默认撑满整页。
+  const maxLines = computed(() => Math.max(1, Math.floor((props.maxHeight - 28) / 21)));
+
+  const isLong = computed(() => {
+    if (props.maxHeight <= 0) return false;
+    let visualLines = 0;
+    for (const line of lines.value) {
+      let length = 0;
+      for (const token of line) length += String(token.text || '').length;
+      visualLines += Math.max(1, Math.ceil(length / 48));
+      if (visualLines > maxLines.value) return true;
+    }
+    return false;
+  });
+
+  const clipStyle = computed(() => {
+    if (!isLong.value || expanded.value) return {};
+    // 高度对齐整行，避免折叠时把半行裁掉。
+    return { maxHeight: 28 + maxLines.value * 21 + 'px' };
+  });
+
+  function toggle() {
+    expanded.value = !expanded.value;
+  }
+
+  function tokenClass(type) {
+    return type ? `doc-token-${type}` : '';
+  }
+
+  // 各端 text 对空白的默认处理不一致：行首、行尾和连续空格换成不换行空格，
+  // 单个词间空格保留普通空格，长行仍可在词间折行。
+  function tokenText(text) {
+    const value = String(text || '');
+    let out = '';
+    for (let i = 0; i < value.length; i += 1) {
+      const ch = value.charAt(i);
+      if (ch !== ' ') {
+        out += ch;
+        continue;
+      }
+      const prev = i > 0 ? value.charAt(i - 1) : '';
+      const next = i + 1 < value.length ? value.charAt(i + 1) : '';
+      out += i === 0 || i === value.length - 1 || prev === ' ' || next === ' ' ? '\u00A0' : ' ';
+    }
+    return out;
+  }
+
+  function copy() {
+    uni.setClipboardData({
+      data: String(props.code || ''),
+      success: () => {
+        uni.showToast({ title: t('action.copied'), icon: 'none' });
+      },
+    });
+  }
+</script>
+
+<style>
+  .doc-code-block {
+    margin: 16px 0;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--color-soft);
+  }
+
+  .doc-code-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--color-border);
+    background-color: var(--color-subtle);
+  }
+
+  .doc-code-lang {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .doc-code-copy {
+    font-size: 12px;
+    color: var(--color-accent);
+    cursor: pointer;
+  }
+
+  .doc-code-clip {
+    width: 100%;
+  }
+
+  .doc-code-clip-collapsed {
+    overflow: hidden;
+  }
+
+  .doc-code-body {
+    width: 100%;
+    padding: 14px 16px;
+    box-sizing: border-box;
+  }
+
+  .doc-code-line {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 21px;
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* 嵌套 token 会重新套用 uni-text 默认的 pre-line，必须单独声明才能保住行首缩进 */
+  .doc-code-token {
+    white-space: pre-wrap;
+  }
+
+  .doc-code-footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--color-border);
+    background-color: var(--color-subtle);
+    cursor: pointer;
+  }
+
+  .doc-code-footer-hover {
+    background-color: var(--color-soft);
+  }
+
+  .doc-code-footer-text {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--color-accent);
+  }
+
+  .doc-token-keyword {
+    color: var(--color-code-keyword);
+    font-weight: bold;
+  }
+
+  .doc-token-string {
+    color: var(--color-code-string);
+  }
+
+  .doc-token-number,
+  .doc-token-literal {
+    color: var(--color-code-number);
+  }
+
+  .doc-token-comment {
+    color: var(--color-code-comment);
+    font-style: italic;
+  }
+
+  .doc-token-function {
+    color: var(--color-code-function);
+    font-weight: bold;
+  }
+
+  .doc-token-type {
+    color: var(--color-code-type);
+  }
+
+  .doc-token-attr {
+    color: var(--color-code-attr);
+  }
+
+  .doc-token-tag {
+    color: var(--color-code-tag);
+  }
+
+  .doc-token-meta {
+    color: var(--color-code-meta);
+  }
+
+  .doc-token-punct {
+    color: var(--color-code-punct);
+  }
+</style>

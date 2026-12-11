@@ -1,0 +1,374 @@
+<template>
+  <view class="uvx-markdown" :class="rootClass">
+    <md-content-node
+      :blocks="parsedBlocks"
+      :theme="theme"
+      :anchor="anchor"
+      :selectable="selectable"
+      :code-max-height="codeMaxHeight"
+      :copyable="copyable"
+      :wrap-code="wrapCode"
+      @link="onLink"
+      @image="onImage"
+      @anchor="onAnchor"
+      @code-copy="onCodeCopy"
+    />
+  </view>
+</template>
+
+<script setup>
+  import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+  import { collectToc, parseMarkdown } from './lib/markdown-parser.js';
+  import MdContentNode from './blocks/md-content-node.uvue';
+
+  defineOptions({
+    name: 'uvx-markdown',
+  });
+
+  const props = defineProps({
+    // 原始 markdown；与 blocks 二选一，blocks 优先。
+    content: { type: String, default: '' },
+    // 已解析的 Block JSON，适合文档站构建期复用。
+    blocks: { type: Array, default() { return []; } },
+    // 是否显示标题前的 # 锚点。
+    anchor: { type: Boolean, default: true },
+    // 是否允许长按选择文本。
+    selectable: { type: Boolean, default: false },
+    // 代码块折叠高度，0 表示不折叠。
+    codeMaxHeight: { type: Number, default: 400 },
+    // 代码块是否显示复制按钮。
+    copyable: { type: Boolean, default: true },
+    // 代码块是否自动换行；false 时横向滚动。
+    wrapCode: { type: Boolean, default: true },
+    // 图片点击是否自动调用 uni.previewImage。
+    previewImage: { type: Boolean, default: true },
+    // 流式内容：延迟合并解析，避免每个字符都全量解析。
+    streaming: { type: Boolean, default: false },
+    // 是否保留原始 HTML；默认关闭并按纯文本剥离标签。
+    allowHtml: { type: Boolean, default: false },
+    // 是否在解析阶段做代码高亮。
+    highlight: { type: Boolean, default: true },
+    // 内置主题：default / github / vue / ink，可通过 CSS 变量扩展自定义主题。
+    theme: { type: String, default: 'default' },
+    // 明暗模式：auto 跟随系统，light 浅色，dark 深色。
+    mode: { type: String, default: 'auto' },
+  });
+
+  const emit = defineEmits(['ready', 'link', 'image', 'anchor', 'code-copy']);
+
+  const parsedBlocks = ref([]);
+  const toc = ref([]);
+  let parseTimer = null;
+  const systemDark = ref(false);
+
+  const isDark = computed(() => {
+    if (props.mode === 'dark') return true;
+    if (props.mode === 'light') return false;
+    return systemDark.value;
+  });
+
+  const rootClass = computed(() => {
+    let classes = 'uvx-md-theme-' + String(props.theme || 'default');
+    if (isDark.value) classes += ' uvx-md-dark';
+    else if (props.mode === 'light') classes += ' uvx-md-light';
+    // 显式指定明暗时自带背景和留白，避免放在反色页面上出现白底白字。
+    if (props.mode === 'dark') classes += ' uvx-md-force-dark';
+    if (props.mode === 'light') classes += ' uvx-md-force-light';
+    return classes;
+  });
+
+  function detectSystemDark() {
+    // #ifdef H5
+    const dark = pageIsDark(document);
+    if (dark != null) {
+      systemDark.value = dark;
+      return;
+    }
+    // #endif
+    try {
+      const info: any = uni.getAppBaseInfo();
+      if (info != null && info.theme != null) {
+        systemDark.value = info.theme === 'dark';
+        return;
+      }
+    } catch (e) {}
+    try {
+      const info = uni.getSystemInfoSync();
+      if (info.theme != null) systemDark.value = info.theme === 'dark';
+    } catch (e) {}
+  }
+
+  // #ifdef H5
+  let mediaQuery: MediaQueryList | null = null;
+
+  function pageIsDark(doc: Document): boolean | null {
+    try {
+      if (doc.querySelector('.mode-dark, .uvx-dark, [data-theme="dark"]')) return true;
+      if (doc.querySelector('.mode-light, .uvx-light, [data-theme="light"]')) return false;
+    } catch (e) {}
+    return null;
+  }
+
+  function onMediaChange(event: MediaQueryListEvent) {
+    systemDark.value = event.matches;
+  }
+  // #endif
+
+  onMounted(() => {
+    detectSystemDark();
+    // #ifdef H5
+    try {
+      mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mediaQuery.addEventListener) mediaQuery.addEventListener('change', onMediaChange);
+      else if (mediaQuery.addListener) mediaQuery.addListener(onMediaChange);
+    } catch (e) {}
+    // #endif
+    // #ifdef APP
+    try {
+      uni.onOsThemeChange((event) => {
+        systemDark.value = event.osTheme === 'dark';
+      });
+    } catch (e) {}
+    // #endif
+    // #ifdef MP
+    try {
+      uni.onHostThemeChange((event) => {
+        systemDark.value = event.hostTheme === 'dark';
+      });
+    } catch (e) {}
+    // #endif
+  });
+
+  function parseNow() {
+    if (props.blocks && props.blocks.length) {
+      parsedBlocks.value = props.blocks;
+      toc.value = collectToc(props.blocks);
+    } else {
+      const result = parseMarkdown(props.content, {
+        allowHtml: props.allowHtml,
+        highlight: props.highlight,
+      });
+      parsedBlocks.value = result.blocks;
+      toc.value = result.toc;
+    }
+    emit('ready', { toc: toc.value });
+  }
+
+  function scheduleParse() {
+    if (props.streaming) {
+      // 合并这一批增量后统一解析；不要重置计时器，否则高频流式会一直推迟到结束才渲染。
+      if (parseTimer) return;
+      parseTimer = setTimeout(() => {
+        parseTimer = null;
+        parseNow();
+      }, 60);
+      return;
+    }
+    parseNow();
+  }
+
+  watch(
+    [() => props.content, () => props.blocks, () => props.allowHtml, () => props.highlight],
+    scheduleParse,
+    { immediate: true },
+  );
+
+  onUnmounted(() => {
+    if (parseTimer) {
+      clearTimeout(parseTimer);
+      parseTimer = null;
+    }
+    // #ifdef H5
+    if (mediaQuery != null) {
+      try {
+        if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', onMediaChange);
+        else if (mediaQuery.removeListener) mediaQuery.removeListener(onMediaChange);
+      } catch (e) {}
+      mediaQuery = null;
+    }
+    // #endif
+  });
+
+  function onLink(href) {
+    const value = String(href || '');
+    if (value.charAt(0) === '#') {
+      const id = value.slice(1);
+      scrollToAnchor(id);
+      emit('anchor', id);
+      return;
+    }
+    emit('link', value);
+  }
+
+  function onImage(src) {
+    if (!src) return;
+    if (props.previewImage) {
+      uni.previewImage({
+        urls: [src],
+        current: src,
+      });
+    }
+    emit('image', src);
+  }
+
+  function onAnchor(id) {
+    scrollToAnchor(id);
+    emit('anchor', id);
+  }
+
+  function onCodeCopy(payload) {
+    emit('code-copy', payload);
+  }
+
+  function getToc() {
+    return toc.value;
+  }
+
+  function scrollToAnchor(id) {
+    if (!id) return;
+    let key = null;
+    for (const item of toc.value) {
+      if (item.id === id) {
+        key = item.k;
+        break;
+      }
+    }
+    try {
+      if (key !== null && key !== undefined) {
+        uni.pageScrollTo({ selector: '.uvx-md-heading-' + key, duration: 300 });
+      } else {
+        uni.pageScrollTo({ selector: '#' + id, duration: 300 });
+      }
+    } catch (e) {}
+  }
+
+  defineExpose({
+    getToc,
+    scrollToAnchor,
+  });
+</script>
+
+<style>
+  .uvx-markdown {
+    width: 100%;
+    color: var(--uvx-text-content);
+  }
+
+  /* 强制浅色 / 深色时使用的兜底色板，主题类在后方覆盖。 */
+  .uvx-md-light {
+    --uvx-text-main: #1c1f23;
+    --uvx-text-content: #3a3f47;
+    --uvx-text-tips: #8a9099;
+    --uvx-border: #e6e8eb;
+    --uvx-container: #f7f8fa;
+    --uvx-hover: #f1f2f4;
+  }
+
+  .uvx-md-dark {
+    --uvx-text-main: #e6e8eb;
+    --uvx-text-content: #c9ccd1;
+    --uvx-text-tips: #8b9099;
+    --uvx-border: #2f333a;
+    --uvx-container: #1e2126;
+    --uvx-hover: #272b31;
+  }
+
+  .uvx-md-force-dark {
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #16181d;
+  }
+
+  .uvx-md-force-light {
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #ffffff;
+  }
+
+  /* GitHub 风格：蓝色链接、灰色代码底、直角感。 */
+  .uvx-md-theme-github {
+    --uvx-primary: #0969da;
+    --uvx-info: #0969da;
+    --uvx-success: #1a7f37;
+    --uvx-warning: #9a6700;
+    --uvx-error: #cf222e;
+    --uvx-text-main: #1f2328;
+    --uvx-text-content: #1f2328;
+    --uvx-text-tips: #59636e;
+    --uvx-border: #d0d7de;
+    --uvx-container: #f6f8fa;
+    --uvx-hover: #eaeef2;
+  }
+
+  .uvx-md-theme-github.uvx-md-dark {
+    --uvx-primary: #58a6ff;
+    --uvx-info: #58a6ff;
+    --uvx-success: #3fb950;
+    --uvx-warning: #d29922;
+    --uvx-error: #f85149;
+    --uvx-text-main: #e6edf3;
+    --uvx-text-content: #c9d1d9;
+    --uvx-text-tips: #8b949e;
+    --uvx-border: #30363d;
+    --uvx-container: #161b22;
+    --uvx-hover: #21262d;
+  }
+
+  /* Vue 风格：绿色强调色、柔和浅底。 */
+  .uvx-md-theme-vue {
+    --uvx-primary: #42b883;
+    --uvx-info: #42b883;
+    --uvx-success: #42b883;
+    --uvx-warning: #e6a23c;
+    --uvx-error: #f56c6c;
+    --uvx-text-main: #2c3e50;
+    --uvx-text-content: #34495e;
+    --uvx-text-tips: #7f8c8d;
+    --uvx-border: #e5e8ec;
+    --uvx-container: #f8faf9;
+    --uvx-hover: #eef7f3;
+  }
+
+  .uvx-md-theme-vue.uvx-md-dark {
+    --uvx-primary: #42d392;
+    --uvx-info: #42d392;
+    --uvx-success: #42d392;
+    --uvx-warning: #e6a23c;
+    --uvx-error: #f56c6c;
+    --uvx-text-main: #e5eaf3;
+    --uvx-text-content: #cfd8e3;
+    --uvx-text-tips: #8a95a3;
+    --uvx-border: #2f3540;
+    --uvx-container: #24272b;
+    --uvx-hover: #2c3036;
+  }
+
+  /* 墨韵：暖纸底、琥珀色强调、衬线标题。 */
+  .uvx-md-theme-ink {
+    --uvx-primary: #b45309;
+    --uvx-info: #b45309;
+    --uvx-success: #4d7c0f;
+    --uvx-warning: #b45309;
+    --uvx-error: #b91c1c;
+    --uvx-text-main: #1c1917;
+    --uvx-text-content: #292524;
+    --uvx-text-tips: #78716c;
+    --uvx-border: #e7e5e4;
+    --uvx-container: #faf7f2;
+    --uvx-hover: #f5f0e8;
+  }
+
+  .uvx-md-theme-ink.uvx-md-dark {
+    --uvx-primary: #f59e0b;
+    --uvx-info: #f59e0b;
+    --uvx-success: #84cc16;
+    --uvx-warning: #f59e0b;
+    --uvx-error: #ef4444;
+    --uvx-text-main: #fafaf9;
+    --uvx-text-content: #d6d3d1;
+    --uvx-text-tips: #a8a29e;
+    --uvx-border: #292524;
+    --uvx-container: #1c1917;
+    --uvx-hover: #292524;
+  }
+</style>

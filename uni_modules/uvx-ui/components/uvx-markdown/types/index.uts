@@ -1,0 +1,33 @@
+/** Markdown 组件属性 */
+export type Props = {
+   content?: string;
+   blocks?: Array<UTSJSONObject>;
+   anchor?: boolean;
+   selectable?: boolean;
+   codeMaxHeight?: number;
+   copyable?: boolean;
+   wrapCode?: boolean;
+   previewImage?: boolean;
+   streaming?: boolean;
+   allowHtml?: boolean;
+   highlight?: boolean;
+   theme?: string;
+   mode?: string;
+};
+
+/** Markdown 目录项 */
+export type TocItem = {
+   id: string;
+   level: number;
+   text: string;
+   k?: number;
+};
+
+/** Markdown 组件事件 */
+export type Emits = {
+   ready: [payload: { toc: TocItem[] }];
+   link: [href: string];
+   image: [src: string];
+   anchor: [id: string];
+   'code-copy': [payload: { lang: string; code: string }];
+};

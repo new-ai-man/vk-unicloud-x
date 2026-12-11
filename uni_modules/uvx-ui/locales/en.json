@@ -32,6 +32,8 @@
 	["复制", "Copy"],
 	["复制成功", "Copy success"],
 	["复制失败", "Copy failed"],
+	["本页目录", "On this page"],
+	["展开", "Expand"],
 	["哎呀，网络信号丢失", "Oops, the network signal is lost"],
 	["无网络连接", "No network connection"],
 	["网络已连接", "Network connected"],
@@ -70,6 +72,7 @@
 	["请长按条形码进行保存", "Press and hold the barcode to save"],
 	["选择地区", "Select region"],
 	["展开阅读全文", "Read more"],
+	["展开全部", "Expand all"],
 	["收起", "Collapse"],
 	["请长按二维码进行保存", "Long press the QR code to save"]
 ]
