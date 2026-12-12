@@ -6,7 +6,7 @@ import { DESIGN, DESIGNS } from '@/common/design/current.js';
  * 三层模型：
  * - 设计系统（DESIGN）：项目级固定，决定字体、密度、圆角、布局和组件配方。
  * - 主题（THEMES）：同一设计系统下的色相变体，只换语义色。
- * - 明暗模式（MODE）：light / dark / auto，auto 跟随系统。
+ * - 明暗模式（MODE）：light / dark / auto，auto 按本机时间段自动切换（白天浅色、夜间深色）。
  */
 export const theDesign = DESIGN;
 export { DESIGNS };
@@ -19,7 +19,12 @@ export const MODES = [
 
 const DEFAULT_THEME = 'ink';
 const THEME_KEY = `brand-theme:${DESIGN.id}`;
-const MODE_KEY = 'brand-mode';
+// auto 规则改为按时间段后提升存储键，避免旧版本手动选择的明暗模式盖住新的系统模式。
+const MODE_KEY = 'brand-mode:v2';
+// auto 模式的时间段规则：6:00-18:00 视为白天显示浅色，其余时间显示深色。
+const DAY_START_HOUR = 6;
+const NIGHT_START_HOUR = 18;
+const SYSTEM_MODE_CHECK_INTERVAL = 60 * 1000;
 let modeListenerReady = false;
 
 function normalizeTheme(id) {
@@ -48,21 +53,8 @@ function writeStorage(key, value) {
 }
 
 function detectSystemDark() {
-  // #ifdef WEB
-  try {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-  } catch (e) {}
-  // #endif
-  try {
-    const info = uni.getAppBaseInfo ? uni.getAppBaseInfo() : {};
-    if (info.appTheme === 'dark' || info.appTheme === 'light') return info.appTheme === 'dark';
-    const systemTheme = info.osTheme || info.hostTheme;
-    return systemTheme === 'dark';
-  } catch (e) {
-    return false;
-  }
+  const hour = new Date().getHours();
+  return hour < DAY_START_HOUR || hour >= NIGHT_START_HOUR;
 }
 
 export const designId = DESIGN.id;
@@ -109,36 +101,11 @@ export function initThemeMode() {
   modeListenerReady = true;
   systemDark.value = detectSystemDark();
 
-  // #ifdef WEB
-  try {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = (event) => {
-      systemDark.value = event.matches;
-    };
-    if (media.addEventListener) media.addEventListener('change', onChange);
-    else if (media.addListener) media.addListener(onChange);
-  } catch (e) {}
-  // #endif
-
-  // #ifdef APP
-  try {
-    if (uni.onOsThemeChange) {
-      uni.onOsThemeChange((event) => {
-        if (mode.value === 'auto') systemDark.value = event.osTheme === 'dark';
-      });
-    }
-  } catch (e) {}
-  // #endif
-
-  // #ifdef MP
-  try {
-    if (uni.onHostThemeChange) {
-      uni.onHostThemeChange((event) => {
-        if (mode.value === 'auto') systemDark.value = event.hostTheme === 'dark';
-      });
-    }
-  } catch (e) {}
-  // #endif
+  // 页面长期停留时也能在跨越白天/夜间边界后自动切换，并保持 uvx 主题一致。
+  setInterval(() => {
+    systemDark.value = detectSystemDark();
+    syncUvxMode();
+  }, SYSTEM_MODE_CHECK_INTERVAL);
 
   syncUvxMode();
 }

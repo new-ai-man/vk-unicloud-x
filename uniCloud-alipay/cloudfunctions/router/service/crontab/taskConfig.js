@@ -14,6 +14,9 @@ module.exports = {
     // 特别注意：如果任务名包含 - ，请使用引号包裹，如 'timer-1': '60s'
     statUser: '1h', // 每小时执行（框架内置用户统计任务）
     clearExpiredCache: '1h', // 每小时清理 vk-global-data 表已过期的缓存
+    mailSync: '5m', // 每5分钟同步一次邮箱
+    mailAnalyze: '2m', // 每2分钟处理一次待分析邮件
+    mailCleanup: '04:00:00', // 每天凌晨4点清理过期的附件缓存
     timer1: '60s', // 每60秒执行（此处写60s和1m表现一致）
     // 更多示例：
     // timer2: ['1h', '12:30:00'], // 每小时和每天12点30执行

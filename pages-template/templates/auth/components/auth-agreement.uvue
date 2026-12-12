@@ -5,9 +5,9 @@
     </view>
     <text class="auth-agreement-copy">
       <text class="auth-agreement-text" @click="toggleAgreement">我已阅读并同意</text>
-      <text class="auth-agreement-link" @click="openAgreement('用户协议')">《用户协议》</text>
+      <text class="auth-agreement-link" @click="openAgreement('user')">《用户协议》</text>
       <text class="auth-agreement-text">和</text>
-      <text class="auth-agreement-link" @click="openAgreement('隐私政策')">《隐私政策》</text>
+      <text class="auth-agreement-link" @click="openAgreement('privacy')">《隐私政策》</text>
     </text>
   </view>
 </template>
@@ -22,8 +22,9 @@
   function toggleAgreement() {
     if (!props.disabled) emit('update:modelValue', !props.modelValue);
   }
-  function openAgreement(name) {
-    vk.toast('你点击了' + name, 'none');
+  function openAgreement(type) {
+    if (props.disabled) return;
+    vk.navigateTo({ url: `/pages-template/templates/auth/agreement/agreement?type=${type}` });
   }
 </script>
 

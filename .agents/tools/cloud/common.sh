@@ -56,6 +56,11 @@ detect_provider() {
 detect_router() {
   local dir
   [ -n "${CLOUD_DIR:-}" ] || return 0
+  # 同目录下可能还有 ai-gateway 等基础设施函数，优先使用 router
+  if [ -d "$ROOT/$CLOUD_DIR/cloudfunctions/router" ]; then
+    printf 'router\n'
+    return 0
+  fi
   for dir in "$ROOT/$CLOUD_DIR/cloudfunctions"/*; do
     [ -d "$dir" ] || continue
     basename "$dir"

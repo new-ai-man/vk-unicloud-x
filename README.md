@@ -60,7 +60,7 @@ bash .agents/evals/scripts/run.sh
 - 包格式对齐 [OpenDesign design-systems v1](https://github.com/nexu-io/open-design/tree/main/design-systems)：`manifest.json` + `DESIGN.md` + `tokens.css` + `USAGE.md`；本项目用 `runtime.json` 存主题和适用场景，不把 151 套 Web 品牌包直接搬进来。详见 `.agents/design-systems/README.md`。
 - 运行时由 `design.sh use` 生成：结构 token 在 `common/css/design-system.css`，语义色在 `common/css/themes.css`，当前系统和全部系统清单在 `common/design/current.js`。
 - 主题入口：`components/theme-switcher`；注册表在 `common/theme/index.js`。页面根节点统一绑定 `themeClass`，它会同时挂 `ds-<design>`、`theme-<id>`、`mode-light`/`mode-dark` 和 `uvx-light`/`uvx-dark`。
-- 明暗模式支持 `auto` / `light` / `dark`：`auto` 跟随系统，手动选择后记住本机；暗色覆盖在同一主题的 `.mode-dark` 下，不新增第四套色板。
+- 明暗模式支持 `auto` / `light` / `dark`：`auto` 按本机时间段自动切换（6:00-18:00 浅色，其余时间深色），手动选择后记住本机；暗色覆盖在同一主题的 `.mode-dark` 下，不新增第四套色板。
 - 新页面先读当前系统的 `DESIGN.md`，只用 `--color-* / --text-* / --space-* / --radius-*` 语义 token；提交前运行 `bash .agents/tools/project/check-design.sh --files <页面>`。
 - 切换系统：`bash .agents/tools/project/design.sh use product-console`；查看：`design.sh list`；校验：`design.sh check`。
 - 可运行示例：`pages-template/blocks/design-system/design.uvue`。

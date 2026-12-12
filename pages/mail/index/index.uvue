@@ -1,0 +1,830 @@
+<template>
+  <view class="mail-page" :class="[themeClass, windowClass]">
+    <uvx-navbar title="邮箱" :fixed="false" border>
+      <template #right>
+        <view class="mail-nav-actions">
+          <text class="mail-nav-action" @click="syncNow">{{ syncing ? '同步中' : '同步' }}</text>
+          <text class="mail-nav-action" @click="openSettings">设置</text>
+        </view>
+      </template>
+    </uvx-navbar>
+
+    <scroll-view class="mail-scroll" direction="vertical" :lower-threshold="120" @scrolltolower="onReachBottom" @scroll="onMailScroll">
+      <view class="mail-content">
+        <view v-if="!loggedIn" class="mail-state">
+          <text class="mail-state-title">登录后管理邮箱</text>
+          <text class="mail-state-desc">邮箱账号和邮件只对当前登录用户可见。</text>
+          <button class="mail-btn mail-btn-primary mail-state-btn" hover-class="mail-btn-primary-hover" @click="goLogin">去登录</button>
+        </view>
+
+        <template v-else>
+          <view v-if="accounts.length === 0" class="mail-state">
+            <text class="mail-state-title">还没有邮箱账号</text>
+            <text class="mail-state-desc">支持 QQ、163、腾讯企业邮、阿里企业邮，以及任意 IMAP/SMTP 邮箱。</text>
+            <button class="mail-btn mail-btn-primary mail-state-btn" hover-class="mail-btn-primary-hover" @click="openSettings">添加邮箱</button>
+          </view>
+
+          <template v-else>
+            <view
+              class="mail-account-bar"
+              :hover-class="accounts.length > 1 ? 'mail-account-bar-hover' : 'none'"
+              @click="openAccountSwitcher"
+            >
+              <view class="mail-account-avatar">
+                <uvx-icon name="email-fill" size="18" color="main"></uvx-icon>
+              </view>
+              <view class="mail-account-info">
+                <text class="mail-account-name">{{ currentAccountName }}</text>
+                <text class="mail-account-sep">·</text>
+                <text class="mail-account-email">{{ currentAccountEmail }}</text>
+              </view>
+              <text v-if="accounts.length > 1" class="mail-account-caret">▾</text>
+            </view>
+
+            <view class="mail-search">
+              <input
+                v-model="keyword"
+                class="mail-search-input"
+                placeholder="搜索主题"
+                placeholder-class="mail-placeholder"
+                confirm-type="search"
+                @confirm="applyFilters"
+              />
+              <button class="mail-btn mail-search-btn" hover-class="mail-btn-hover" @click="applyFilters">搜索</button>
+            </view>
+
+            <scroll-view class="mail-filter-scroll" direction="horizontal" :show-scrollbar="false">
+              <view class="mail-filter-row">
+                <view
+                  class="mail-chip"
+                  :class="{ 'mail-chip-active': activeStatus === '' && activeCategory === '' }"
+                  @click="selectAll"
+                >
+                  <text class="mail-chip-text">全部</text>
+                </view>
+                <view
+                  class="mail-chip"
+                  :class="{ 'mail-chip-active': activeStatus === 'unread' }"
+                  @click="selectStatus('unread')"
+                >
+                  <text class="mail-chip-text">未读</text>
+                </view>
+                <view
+                  class="mail-chip"
+                  :class="{ 'mail-chip-active': activeStatus === 'read' }"
+                  @click="selectStatus('read')"
+                >
+                  <text class="mail-chip-text">已读</text>
+                </view>
+                <view
+                  v-for="cat in categories"
+                  :key="cat"
+                  class="mail-chip"
+                  :class="{ 'mail-chip-active': activeCategory === cat }"
+                  @click="selectCategory(cat)"
+                >
+                  <text class="mail-chip-text">{{ cat }}</text>
+                </view>
+              </view>
+            </scroll-view>
+
+            <view v-if="error" class="mail-notice">
+              <text class="mail-notice-text">{{ error }}</text>
+              <button class="mail-btn mail-notice-btn" hover-class="mail-btn-hover" @click="refresh">重试</button>
+            </view>
+
+            <view v-if="loading && messages.length === 0" class="mail-state">
+              <text class="mail-state-desc">正在加载邮件…</text>
+            </view>
+
+            <view v-else-if="messages.length === 0" class="mail-state">
+              <text class="mail-state-title">没有符合条件的邮件</text>
+              <text class="mail-state-desc">新邮件会在定时同步后出现，也可以点右上角的“同步”。</text>
+            </view>
+
+            <view v-else class="mail-list">
+              <view
+                v-for="item in messages"
+                :key="item._id"
+                class="mail-row"
+                hover-class="mail-row-hover"
+                @click="openMessage(item)"
+              >
+                <view class="mail-row-head">
+                  <view class="mail-row-from">
+                    <view v-if="item.status === 'unread'" class="mail-dot"></view>
+                    <text class="mail-from" :class="{ 'mail-from-unread': item.status === 'unread' }">{{ fromText(item) }}</text>
+                  </view>
+                  <text class="mail-date">{{ formatMailDate(item.date) }}</text>
+                </view>
+                <text class="mail-subject" :max-lines="2">{{ item.subject || '（无主题）' }}</text>
+                <text v-if="item.preview" class="mail-preview" :max-lines="2">{{ previewText(item) }}</text>
+                <view class="mail-tags">
+                  <text v-if="item.ai && item.ai.category" class="mail-tag">{{ item.ai.category }}</text>
+                  <text v-for="tag in aiTags(item)" :key="tag" class="mail-tag">{{ tag }}</text>
+                  <text v-if="item.need_draft" class="mail-tag mail-tag-strong">需回复</text>
+                  <text v-if="item.has_attachments" class="mail-tag">附件</text>
+                  <text v-if="item.starred" class="mail-tag">已星标</text>
+                </view>
+              </view>
+
+              <button
+                v-if="hasMore"
+                class="mail-more"
+                :loading="loadingMore"
+                :hover-class="loadingMore ? 'none' : 'mail-btn-hover'"
+                @click="loadMore"
+              >
+                {{ loadingMore ? '加载中' : '加载更多' }}
+              </button>
+              <text v-else class="mail-more-end">没有更多邮件了</text>
+            </view>
+          </template>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, nextTick, ref } from 'vue';
+  import { onLoad, onShow, onUnload } from '@dcloudio/uni-app';
+  import vk from '@/uni_modules/vk-unicloud';
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+  import { formatMailBody, formatMailDate, fromText, errorMessage } from '../common.js';
+
+  const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  const loggedIn = ref(vk.checkToken());
+  const accounts = ref([]);
+  const accountId = ref('');
+  const messages = ref([]);
+  const categories = ref([]);
+  const activeStatus = ref('');
+  const activeCategory = ref('');
+  const keyword = ref('');
+  const loading = ref(false);
+  const loadingMore = ref(false);
+  const syncing = ref(false);
+  const error = ref('');
+  const hasMore = ref(false);
+  const pageIndex = ref(1);
+
+  let presetLoaded = false;
+  let pageReady = false;
+  let requestSeq = 0;
+  let lastScrollTop = 0;
+  let savedScrollTop = 0;
+
+  const currentAccount = computed(() => accounts.value.find((item) => item._id === accountId.value) || null);
+  const currentAccountName = computed(() => (currentAccount.value ? accountNameOf(currentAccount.value) : '未选择邮箱'));
+  const currentAccountEmail = computed(() => (currentAccount.value ? currentAccount.value.email : ''));
+
+  function accountNameOf(account) {
+    if (!account) return '';
+    return account.name || String(account.email || '').split('@')[0] || '邮箱';
+  }
+
+  function call(url, data = {}) {
+    return vk.callFunction({ url, data, fail: () => {} });
+  }
+
+  async function loadPresets() {
+    if (presetLoaded) return;
+    try {
+      const res = await call('mail/kh/presetList');
+      categories.value = res.categories || [];
+      presetLoaded = true;
+    } catch (err) {
+      // 分类拿不到不影响收件箱
+    }
+  }
+
+  async function loadAccounts() {
+    const res = await call('mail/kh/accountList');
+    accounts.value = res.rows || [];
+    if (!accounts.value.some((item) => item._id === accountId.value)) {
+      accountId.value = accounts.value.length ? accounts.value[0]._id : '';
+    }
+  }
+
+  async function loadMessages(reset = true) {
+    if (!accountId.value) {
+      messages.value = [];
+      hasMore.value = false;
+      loading.value = false;
+      loadingMore.value = false;
+      return;
+    }
+    if (!reset && (!hasMore.value || loading.value || loadingMore.value)) return;
+
+    const seq = ++requestSeq;
+    const targetPage = reset ? 1 : pageIndex.value + 1;
+    if (reset) {
+      pageIndex.value = 1;
+      error.value = '';
+      loading.value = true;
+    } else {
+      loadingMore.value = true;
+    }
+    try {
+      const res = await call('mail/kh/messageList', {
+        account_id: accountId.value,
+        status: activeStatus.value || undefined,
+        category: activeCategory.value || undefined,
+        keyword: keyword.value.trim() || undefined,
+        pageIndex: targetPage,
+        pageSize: 20,
+      });
+      if (seq !== requestSeq) return;
+      const rows = res.rows || [];
+      if (reset) {
+        messages.value = rows;
+        lastScrollTop = 0;
+        scrollListTo(0);
+      } else {
+        // 同步任务可能插入新邮件导致分页偏移，追加时按 _id 去重
+        const seen = {};
+        messages.value.forEach((item) => {
+          seen[item._id] = true;
+        });
+        const merged = messages.value.slice();
+        rows.forEach((item) => {
+          if (!seen[item._id]) {
+            merged.push(item);
+            seen[item._id] = true;
+          }
+        });
+        messages.value = merged;
+      }
+      pageIndex.value = targetPage;
+      hasMore.value = Boolean(res.hasMore);
+    } catch (err) {
+      if (seq === requestSeq) error.value = errorMessage(err, '加载邮件失败');
+    } finally {
+      if (seq === requestSeq) {
+        loading.value = false;
+        loadingMore.value = false;
+      }
+    }
+  }
+
+  async function refresh() {
+    if (!vk.checkToken()) {
+      loggedIn.value = false;
+      return;
+    }
+    loggedIn.value = true;
+    error.value = '';
+    try {
+      await loadPresets();
+      await loadAccounts();
+      await loadMessages(true);
+    } catch (err) {
+      error.value = errorMessage(err, '加载邮箱失败');
+    }
+  }
+
+  function openAccountSwitcher() {
+    if (accounts.value.length <= 1) return;
+    uni.showActionSheet({
+      itemList: accounts.value.map((item) => item.email),
+      success: (res) => {
+        const account = accounts.value[Number(res.tapIndex)];
+        if (account) selectAccount(account);
+      },
+    });
+  }
+
+  function selectAccount(account) {
+    if (!account || account._id === accountId.value) return;
+    accountId.value = account._id;
+    loadMessages(true);
+  }
+
+  function selectAll() {
+    activeStatus.value = '';
+    activeCategory.value = '';
+    loadMessages(true);
+  }
+
+  function selectStatus(status) {
+    activeStatus.value = status;
+    activeCategory.value = '';
+    loadMessages(true);
+  }
+
+  function selectCategory(category) {
+    activeCategory.value = category;
+    activeStatus.value = '';
+    loadMessages(true);
+  }
+
+  function applyFilters() {
+    loadMessages(true);
+  }
+
+  function loadMore() {
+    if (!hasMore.value || loading.value || loadingMore.value) return;
+    loadMessages(false);
+  }
+
+  function onReachBottom() {
+    loadMore();
+  }
+
+  function onMailScroll(e) {
+    lastScrollTop = Number((e && e.detail && e.detail.scrollTop) || 0);
+  }
+
+  function scrollListTo(top) {
+    // #ifdef H5
+    const apply = () => {
+      const main = document.querySelector('.mail-scroll .uni-scroll-view[style*="overflow"]');
+      if (main) main.scrollTop = Math.max(0, Number(top) || 0);
+    };
+    nextTick(apply);
+    setTimeout(apply, 60);
+    setTimeout(apply, 200);
+    // #endif
+  }
+
+  // 详情页已读/星标/归档后回到列表，只更新对应行，不重置分页和滚动位置
+  function onMailUpdate(payload) {
+    const id = payload && payload._id;
+    if (!id) return;
+    const index = messages.value.findIndex((item) => item._id === id);
+    if (index < 0) return;
+    const next = messages.value.slice();
+    const item = { ...next[index], ...payload };
+    if (
+      (activeStatus.value === 'unread' && item.status !== 'unread') ||
+      (activeStatus.value === 'read' && item.status === 'unread')
+    ) {
+      next.splice(index, 1);
+      messages.value = next;
+      return;
+    }
+    next[index] = item;
+    messages.value = next;
+  }
+
+  async function syncNow() {
+    if (!accountId.value || syncing.value) return;
+    syncing.value = true;
+    try {
+      const res = await call('mail/kh/syncNow', { _id: accountId.value, limit: 10 });
+      const summary = res.summary || {};
+      vk.toast(`同步完成，新增 ${summary.inserted || 0} 封`);
+      await loadMessages(true);
+    } catch (err) {
+      vk.toast(errorMessage(err, '同步失败'));
+    } finally {
+      syncing.value = false;
+    }
+  }
+
+  function previewText(item) {
+    const raw = String((item && item.preview) || '');
+    if (!raw) return '';
+    // 去掉预览开头重复的标题，列表里只显示真正的正文摘要
+    const text = formatMailBody(raw, item.subject).replace(/\s+/g, ' ').trim();
+    return text.length > 90 ? `${text.slice(0, 90)}…` : text;
+  }
+
+  function aiTags(item) {
+    const category = item && item.ai && item.ai.category;
+    const tags = item && item.ai && Array.isArray(item.ai.tags) ? item.ai.tags : [];
+    const result = [];
+    for (const tag of tags) {
+      const value = String(tag || '').trim();
+      if (!value || value === category || result.includes(value)) continue;
+      result.push(value);
+    }
+    return result;
+  }
+
+  function openMessage(item) {
+    savedScrollTop = lastScrollTop;
+    vk.navigateTo({ url: `/pages/mail/detail/detail?id=${item._id}` });
+  }
+
+  function openSettings() {
+    savedScrollTop = lastScrollTop;
+    vk.navigateTo({ url: '/pages/mail/settings/settings' });
+  }
+
+  function goLogin() {
+    const redirect = encodeURIComponent('/pages/mail/index/index');
+    vk.navigateTo({ url: `/pages-template/templates/auth/index/index?uniIdRedirectUrl=${redirect}` });
+  }
+
+  onLoad(() => {
+    uni.$on('mail:update', onMailUpdate);
+  });
+
+  onUnload(() => {
+    uni.$off('mail:update', onMailUpdate);
+  });
+
+  onShow(() => {
+    // 首次进入或登录状态变化时刷新；从详情返回时保留分页和滚动位置
+    if (!pageReady || vk.checkToken() !== loggedIn.value) {
+      pageReady = true;
+      refresh();
+      return;
+    }
+    scrollListTo(savedScrollTop);
+  });
+</script>
+
+<style>
+  .mail-page {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface);
+  }
+
+  .mail-nav-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .mail-nav-action {
+    margin-left: var(--space-3);
+    font-size: var(--text-caption);
+    line-height: var(--leading-meta);
+    color: var(--color-ink);
+  }
+
+  .mail-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    line-height: 40px;
+    padding: 0 var(--space-4);
+    margin: 0 0 0 var(--space-2);
+    border-width: var(--border-width);
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    transition: opacity var(--motion-fast) var(--ease-standard);
+  }
+
+  .mail-btn-primary {
+    color: var(--color-on-accent) !important;
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent);
+  }
+
+  .mail-btn-hover {
+    opacity: 0.72;
+  }
+
+  .mail-btn-primary-hover {
+    opacity: 0.82;
+  }
+
+  .mail-btn-disabled {
+    opacity: 0.5;
+  }
+
+  .mail-account-bar {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-3);
+    border-radius: var(--radius-md);
+    background-color: var(--color-soft);
+  }
+
+  .mail-account-bar-hover {
+    opacity: 0.82;
+  }
+
+  .mail-account-avatar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 50%;
+    background-color: var(--color-surface);
+  }
+
+  .mail-account-info {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    margin-left: var(--space-2);
+  }
+
+  .mail-account-name {
+    flex-shrink: 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-meta);
+    color: var(--color-ink);
+  }
+
+  .mail-account-sep {
+    margin: 0 var(--space-1);
+    font-size: var(--text-small);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .mail-account-email {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mail-account-caret {
+    flex-shrink: 0;
+    margin-left: var(--space-1);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .mail-scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .mail-content {
+    width: 100%;
+    max-width: var(--layout-content);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-6) var(--space-12);
+    box-sizing: border-box;
+  }
+
+  .mail-chip {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 var(--space-2);
+    margin: 0 var(--space-2) var(--space-1) 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+  }
+
+  .mail-chip-active {
+    border-color: var(--color-ink);
+  }
+
+  .mail-chip-text {
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-ink);
+  }
+
+  .mail-filter-scroll {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 32px;
+    margin-bottom: var(--space-2);
+  }
+
+  .mail-search {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--space-3);
+  }
+
+  .mail-search-input {
+    flex: 1;
+    height: 44px;
+    padding: 0 var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+
+  .mail-placeholder {
+    color: var(--color-placeholder);
+  }
+
+  .mail-search-btn {
+    margin-left: var(--space-2);
+  }
+
+  .mail-filter-row {
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    height: 32px;
+  }
+
+  .mail-notice {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .mail-notice-text {
+    flex: 1;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-danger);
+  }
+
+  .mail-notice-btn {
+    margin-left: var(--space-3);
+  }
+
+  .mail-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-12) 0;
+  }
+
+  .mail-state-title {
+    font-size: var(--text-card-title);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+  }
+
+  .mail-state-desc {
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .mail-state-btn {
+    margin: var(--space-4) 0 0;
+  }
+
+  .mail-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mail-row {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+    transition: opacity var(--motion-fast) var(--ease-standard);
+  }
+
+  .mail-row-hover {
+    opacity: 0.68;
+  }
+
+  .mail-row-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mail-row-from {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mail-dot {
+    width: 6px;
+    height: 6px;
+    margin-right: var(--space-2);
+    border-radius: 50%;
+    background-color: var(--color-danger);
+  }
+
+  .mail-from {
+    flex: 1;
+    font-size: var(--text-small);
+    line-height: var(--leading-meta);
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mail-from-unread {
+    font-weight: bold;
+  }
+
+  .mail-date {
+    margin-left: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .mail-subject {
+    margin-top: var(--space-1);
+    font-size: var(--text-body);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .mail-preview {
+    margin-top: var(--space-1);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .mail-tags {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: var(--space-2);
+    padding-top: var(--space-1);
+  }
+
+  .mail-tag {
+    padding: var(--space-1) var(--space-2);
+    margin: 0 var(--space-2) var(--space-1) 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted-strong);
+  }
+
+  .mail-tag-strong {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .mail-more {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    line-height: 44px;
+    margin: var(--space-4) 0 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+
+  .mail-more-end {
+    display: block;
+    padding: var(--space-4) 0;
+    text-align: center;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .is-wide .mail-row {
+    padding: var(--space-5) 0;
+  }
+</style>

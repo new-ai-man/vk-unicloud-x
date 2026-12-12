@@ -1,0 +1,1305 @@
+<template>
+  <view class="set-page" :class="[themeClass, windowClass]">
+    <uvx-navbar title="邮箱设置" :fixed="false" border @left-click="backToInbox">
+      <template #left>
+        <uvx-icon name="arrow-left" size="20" color="main"></uvx-icon>
+      </template>
+    </uvx-navbar>
+
+    <scroll-view class="set-scroll" direction="vertical">
+      <view class="set-content">
+        <view v-if="!loggedIn" class="set-state">
+          <text class="set-state-title">登录后配置邮箱</text>
+          <text class="set-state-desc">邮箱授权码只保存在云端，不会返回给前端。</text>
+          <button class="set-btn set-btn-primary set-state-btn" hover-class="set-btn-primary-hover" @click="goLogin">去登录</button>
+        </view>
+
+        <template v-else>
+          <view class="set-tabs">
+            <view class="set-tab" :class="{ 'set-tab-active': activeTab === 'accounts' }" @click="activeTab = 'accounts'">
+              <text class="set-tab-text">邮箱账号</text>
+            </view>
+            <view class="set-tab" :class="{ 'set-tab-active': activeTab === 'ai' }" @click="activeTab = 'ai'">
+              <text class="set-tab-text">AI 功能</text>
+            </view>
+          </view>
+
+          <view v-if="error" class="set-notice">
+            <text class="set-notice-text">{{ error }}</text>
+            <button class="set-btn set-notice-btn" hover-class="set-btn-hover" @click="refresh">重试</button>
+          </view>
+
+          <template v-if="activeTab === 'accounts'">
+            <view class="set-section">
+              <view class="set-section-head">
+                <text class="set-section-title">邮箱连接</text>
+                <button class="set-btn set-btn-small" hover-class="set-btn-hover" @click="startAdd">添加邮箱</button>
+              </view>
+
+              <view v-if="loading" class="set-empty"><text class="set-hint">正在加载…</text></view>
+              <view v-else-if="accounts.length === 0" class="set-empty">
+                <text class="set-empty-title">还没有邮箱账号</text>
+                <text class="set-hint">点“添加邮箱”，填邮箱地址和授权码即可。</text>
+              </view>
+
+              <view v-else class="set-list">
+                <view v-for="account in accounts" :key="account._id" class="set-account">
+                  <view class="set-account-main">
+                    <view class="set-account-line">
+                      <text class="set-account-email">{{ account.email }}</text>
+                      <text class="set-account-status">{{ accountStatusText(account) }}</text>
+                    </view>
+                    <text class="set-account-meta">{{ providerLabelOf(account.provider) }} · {{ account.last_sync_at ? formatMailTime(account.last_sync_at) : '尚未同步' }}</text>
+                    <text v-if="account.last_error" class="set-account-error">{{ account.last_error }}</text>
+                  </view>
+                  <view class="set-account-actions">
+                    <button class="set-btn set-btn-small" hover-class="set-btn-hover" @click="editAccount(account)">编辑</button>
+                    <button class="set-btn set-btn-small" hover-class="set-btn-hover" :loading="testingId === account._id" @click="testSavedAccount(account)">测试</button>
+                    <button class="set-btn set-btn-small set-btn-danger" hover-class="set-btn-hover" @click="removeAccount(account)">删除</button>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <view v-if="editing" class="set-section set-form">
+              <text class="set-form-title">{{ form._id ? '编辑邮箱' : '添加邮箱' }}</text>
+
+              <view class="set-field">
+                <text class="set-label">邮箱地址</text>
+                <view class="set-inline">
+                  <input
+                    v-model="form.email"
+                    class="set-input set-input-grow"
+                    placeholder="name@example.com"
+                    placeholder-class="set-placeholder"
+                    @blur="autoDetectProvider"
+                  />
+                  <button class="set-btn set-btn-small" hover-class="set-btn-hover" @click="manualDetectProvider">识别</button>
+                </view>
+              </view>
+
+              <view class="set-field">
+                <text class="set-label">授权码</text>
+                <input
+                  v-model="form.auth_pass"
+                  class="set-input"
+                  :password="true"
+                  :placeholder="form._id ? '留空表示不修改' : '邮箱授权码或客户端专用密码'"
+                  placeholder-class="set-placeholder"
+                />
+              </view>
+
+              <view class="set-field">
+                <text class="set-label">服务商</text>
+                <picker mode="selector" :range="providerLabels" :value="providerIndex" @change="onProviderChange">
+                  <view class="set-picker">
+                    <text class="set-picker-text">{{ providerLabel }}</text>
+                    <text class="set-picker-arrow">选择</text>
+                  </view>
+                </picker>
+                <text v-if="providerHint" class="set-hint">{{ providerHint }}</text>
+              </view>
+
+              <view class="set-field">
+                <text class="set-label">显示名（可选）</text>
+                <input v-model="form.name" class="set-input" placeholder="例如：岭南律所" placeholder-class="set-placeholder" />
+              </view>
+
+              <view class="set-toggle" @click="showAdvanced = !showAdvanced">
+                <text class="set-toggle-text">高级设置（服务器地址与端口）</text>
+                <text class="set-toggle-note">{{ showAdvanced ? '收起' : '展开' }}</text>
+              </view>
+
+              <template v-if="showAdvanced">
+                <view class="set-field">
+                  <text class="set-label">IMAP 服务器</text>
+                  <view class="set-inline">
+                    <input v-model="form.imap_host" class="set-input set-input-grow" placeholder="imap.example.com" placeholder-class="set-placeholder" />
+                    <input v-model="form.imap_port" class="set-input set-input-port" type="number" placeholder="993" placeholder-class="set-placeholder" />
+                    <view class="set-switch" :class="{ 'set-switch-on': form.imap_secure }" @click="form.imap_secure = !form.imap_secure">
+                      <view class="set-switch-knob" :class="{ 'set-switch-knob-on': form.imap_secure }"></view>
+                    </view>
+                  </view>
+                  <text class="set-hint">切换开关表示是否使用 SSL。993 端口一般开启。</text>
+                </view>
+
+                <view class="set-field">
+                  <text class="set-label">SMTP 服务器</text>
+                  <view class="set-inline">
+                    <input v-model="form.smtp_host" class="set-input set-input-grow" placeholder="smtp.example.com" placeholder-class="set-placeholder" />
+                    <input v-model="form.smtp_port" class="set-input set-input-port" type="number" placeholder="465" placeholder-class="set-placeholder" />
+                    <view class="set-switch" :class="{ 'set-switch-on': form.smtp_secure }" @click="form.smtp_secure = !form.smtp_secure">
+                      <view class="set-switch-knob" :class="{ 'set-switch-knob-on': form.smtp_secure }"></view>
+                    </view>
+                  </view>
+                  <text class="set-hint">465 一般开启 SSL；587 一般关闭 SSL，由服务器自动升级 TLS。</text>
+                </view>
+              </template>
+
+              <view v-if="testResult" class="set-test">
+                <text class="set-test-line" :class="{ 'set-test-error': !testResult.imap || !testResult.imap.ok }">
+                  IMAP：{{ testResult.imap && testResult.imap.ok ? '连接正常' : '连接失败' }}{{ testErrorText(testResult.imap) }}
+                </text>
+                <text class="set-test-line" :class="{ 'set-test-error': !testResult.smtp || !testResult.smtp.ok }">
+                  SMTP：{{ testResult.smtp && testResult.smtp.ok ? '连接正常' : '连接失败' }}{{ testErrorText(testResult.smtp) }}
+                </text>
+              </view>
+
+              <view class="set-form-actions">
+                <button class="set-btn" :loading="testing" :hover-class="testing ? 'none' : 'set-btn-hover'" @click="testConnection">测试连接</button>
+                <button class="set-btn" hover-class="set-btn-hover" @click="cancelForm">取消</button>
+                <button class="set-btn set-btn-primary" :loading="saving" :hover-class="saving ? 'none' : 'set-btn-primary-hover'" @click="saveAccount">保存</button>
+              </view>
+            </view>
+
+          </template>
+
+          <template v-else>
+            <view class="set-section">
+              <text class="set-section-title">AI 分析</text>
+              <text class="set-hint">关闭后，该邮箱的新邮件不会调用 AI；已入库邮件不受影响。</text>
+
+              <view v-if="accounts.length === 0" class="set-empty">
+                <text class="set-hint">先在「邮箱账号」里添加邮箱。</text>
+              </view>
+
+              <view v-else class="set-list">
+                <view v-for="account in accounts" :key="account._id" class="set-ai-account">
+                  <view class="set-ai-account-main">
+                    <text class="set-account-email">{{ account.email }}</text>
+                    <text class="set-account-meta">{{ providerLabelOf(account.provider) }}</text>
+                  </view>
+                  <view class="set-switch" :class="{ 'set-switch-on': account.ai_enabled !== false }" @click="toggleAccountAi(account)">
+                    <view class="set-switch-knob" :class="{ 'set-switch-knob-on': account.ai_enabled !== false }"></view>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <view class="set-section">
+              <view class="set-section-head">
+                <text class="set-section-title">处理规则</text>
+                <button class="set-btn set-btn-small" hover-class="set-btn-hover" @click="startAddRule">新建规则</button>
+              </view>
+
+              <text class="set-hint">规则按优先级从小到大执行，命中第一条后停止。确定性规则在同步时执行，AI 规则在分析完成后执行。</text>
+
+              <view v-if="rules.length === 0" class="set-empty">
+                <text class="set-empty-title">还没有规则</text>
+                <text class="set-hint">可以先建一条“发件人域名包含 court.gov.cn → 星标”的规则试试。</text>
+              </view>
+
+              <view v-else class="set-list">
+                <view v-for="rule in rules" :key="rule._id" class="set-rule">
+                  <view class="set-rule-main">
+                    <view class="set-rule-line">
+                      <text class="set-rule-name">{{ rule.name }}</text>
+                      <text class="set-rule-priority">优先级 {{ rule.priority }}</text>
+                    </view>
+                    <text class="set-rule-desc">{{ ruleConditionText(rule) }}</text>
+                    <text class="set-rule-desc">{{ ruleActionText(rule) }}</text>
+                    <text class="set-rule-status">{{ rule.enabled === false ? '已停用' : '已启用' }}</text>
+                  </view>
+                  <view class="set-rule-actions">
+                    <button class="set-btn set-btn-small" hover-class="set-btn-hover" @click="toggleRule(rule)">{{ rule.enabled === false ? '启用' : '停用' }}</button>
+                    <button class="set-btn set-btn-small set-btn-danger" hover-class="set-btn-hover" @click="removeRule(rule)">删除</button>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <view v-if="ruleEditing" class="set-section set-form">
+              <text class="set-form-title">新建规则</text>
+
+              <view class="set-field">
+                <text class="set-label">规则名称</text>
+                <input v-model="ruleForm.name" class="set-input" placeholder="例如：法院通知星标" placeholder-class="set-placeholder" />
+              </view>
+
+              <view class="set-field">
+                <text class="set-label">适用账号</text>
+                <picker mode="selector" :range="ruleAccountLabels" :value="ruleAccountIndex" @change="onRuleAccountChange">
+                  <view class="set-picker">
+                    <text class="set-picker-text">{{ ruleAccountLabel }}</text>
+                    <text class="set-picker-arrow">选择</text>
+                  </view>
+                </picker>
+              </view>
+
+              <view class="set-field">
+                <text class="set-label">条件</text>
+                <picker mode="selector" :range="conditionLabels" :value="conditionIndex" @change="onConditionChange">
+                  <view class="set-picker">
+                    <text class="set-picker-text">{{ conditionLabel }}</text>
+                    <text class="set-picker-arrow">选择</text>
+                  </view>
+                </picker>
+                <picker v-if="ruleForm.condition_type === 'ai_category'" mode="selector" :range="categories" :value="categoryIndex" @change="onCategoryChange">
+                  <view class="set-picker set-picker-second">
+                    <text class="set-picker-text">{{ ruleForm.condition_value || '选择 AI 分类' }}</text>
+                    <text class="set-picker-arrow">选择</text>
+                  </view>
+                </picker>
+                <input
+                  v-else
+                  v-model="ruleForm.condition_value"
+                  class="set-input set-input-second"
+                  :placeholder="conditionPlaceholder"
+                  placeholder-class="set-placeholder"
+                />
+              </view>
+
+              <view class="set-field">
+                <text class="set-label">动作</text>
+                <picker mode="selector" :range="actionLabels" :value="actionIndex" @change="onActionChange">
+                  <view class="set-picker">
+                    <text class="set-picker-text">{{ actionLabel }}</text>
+                    <text class="set-picker-arrow">选择</text>
+                  </view>
+                </picker>
+                <input
+                  v-if="ruleForm.action_type === 'add_tag'"
+                  v-model="ruleForm.action_value"
+                  class="set-input set-input-second"
+                  placeholder="标签名，例如：法院"
+                  placeholder-class="set-placeholder"
+                />
+              </view>
+
+              <view class="set-field">
+                <text class="set-label">优先级</text>
+                <input v-model="ruleForm.priority" class="set-input" type="number" placeholder="100" placeholder-class="set-placeholder" />
+                <text class="set-hint">数字越小越先执行。</text>
+              </view>
+
+              <view class="set-form-actions">
+                <button class="set-btn" hover-class="set-btn-hover" @click="cancelRule">取消</button>
+                <button class="set-btn set-btn-primary" :loading="ruleSaving" :hover-class="ruleSaving ? 'none' : 'set-btn-primary-hover'" @click="saveRule">保存规则</button>
+              </view>
+            </view>
+          </template>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, reactive, ref } from 'vue';
+  import { onShow } from '@dcloudio/uni-app';
+  import vk from '@/uni_modules/vk-unicloud';
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+  import { formatMailTime, errorMessage, goBack } from '../common.js';
+
+  const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  const loggedIn = ref(vk.checkToken());
+  const activeTab = ref('accounts');
+  const presets = ref([]);
+  const categories = ref([]);
+  const accounts = ref([]);
+  const rules = ref([]);
+  const loading = ref(true);
+  const error = ref('');
+
+  const editing = ref(false);
+  const saving = ref(false);
+  const testing = ref(false);
+  const testingId = ref('');
+  const testResult = ref(null);
+  const showAdvanced = ref(false);
+
+  const form = reactive({
+    _id: '',
+    email: '',
+    name: '',
+    auth_pass: '',
+    provider: 'auto',
+    imap_host: '',
+    imap_port: '993',
+    imap_secure: true,
+    smtp_host: '',
+    smtp_port: '465',
+    smtp_secure: true,
+  });
+
+  const ruleEditing = ref(false);
+  const ruleSaving = ref(false);
+  const ruleForm = reactive({
+    name: '',
+    account_id: '',
+    condition_type: 'from_domain',
+    condition_value: '',
+    action_type: 'add_tag',
+    action_value: '',
+    priority: '100',
+  });
+
+  const conditionOptions = [
+    { key: 'from_domain', label: '发件人域名' },
+    { key: 'from_contains', label: '发件人包含' },
+    { key: 'subject_regex', label: '主题正则' },
+    { key: 'body_contains', label: '正文包含' },
+    { key: 'ai_category', label: 'AI 分类' },
+  ];
+  const actionOptions = [
+    { key: 'add_tag', label: '打标签' },
+    { key: 'archive', label: '归档' },
+    { key: 'mark_read', label: '标记已读' },
+    { key: 'star', label: '星标' },
+    { key: 'skip_ai', label: '跳过 AI' },
+    { key: 'create_draft', label: '标记需回复' },
+  ];
+
+  const providerOptions = computed(() => [
+    { key: 'auto', label: '自动识别' },
+    ...presets.value.map((item) => ({ key: item.key, label: item.label })),
+    { key: 'custom', label: '自定义' },
+  ]);
+  const providerLabels = computed(() => providerOptions.value.map((item) => item.label));
+  const providerIndex = computed(() => {
+    const index = providerOptions.value.findIndex((item) => item.key === form.provider);
+    return index === -1 ? 0 : index;
+  });
+  const providerLabel = computed(() => (providerOptions.value[providerIndex.value] || providerOptions.value[0]).label);
+  const providerHint = computed(() => {
+    const preset = presets.value.find((item) => item.key === form.provider);
+    if (preset) return preset.hint || '';
+    if (form.provider === 'custom') return '请填写服务商提供的 IMAP/SMTP 地址和端口。';
+    return '填写邮箱地址后会自动识别服务商。';
+  });
+
+  const conditionLabels = computed(() => conditionOptions.map((item) => item.label));
+  const conditionIndex = computed(() => {
+    const index = conditionOptions.findIndex((item) => item.key === ruleForm.condition_type);
+    return index === -1 ? 0 : index;
+  });
+  const conditionLabel = computed(() => conditionOptions[conditionIndex.value].label);
+  const conditionPlaceholder = computed(() => {
+    const map = {
+      from_domain: '例如：court.gov.cn',
+      from_contains: '发件人名称或地址包含的文字',
+      subject_regex: '例如：开庭|传票',
+      body_contains: '正文包含的关键词',
+      ai_category: '',
+    };
+    return map[ruleForm.condition_type] || '';
+  });
+  const categoryIndex = computed(() => {
+    const index = categories.value.indexOf(ruleForm.condition_value);
+    return index === -1 ? 0 : index;
+  });
+
+  const actionLabels = computed(() => actionOptions.map((item) => item.label));
+  const actionIndex = computed(() => {
+    const index = actionOptions.findIndex((item) => item.key === ruleForm.action_type);
+    return index === -1 ? 0 : index;
+  });
+  const actionLabel = computed(() => actionOptions[actionIndex.value].label);
+
+  const ruleAccountLabels = computed(() => ['全部账号', ...accounts.value.map((item) => item.email)]);
+  const ruleAccountIndex = computed(() => {
+    const index = accounts.value.findIndex((item) => item._id === ruleForm.account_id);
+    return index === -1 ? 0 : index + 1;
+  });
+  const ruleAccountLabel = computed(() => ruleAccountLabels.value[ruleAccountIndex.value] || '全部账号');
+
+  function call(url, data = {}) {
+    return vk.callFunction({ url, data, fail: () => {} });
+  }
+
+  async function loadMeta() {
+    const res = await call('mail/kh/presetList');
+    presets.value = res.presets || [];
+    categories.value = res.categories || [];
+  }
+
+  async function loadAccounts() {
+    const res = await call('mail/kh/accountList');
+    accounts.value = res.rows || [];
+  }
+
+  async function loadRules() {
+    const res = await call('mail/kh/ruleList');
+    rules.value = res.rows || [];
+  }
+
+  async function refresh() {
+    if (!vk.checkToken()) {
+      loggedIn.value = false;
+      return;
+    }
+    loggedIn.value = true;
+    loading.value = true;
+    error.value = '';
+    try {
+      await loadMeta();
+      await loadAccounts();
+      await loadRules();
+    } catch (err) {
+      error.value = errorMessage(err, '加载设置失败');
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  function backToInbox() {
+    goBack('/pages/mail/index/index');
+  }
+
+  function goLogin() {
+    const redirect = encodeURIComponent('/pages/mail/settings/settings');
+    vk.navigateTo({ url: `/pages-template/templates/auth/index/index?uniIdRedirectUrl=${redirect}` });
+  }
+
+  function providerLabelOf(key) {
+    const preset = presets.value.find((item) => item.key === key);
+    return preset ? preset.label : '自定义邮箱';
+  }
+
+  function accountStatusText(account) {
+    if (account.status === 'error') return '连接异常';
+    if (account.status === 'disabled') return '已停用';
+    return '正常';
+  }
+
+  function resetForm() {
+    Object.assign(form, {
+      _id: '',
+      email: '',
+      name: '',
+      auth_pass: '',
+      provider: 'auto',
+      imap_host: '',
+      imap_port: '993',
+      imap_secure: true,
+      smtp_host: '',
+      smtp_port: '465',
+      smtp_secure: true,
+    });
+    showAdvanced.value = false;
+    testResult.value = null;
+  }
+
+  function startAdd() {
+    resetForm();
+    editing.value = true;
+  }
+
+  function cancelForm() {
+    editing.value = false;
+    resetForm();
+  }
+
+  function editAccount(account) {
+    Object.assign(form, {
+      _id: account._id,
+      email: account.email || '',
+      name: account.name || '',
+      auth_pass: '',
+      provider: account.provider || 'custom',
+      imap_host: (account.imap && account.imap.host) || '',
+      imap_port: String((account.imap && account.imap.port) || 993),
+      imap_secure: !(account.imap && account.imap.secure === false),
+      smtp_host: (account.smtp && account.smtp.host) || '',
+      smtp_port: String((account.smtp && account.smtp.port) || 465),
+      smtp_secure: !(account.smtp && account.smtp.secure === false),
+    });
+    editing.value = true;
+    showAdvanced.value = true;
+    testResult.value = null;
+    activeTab.value = 'accounts';
+  }
+
+  function applyPreset(preset) {
+    if (!preset) return;
+    form.provider = preset.key;
+    form.imap_host = preset.imap.host;
+    form.imap_port = String(preset.imap.port);
+    form.imap_secure = preset.imap.secure !== false;
+    form.smtp_host = preset.smtp.host;
+    form.smtp_port = String(preset.smtp.port);
+    form.smtp_secure = preset.smtp.secure !== false;
+  }
+
+  function detectProvider(force = false) {
+    const email = form.email.trim().toLowerCase();
+    const at = email.lastIndexOf('@');
+    if (at === -1) return;
+    const domain = email.slice(at + 1);
+    const preset = presets.value.find((item) => (item.domains || []).includes(domain));
+    if (preset) {
+      if (force || form.provider === 'auto' || !form.imap_host) {
+        applyPreset(preset);
+        if (force) vk.toast(`已识别为${preset.label}`);
+      }
+    } else if (!form.imap_host && !form.smtp_host) {
+      form.provider = 'custom';
+      form.imap_host = `imap.${domain}`;
+      form.smtp_host = `smtp.${domain}`;
+    }
+  }
+
+  function autoDetectProvider() {
+    detectProvider(false);
+  }
+
+  function manualDetectProvider() {
+    detectProvider(true);
+  }
+
+  function onProviderChange(event) {
+    const index = Number(event.detail.value);
+    const option = providerOptions.value[index] || providerOptions.value[0];
+    if (option.key === 'auto') {
+      form.provider = 'auto';
+      autoDetectProvider();
+      return;
+    }
+    if (option.key === 'custom') {
+      form.provider = 'custom';
+      return;
+    }
+    const preset = presets.value.find((item) => item.key === option.key);
+    if (preset) applyPreset(preset);
+  }
+
+  function buildAccountPayload() {
+    return {
+      ...(form._id ? { _id: form._id } : {}),
+      email: form.email.trim(),
+      name: form.name.trim(),
+      provider: form.provider === 'auto' ? undefined : form.provider,
+      auth_pass: form.auth_pass.trim(),
+      imap: {
+        host: form.imap_host.trim(),
+        port: Number(form.imap_port),
+        secure: form.imap_secure,
+      },
+      smtp: {
+        host: form.smtp_host.trim(),
+        port: Number(form.smtp_port),
+        secure: form.smtp_secure,
+      },
+    };
+  }
+
+  function validateForm(needPassword) {
+    const email = form.email.trim();
+    if (!email || email.indexOf('@') === -1) {
+      vk.toast('请填写正确的邮箱地址');
+      return false;
+    }
+    if (needPassword && !form._id && !form.auth_pass.trim()) {
+      vk.toast('请填写授权码');
+      return false;
+    }
+    if (!form.imap_host.trim() || !form.smtp_host.trim()) {
+      vk.toast('请填写 IMAP 和 SMTP 服务器地址');
+      return false;
+    }
+    if (!Number(form.imap_port) || !Number(form.smtp_port)) {
+      vk.toast('请填写正确的端口');
+      return false;
+    }
+    return true;
+  }
+
+  async function testConnection() {
+    if (testing.value || !validateForm(true)) return;
+    testing.value = true;
+    testResult.value = null;
+    try {
+      const data = buildAccountPayload();
+      if (form._id && !data.auth_pass) delete data.auth_pass;
+      const res = await call('mail/kh/accountTest', data);
+      testResult.value = res;
+      vk.toast(res.ok ? '连接正常' : '连接失败，请查看下方原因');
+    } catch (err) {
+      testResult.value = { ok: false, imap: { ok: false, error: errorMessage(err, '测试失败') }, smtp: { ok: false, error: '' } };
+      vk.toast(errorMessage(err, '测试失败'));
+    } finally {
+      testing.value = false;
+    }
+  }
+
+  async function testSavedAccount(account) {
+    if (testingId.value) return;
+    testingId.value = account._id;
+    try {
+      const res = await call('mail/kh/accountTest', { _id: account._id });
+      vk.toast(res.ok ? '连接正常' : '连接失败');
+      await loadAccounts();
+    } catch (err) {
+      vk.toast(errorMessage(err, '测试失败'));
+    } finally {
+      testingId.value = '';
+    }
+  }
+
+  async function saveAccount() {
+    if (saving.value || !validateForm(true)) return;
+    saving.value = true;
+    try {
+      await call('mail/kh/accountSave', buildAccountPayload());
+      vk.toast('已保存');
+      editing.value = false;
+      resetForm();
+      await loadAccounts();
+    } catch (err) {
+      vk.toast(errorMessage(err, '保存失败'));
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  function removeAccount(account) {
+    uni.showModal({
+      title: '删除邮箱',
+      content: `确认删除 ${account.email}？邮件、规则和日志会一起删除。`,
+      success: async (res) => {
+        if (!res.confirm) return;
+        try {
+          await call('mail/kh/accountRemove', { _id: account._id });
+          vk.toast('已删除');
+          await loadAccounts();
+          await loadRules();
+        } catch (err) {
+          vk.toast(errorMessage(err, '删除失败'));
+        }
+      },
+    });
+  }
+
+  async function toggleAccountAi(account) {
+    const next = !(account.ai_enabled !== false);
+    try {
+      await call('mail/kh/accountSave', {
+        _id: account._id,
+        email: account.email,
+        ai_enabled: next,
+      });
+      account.ai_enabled = next;
+    } catch (err) {
+      vk.toast(errorMessage(err, '操作失败'));
+    }
+  }
+
+  function testErrorText(result) {
+    if (!result || result.ok) return '';
+    return result.error ? `：${result.error}` : '';
+  }
+
+  function ruleConditionText(rule) {
+    const match = rule.match || {};
+    const key = Object.keys(match)[0];
+    if (!key) return '无匹配条件';
+    const map = {
+      from_domain: '发件人域名',
+      from_contains: '发件人包含',
+      subject_regex: '主题正则',
+      body_contains: '正文包含',
+      ai_category: 'AI 分类',
+      has_attachment: '是否含附件',
+    };
+    return `${map[key] || key}：${String(match[key])}`;
+  }
+
+  function ruleActionText(rule) {
+    const map = {
+      add_tag: '打标签',
+      archive: '归档',
+      mark_read: '标记已读',
+      star: '星标',
+      skip_ai: '跳过 AI',
+      create_draft: '标记需回复',
+    };
+    const list = (rule.actions || []).map((item) => (item.type === 'add_tag' ? `打标签（${item.value}）` : map[item.type] || item.type));
+    return `动作：${list.join('、') || '未配置'}`;
+  }
+
+  function startAddRule() {
+    ruleForm.name = '';
+    ruleForm.account_id = '';
+    ruleForm.condition_type = 'from_domain';
+    ruleForm.condition_value = '';
+    ruleForm.action_type = 'add_tag';
+    ruleForm.action_value = '';
+    ruleForm.priority = '100';
+    ruleEditing.value = true;
+    activeTab.value = 'ai';
+  }
+
+  function cancelRule() {
+    ruleEditing.value = false;
+  }
+
+  function onRuleAccountChange(event) {
+    const index = Number(event.detail.value);
+    ruleForm.account_id = index === 0 ? '' : accounts.value[index - 1]._id;
+  }
+
+  function onConditionChange(event) {
+    const index = Number(event.detail.value);
+    ruleForm.condition_type = conditionOptions[index].key;
+    ruleForm.condition_value = '';
+  }
+
+  function onCategoryChange(event) {
+    const index = Number(event.detail.value);
+    ruleForm.condition_value = categories.value[index] || '';
+  }
+
+  function onActionChange(event) {
+    const index = Number(event.detail.value);
+    ruleForm.action_type = actionOptions[index].key;
+    ruleForm.action_value = '';
+  }
+
+  async function saveRule() {
+    if (ruleSaving.value) return;
+    if (!ruleForm.name.trim()) {
+      vk.toast('请填写规则名称');
+      return;
+    }
+    if (!ruleForm.condition_value.trim()) {
+      vk.toast('请填写条件值');
+      return;
+    }
+    if (ruleForm.action_type === 'add_tag' && !ruleForm.action_value.trim()) {
+      vk.toast('请填写标签名');
+      return;
+    }
+    ruleSaving.value = true;
+    try {
+      const match = {};
+      match[ruleForm.condition_type] = ruleForm.condition_value.trim();
+      const action = { type: ruleForm.action_type };
+      if (ruleForm.action_type === 'add_tag') action.value = ruleForm.action_value.trim();
+      await call('mail/kh/ruleSave', {
+        name: ruleForm.name.trim(),
+        account_id: ruleForm.account_id,
+        enabled: true,
+        priority: Number(ruleForm.priority) || 100,
+        match,
+        actions: [action],
+        stop_on_match: true,
+      });
+      vk.toast('规则已保存');
+      ruleEditing.value = false;
+      await loadRules();
+    } catch (err) {
+      vk.toast(errorMessage(err, '保存失败'));
+    } finally {
+      ruleSaving.value = false;
+    }
+  }
+
+  async function toggleRule(rule) {
+    try {
+      await call('mail/kh/ruleSave', {
+        _id: rule._id,
+        name: rule.name,
+        account_id: rule.account_id || '',
+        enabled: rule.enabled === false,
+        priority: rule.priority,
+        match: rule.match,
+        actions: rule.actions,
+        stop_on_match: rule.stop_on_match !== false,
+      });
+      rule.enabled = rule.enabled === false;
+    } catch (err) {
+      vk.toast(errorMessage(err, '操作失败'));
+    }
+  }
+
+  function removeRule(rule) {
+    uni.showModal({
+      title: '删除规则',
+      content: `确认删除规则“${rule.name}”？`,
+      success: async (res) => {
+        if (!res.confirm) return;
+        try {
+          await call('mail/kh/ruleRemove', { _id: rule._id });
+          vk.toast('已删除');
+          await loadRules();
+        } catch (err) {
+          vk.toast(errorMessage(err, '删除失败'));
+        }
+      },
+    });
+  }
+
+  onShow(() => {
+    refresh();
+  });
+</script>
+
+<style>
+  .set-page {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface);
+  }
+
+  .set-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    line-height: 40px;
+    padding: 0 var(--space-4);
+    margin: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-caption);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    transition: opacity var(--motion-fast) var(--ease-standard);
+  }
+
+  .set-btn-small {
+    height: 34px;
+    line-height: 34px;
+    padding: 0 var(--space-3);
+  }
+
+  .set-btn-primary {
+    color: var(--color-on-accent) !important;
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent);
+  }
+
+  .set-btn-danger {
+    color: var(--color-danger) !important;
+    border-color: var(--color-danger);
+  }
+
+  .set-btn-hover {
+    opacity: 0.72;
+  }
+
+  .set-btn-primary-hover {
+    opacity: 0.82;
+  }
+
+  .set-scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .set-content {
+    width: 100%;
+    max-width: var(--layout-content);
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-6) var(--space-12);
+    box-sizing: border-box;
+  }
+
+  .set-tabs {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    border-bottom: var(--border-width) solid var(--color-border);
+    margin-bottom: var(--space-5);
+  }
+
+  .set-tab {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-3) 0;
+    margin-right: var(--space-6);
+    border-bottom: 2px solid transparent;
+  }
+
+  .set-tab-active {
+    border-bottom-color: var(--color-ink);
+  }
+
+  .set-tab-text {
+    font-size: var(--text-body);
+    line-height: var(--leading-meta);
+    color: var(--color-ink);
+  }
+
+  .set-notice {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .set-notice-text {
+    flex: 1;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-danger);
+  }
+
+  .set-notice-btn {
+    margin-left: var(--space-3);
+  }
+
+  .set-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-12) 0;
+  }
+
+  .set-state-title {
+    font-size: var(--text-card-title);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+  }
+
+  .set-state-desc {
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .set-state-btn {
+    margin-top: var(--space-4);
+  }
+
+  .set-section {
+    padding: var(--space-5) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .set-section-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .set-section-title {
+    font-size: var(--text-card-title);
+    line-height: var(--leading-tight);
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .set-hint {
+    margin-top: var(--space-2);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .set-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-6) 0;
+  }
+
+  .set-empty-title {
+    font-size: var(--text-body);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+  }
+
+  .set-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-3);
+  }
+
+  .set-account,
+  .set-rule {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .set-account-main,
+  .set-rule-main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .set-account-line,
+  .set-rule-line {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .set-account-email,
+  .set-rule-name {
+    flex: 1;
+    font-size: var(--text-body);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+  }
+
+  .set-account-status,
+  .set-rule-priority {
+    margin-left: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .set-account-meta,
+  .set-rule-desc {
+    margin-top: var(--space-1);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .set-account-error {
+    margin-top: var(--space-1);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-danger);
+  }
+
+  .set-rule-status {
+    margin-top: var(--space-1);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted-strong);
+  }
+
+  .set-ai-account {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .set-ai-account-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    margin-right: var(--space-3);
+  }
+
+  .set-account-actions,
+  .set-rule-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+
+  .set-account-actions .set-btn,
+  .set-rule-actions .set-btn {
+    margin: 0 var(--space-2) var(--space-1) 0;
+  }
+
+  .set-form {
+    padding-top: var(--space-6);
+  }
+
+  .set-form-title {
+    font-size: var(--text-body-lg);
+    line-height: var(--leading-tight);
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .set-field {
+    margin-top: var(--space-4);
+  }
+
+  .set-label {
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .set-input {
+    width: 100%;
+    height: 44px;
+    margin-top: var(--space-2);
+    padding: 0 var(--space-3);
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+
+  .set-input-second {
+    margin-top: var(--space-2);
+  }
+
+  .set-input-grow {
+    flex: 1;
+    margin-top: 0;
+  }
+
+  .set-input-port {
+    width: 84px;
+    margin-top: 0;
+    margin-left: var(--space-2);
+  }
+
+  .set-placeholder {
+    color: var(--color-placeholder);
+  }
+
+  .set-inline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--space-2);
+  }
+
+  .set-inline-between {
+    justify-content: space-between;
+    margin-top: 0;
+  }
+
+  .set-inline .set-btn {
+    margin-left: var(--space-2);
+  }
+
+  .set-picker {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    margin-top: var(--space-2);
+    padding: 0 var(--space-3);
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+  }
+
+  .set-picker-second {
+    margin-top: var(--space-2);
+  }
+
+  .set-picker-text {
+    flex: 1;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+  }
+
+  .set-picker-arrow {
+    margin-left: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .set-toggle {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-5);
+    padding: var(--space-3) 0;
+    border-top: var(--border-width) solid var(--color-border);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .set-toggle-text {
+    flex: 1;
+    font-size: var(--text-small);
+    line-height: var(--leading-meta);
+    color: var(--color-ink);
+  }
+
+  .set-toggle-note {
+    margin-left: var(--space-3);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .set-switch {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 44px;
+    height: 24px;
+    padding: var(--space-1);
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+  }
+
+  .set-switch-on {
+    justify-content: flex-end;
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+  }
+
+  .set-switch-knob {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--color-muted);
+  }
+
+  .set-switch-knob-on {
+    background-color: var(--color-surface);
+  }
+
+  .set-test {
+    margin-top: var(--space-4);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .set-test-line {
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted-strong);
+  }
+
+  .set-test-error {
+    color: var(--color-danger);
+  }
+
+  .set-form-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: var(--space-5);
+  }
+
+  .set-form-actions .set-btn {
+    margin: 0 0 var(--space-2) var(--space-2);
+  }
+
+
+
+  .is-wide .set-content {
+    padding-top: var(--space-6);
+  }
+</style>

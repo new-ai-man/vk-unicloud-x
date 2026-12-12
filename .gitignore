@@ -28,6 +28,9 @@ __pycache__/
 .agents/cli/node_modules/
 .agents/cli/template.tar.gz
 .agents/cli/*.tgz
+
+# Secrets
+.env
 **/common/scripts/
 **/rules/env.md
 **/rules/vk-*

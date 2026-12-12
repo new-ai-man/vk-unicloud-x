@@ -1,9 +1,7 @@
 {
-  "$url": "client/feedback.pub_list",
-  "data": {
-    "limit": 5
-  },
-  "uniIdToken": "",
+  "$url": "mail/kh/presetList",
+  "data": {},
+  "uniIdToken": "请替换为登录后的 uni_id_token",
   "vk_context": {
     "appId": "",
     "platform": "web",

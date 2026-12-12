@@ -11,7 +11,7 @@
          class="uvx-parse__content"
          :nodes="contentValue"
          :user-select="selectable"
-         mode="native"
+         :mode="mode"
          @itemclick="handleItemClick"
       />
    </view>
@@ -53,6 +53,7 @@ const props = withDefaults(defineProps<Props>(), {
    previewImg: true,
    selectable: false,
    setTitle: true,
+   mode: "native",
    tagStyle: () : UTSJSONObject => ({}),
    useAnchor: false,
    uStyle: "",

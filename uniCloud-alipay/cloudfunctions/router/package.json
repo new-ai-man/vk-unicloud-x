@@ -10,6 +10,10 @@
     "author": "",
     "license": "ISC",
     "dependencies": {
+        "imap": "0.8.19",
+        "mailparser": "3.7.4",
+        "nodemailer": "6.10.1",
+        "sanitize-html": "2.13.1",
         "uni-config-center": "file:../../../uni_modules/uni-config-center/uniCloud/cloudfunctions/common/uni-config-center",
         "uni-id": "file:../../../uni_modules/uni-id/uniCloud/cloudfunctions/common/uni-id",
         "vk-unicloud": "file:../../../uni_modules/vk-unicloud/uniCloud/cloudfunctions/common/vk-unicloud"

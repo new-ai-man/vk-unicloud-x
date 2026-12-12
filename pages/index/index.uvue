@@ -15,12 +15,12 @@
             hover-class="home-card-hover"
             @click="openEntry(entry)"
           >
-            <view class="home-card-head">
-              <text class="home-card-index">{{ entry.index }}</text>
-              <text class="home-card-arrow">›</text>
+            <text class="home-card-index">{{ entry.index }}</text>
+            <view class="home-card-body">
+              <text class="home-card-title">{{ t(entry.titleKey) }}</text>
+              <text class="home-card-desc">{{ t(entry.descKey) }}</text>
             </view>
-            <text class="home-card-title">{{ t(entry.titleKey) }}</text>
-            <text class="home-card-desc">{{ t(entry.descKey) }}</text>
+            <text class="home-card-arrow">›</text>
           </view>
         </view>
 
@@ -106,7 +106,7 @@
     width: 100%;
     max-width: 1120px;
     margin: 0 auto;
-    padding: 72px 24px 0;
+    padding: 48px 20px 0;
     box-sizing: border-box;
   }
 
@@ -147,15 +147,17 @@
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
-    margin-top: 36px;
-    padding-bottom: 60px;
+    margin-top: 28px;
+    padding-bottom: 40px;
   }
 
   .home-card {
+    position: relative;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     width: 100%;
-    padding: 20px;
+    padding: 14px 16px;
     margin-bottom: 12px;
     border-width: 1px;
     border-style: solid;
@@ -171,37 +173,40 @@
     background-color: var(--color-soft);
   }
 
-  .home-card-head {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
   .home-card-index {
+    flex-shrink: 0;
+    width: 26px;
     font-family: var(--font-mono);
     font-size: 12px;
     letter-spacing: 1px;
     color: var(--color-muted);
   }
 
-  .home-card-arrow {
-    font-size: 18px;
-    color: var(--color-muted);
+  .home-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
   }
 
   .home-card-title {
-    margin-top: 30px;
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 17px;
+    line-height: 24px;
     font-weight: bold;
     color: var(--color-ink);
   }
 
   .home-card-desc {
-    margin-top: 6px;
+    margin-top: 3px;
     font-size: 13px;
-    line-height: 20px;
+    line-height: 19px;
+    color: var(--color-muted);
+  }
+
+  .home-card-arrow {
+    flex-shrink: 0;
+    margin-left: 8px;
+    font-size: 18px;
     color: var(--color-muted);
   }
 
@@ -229,6 +234,10 @@
     opacity: 0.78;
   }
 
+  .home-page.is-medium .home-content {
+    padding: 56px 24px 0;
+  }
+
   .home-page.is-wide .home-content {
     padding: 88px 32px 0;
   }
@@ -241,6 +250,42 @@
   .home-page.is-wide .home-lede {
     font-size: 18px;
     line-height: 30px;
+  }
+
+  .home-page.is-medium .home-card,
+  .home-page.is-wide .home-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 20px;
+  }
+
+  .home-page.is-medium .home-card-index,
+  .home-page.is-wide .home-card-index {
+    width: auto;
+  }
+
+  .home-page.is-medium .home-card-body,
+  .home-page.is-wide .home-card-body {
+    flex: none;
+    margin-top: 30px;
+  }
+
+  .home-page.is-medium .home-card-title,
+  .home-page.is-wide .home-card-title {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .home-page.is-medium .home-card-arrow,
+  .home-page.is-wide .home-card-arrow {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    margin-left: 0;
+  }
+
+  .home-page.is-medium .home-card {
+    width: calc(50% - 8px);
   }
 
   .home-page.is-wide .home-card {

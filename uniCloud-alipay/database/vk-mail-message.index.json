@@ -1,0 +1,54 @@
+[
+  {
+    "IndexName": "account_uid",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        {
+          "Name": "account_id",
+          "Direction": "1"
+        },
+        {
+          "Name": "uid_validity",
+          "Direction": "1"
+        },
+        {
+          "Name": "uid",
+          "Direction": "1"
+        }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "user_date",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        {
+          "Name": "user_id",
+          "Direction": "1"
+        },
+        {
+          "Name": "date",
+          "Direction": "-1"
+        }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "ai_status",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        {
+          "Name": "ai_status",
+          "Direction": "1"
+        },
+        {
+          "Name": "date",
+          "Direction": "1"
+        }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

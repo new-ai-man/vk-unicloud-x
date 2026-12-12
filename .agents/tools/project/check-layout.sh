@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 跨端布局门禁：断点统一、窗口尺寸读取收口、rpx 只用于宽高。
+# 跨端布局门禁：断点统一、窗口尺寸读取收口、rpx 只用于宽高、多列只在断点内生效。
 # 只查应用页面/组件/common；pages 下的官方示例目录不参与。
 set -euo pipefail
 
@@ -57,6 +57,7 @@ for path in sorted(set(scan_files)):
     # 小程序端条件编译块内允许 rpx：小程序以手机为主，且胶囊等尺寸由平台控制。
     mp_stack = []
     mp_active = False
+    selector = ''
 
     for number, line in enumerate(lines, 1):
         text = directive(line)
@@ -82,6 +83,10 @@ for path in sorted(set(scan_files)):
         stripped = line.strip()
         if stripped.startswith(('//', '/*', '*', '<!--')):
             continue
+
+        # 记录当前规则的选择器，用于判断声明是否位于断点作用域。
+        if '{' in line and not stripped.startswith('@'):
+            selector = line.split('{', 1)[0].strip()
 
         # 1) rpx 只允许用于宽高；字号、间距、圆角、边框、阴影等用 px 或 token。
         if not mp_active:
@@ -110,7 +115,21 @@ for path in sorted(set(scan_files)):
                 '改用 @/common/layout 的 windowClass（.is-wide / .is-content / .is-content-wide）'
             )
 
-# 4) 页面用了 JS 断点或 app-shell，就必须在页面顶层调用 usePageWindowSize()，
+        # 4) 多列宽度和网格列数只能写在 .is-* 断点选择器里；compact 默认保持单列。
+        #    否则桌面端的两列/四列会直接漏到手机上，卡片被拉成整屏宽的怪异比例。
+        if re.search(r'(?:width|flex-basis)\s*:\s*calc\([^;{}]*%', line) or re.search(
+            r'grid-template-columns\s*:', line
+        ):
+            if '.is-' not in selector:
+                errors.append(
+                    f'{path}:{number}: 多列宽度/网格列数必须写在 .is-* 断点选择器内；'
+                    'compact 默认单列，桌面多列只做增强'
+                )
+
+        if '}' in line:
+            selector = ''
+
+# 5) 页面用了 JS 断点或 app-shell，就必须在页面顶层调用 usePageWindowSize()，
 #    否则 App 端没有全局 onWindowResize，窗口变化后布局不会同步。
 for path in page_files:
     try:
@@ -128,7 +147,7 @@ for path in page_files:
             'App 端 onResize 不会同步布局'
         )
 
-# 5) uvx-page 在 H5 是普通 view，必须允许内容撑开页面；
+# 6) uvx-page 在 H5 是普通 view，必须允许内容撑开页面；
 #    否则 uni-view 默认 overflow:hidden 会把超过一屏的内容直接裁掉，页面无法滚动。
 uvx_page = root / 'uni_modules/uvx-ui/components/uvx-page/uvx-page.uvue'
 if uvx_page.is_file():

@@ -115,11 +115,11 @@
           </view>
         </view>
 
+        <view class="auth-agreement-area"><auth-agreement v-model="agreed" :disabled="requestState.submitting" /></view>
         <view class="auth-footer">
           <text class="auth-muted">已有账号？</text>
           <text class="auth-link" @click="backToLogin">立即登录</text>
         </view>
-        <view class="auth-agreement-area"><auth-agreement v-model="agreed" :disabled="requestState.submitting" /></view>
       </view>
     </scroll-view>
   </view>

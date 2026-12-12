@@ -120,6 +120,20 @@
     background-color: var(--color-surface);
   }
 
+  /* 用页面底色压住手机外壳图片露出的银色边框，避免深色页面四周出现白边 */
+  .demo-preview-host::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--color-surface);
+    pointer-events: none;
+  }
+
   .demo-preview-placeholder {
     position: absolute;
     left: 10px;

@@ -1,0 +1,270 @@
+<template>
+  <!-- #ifdef H5 -->
+  <view v-if="scrollable" class="mail-html-hint">
+    <text class="mail-html-hint-text">左右滑动查看完整邮件</text>
+  </view>
+  <view class="mail-html-wrap" :class="{ 'mail-html-wrap-loading': loading }">
+    <view :id="hostId" class="mail-html-host"></view>
+    <view v-if="loading" class="mail-html-loading">
+      <text class="mail-html-loading-text">正在加载邮件内容…</text>
+    </view>
+  </view>
+  <!-- #endif -->
+  <!-- #ifndef H5 -->
+  <view class="mail-html-parse">
+    <uvx-parse
+      :content="safeHtml"
+      :mode="parseMode"
+      :copy-link="true"
+      :preview-img="true"
+      :selectable="selectable"
+      :set-title="false"
+    />
+  </view>
+  <!-- #endif -->
+</template>
+
+<script setup>
+  import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+  import { buildMailDocument, cidKey, sanitizeMailHtml, sanitizeMailRichHtml, stripRemoteImages } from '../mail-frame.js';
+
+  const props = defineProps({
+    html: { type: String, default: '' },
+    images: { type: Object, default: () => ({}) },
+    selectable: { type: Boolean, default: true },
+    dark: { type: Boolean, default: false },
+    blockRemoteImages: { type: Boolean, default: false },
+  });
+
+  const effectiveHtml = computed(() => {
+    const source = props.html;
+    return props.blockRemoteImages ? stripRemoteImages(source) : source;
+  });
+
+  const safeHtml = computed(() => {
+    let html = String(effectiveHtml.value || '');
+    const map = props.images || {};
+    html = html.replace(/cid:([^"'\s<>)]+)/gi, (match, token) => map[cidKey(token)] || match);
+    // #ifdef MP
+    // 小程序 rich-text 不支持 style/head，去掉避免把 CSS 源码当正文
+    return sanitizeMailRichHtml(html);
+    // #endif
+    // App 使用 rich-text mode=web，保留 style 才能还原邮件排版
+    return sanitizeMailHtml(html);
+  });
+  // App 用 web 模式得到 webview 渲染，样式还原度更高；其他平台保持默认 native
+  const parseMode = ref('native');
+  // #ifdef APP
+  parseMode.value = 'web';
+  // #endif
+  const hostId = `mail-html-host-${Math.random().toString(36).slice(2)}`;
+
+  // #ifdef H5
+  let mailFrame = null;
+  let mailFrameObserver = null;
+  let mailFrameTimers = [];
+  let readyTimer = null;
+  const scrollable = ref(false);
+  const loading = ref(true);
+
+  function stopReadyPoll() {
+    if (readyTimer) {
+      clearInterval(readyTimer);
+      readyTimer = null;
+    }
+  }
+
+  function syncMailFrameHeight() {
+    if (!mailFrame) return;
+    try {
+      const doc = mailFrame.contentDocument;
+      if (!doc || !doc.body) return;
+      if (loading.value && String(doc.body.innerText || '').trim().length > 0) {
+        loading.value = false;
+      }
+      // 用 body 高度而不是 documentElement.scrollHeight，避免撑高后反过来把结果撑大
+      const overflowing = doc.body.scrollWidth > doc.body.clientWidth + 1;
+      scrollable.value = overflowing;
+      const height =
+        Math.max(160, Math.ceil(doc.body.scrollHeight), Math.ceil(doc.body.offsetHeight)) + (overflowing ? 6 : 0);
+      const current = parseFloat(mailFrame.style.height || '0');
+      if (Math.abs(current - height) > 2) mailFrame.style.height = `${height}px`;
+    } catch (e) {
+      // 文档不可访问时保留默认高度
+    }
+  }
+
+  function startReadyPoll() {
+    stopReadyPoll();
+    let ticks = 0;
+    readyTimer = setInterval(() => {
+      ticks += 1;
+      syncMailFrameHeight();
+      if (!loading.value || ticks > 40) {
+        if (ticks > 40) loading.value = false;
+        stopReadyPoll();
+      }
+    }, 150);
+  }
+
+  function destroyMailFrame() {
+    stopReadyPoll();
+    if (mailFrameObserver) {
+      try {
+        mailFrameObserver.disconnect();
+      } catch (e) {
+        // 忽略释放失败
+      }
+      mailFrameObserver = null;
+    }
+    mailFrameTimers.forEach((timer) => clearTimeout(timer));
+    mailFrameTimers = [];
+    if (mailFrame) {
+      try {
+        mailFrame.remove();
+      } catch (e) {
+        // 忽略移除失败
+      }
+      mailFrame = null;
+    }
+  }
+
+  // 内嵌图片地址到达后就地替换，避免整个 iframe 重建导致闪烁和滚动位置丢失
+  function applyInlineImages() {
+    if (!mailFrame) return;
+    try {
+      const doc = mailFrame.contentDocument;
+      if (!doc) return;
+      const map = props.images || {};
+      doc.querySelectorAll('img').forEach((img) => {
+        const src = img.getAttribute('src') || '';
+        if (!/^cid:/i.test(src)) return;
+        const url = map[cidKey(src)];
+        if (url) img.src = url;
+      });
+      syncMailFrameHeight();
+    } catch (e) {
+      // 文档不可访问时忽略
+    }
+  }
+
+  function mountMailFrame() {
+    destroyMailFrame();
+    if (!effectiveHtml.value) return;
+    const host = document.getElementById(hostId);
+    if (!host) return;
+    loading.value = true;
+    host.innerHTML = '';
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+    frame.style.width = '100%';
+    frame.style.border = '0';
+    frame.style.display = 'block';
+    frame.style.height = '320px';
+    frame.srcdoc = buildMailDocument(effectiveHtml.value, props.dark);
+    frame.onload = () => {
+      loading.value = false;
+      syncMailFrameHeight();
+      applyInlineImages();
+      try {
+        const doc = frame.contentDocument;
+        doc.body.addEventListener('load', syncMailFrameHeight, true);
+        doc.querySelectorAll('img').forEach((img) => {
+          if (!img.complete) img.addEventListener('load', syncMailFrameHeight);
+        });
+        if (typeof ResizeObserver !== 'undefined') {
+          mailFrameObserver = new ResizeObserver(syncMailFrameHeight);
+          mailFrameObserver.observe(doc.body);
+        }
+      } catch (e) {
+        // 忽略监听失败
+      }
+      [200, 600, 1200, 2400].forEach((delay) => {
+        mailFrameTimers.push(setTimeout(syncMailFrameHeight, delay));
+      });
+    };
+    host.appendChild(frame);
+    mailFrame = frame;
+    startReadyPoll();
+  }
+
+  watch(
+    () => [effectiveHtml.value, props.dark],
+    () => {
+      nextTick(mountMailFrame);
+    }
+  );
+
+  watch(
+    () => props.images,
+    () => {
+      applyInlineImages();
+    }
+  );
+
+  onMounted(() => {
+    nextTick(mountMailFrame);
+  });
+
+  onUnmounted(() => {
+    destroyMailFrame();
+  });
+  // #endif
+</script>
+
+<style>
+  .mail-html-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .mail-html-wrap-loading {
+    min-height: 320px;
+  }
+
+  .mail-html-host {
+    width: 100%;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .mail-html-loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .mail-html-loading-text {
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .mail-html-parse {
+    width: 100%;
+  }
+
+  .mail-html-hint {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    padding-bottom: var(--space-2);
+  }
+
+  .mail-html-hint-text {
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+</style>

@@ -1,0 +1,1090 @@
+<template>
+  <view class="detail-page" :class="[themeClass, windowClass]">
+    <uvx-navbar title="邮件详情" :fixed="false" border @left-click="back">
+      <template #left>
+        <uvx-icon name="arrow-left" size="20" color="main"></uvx-icon>
+      </template>
+    </uvx-navbar>
+
+    <scroll-view class="detail-scroll" direction="vertical">
+      <view class="detail-content">
+        <view v-if="loading" class="detail-state">
+          <text class="detail-state-desc">正在加载邮件…</text>
+        </view>
+
+        <view v-else-if="error" class="detail-state">
+          <text class="detail-state-title">邮件加载失败</text>
+          <text class="detail-state-desc">{{ error }}</text>
+          <button class="detail-btn detail-state-btn" hover-class="detail-btn-hover" @click="load">重试</button>
+        </view>
+
+        <template v-else-if="message">
+          <text class="detail-subject">{{ message.subject || '（无主题）' }}</text>
+
+          <view class="detail-meta">
+            <view class="detail-meta-head" @click="metaExpanded = !metaExpanded">
+              <text class="detail-meta-summary">{{ metaSummary }}</text>
+              <text class="detail-meta-toggle">{{ metaExpanded ? '收起' : '详情' }}</text>
+            </view>
+            <template v-if="metaExpanded">
+              <view class="detail-meta-row">
+                <text class="detail-meta-label">发件人</text>
+                <text class="detail-meta-value">{{ addressText(message) }}</text>
+              </view>
+              <view class="detail-meta-row">
+                <text class="detail-meta-label">收件人</text>
+                <text class="detail-meta-value">{{ recipientText }}</text>
+              </view>
+              <view class="detail-meta-row">
+                <text class="detail-meta-label">时间</text>
+                <text class="detail-meta-value">{{ formatMailTime(message.date) }}</text>
+              </view>
+            </template>
+          </view>
+
+          <view class="detail-actions">
+            <button class="detail-btn detail-btn-sm detail-action-btn" hover-class="detail-btn-hover" @click="toggleStar">{{ starred ? '取消星标' : '星标' }}</button>
+            <button class="detail-btn detail-btn-sm detail-action-btn" hover-class="detail-btn-hover" @click="toggleArchive">{{ archived ? '取消归档' : '归档' }}</button>
+            <button class="detail-btn detail-btn-sm detail-action-btn" hover-class="detail-btn-hover" @click="markUnread">标未读</button>
+            <button class="detail-btn detail-btn-sm detail-btn-primary detail-action-btn" hover-class="detail-btn-primary-hover" @click="openReply">回复</button>
+          </view>
+
+          <view v-if="message.ai_status !== 'disabled'" class="detail-ai">
+            <view class="detail-ai-head">
+              <text class="detail-ai-title">AI 分析</text>
+              <text class="detail-ai-status">{{ aiStatusText }}</text>
+            </view>
+
+            <template v-if="message.ai_status === 'done' && message.ai">
+              <view class="detail-ai-rows">
+                <view class="detail-ai-row">
+                  <text class="detail-ai-label">分类</text>
+                  <text class="detail-ai-value">{{ message.ai.category }}</text>
+                </view>
+                <view class="detail-ai-row">
+                  <text class="detail-ai-label">优先级</text>
+                  <text class="detail-ai-value">{{ priorityText }}</text>
+                </view>
+                <view class="detail-ai-row">
+                  <text class="detail-ai-label">需要回复</text>
+                  <text class="detail-ai-value">{{ message.ai.need_reply ? '建议回复' : '可不回复' }}</text>
+                </view>
+              </view>
+              <text v-if="message.ai.summary" class="detail-ai-summary">{{ message.ai.summary }}</text>
+              <view v-if="message.ai.tags && message.ai.tags.length" class="detail-tags">
+                <text v-for="tag in message.ai.tags" :key="tag" class="detail-tag">{{ tag }}</text>
+              </view>
+            </template>
+
+            <text v-else class="detail-ai-note">{{ aiNote }}</text>
+
+            <view class="detail-ai-actions">
+              <button
+                v-if="message.ai_status === 'done'"
+                class="detail-btn detail-btn-sm detail-ai-btn"
+                :loading="generating"
+                :hover-class="generating ? 'none' : 'detail-btn-hover'"
+                @click="generateDraft"
+              >
+                AI 起草回复
+              </button>
+              <button
+                v-if="message.ai_status !== 'done' && message.ai_status !== 'analyzing' && message.ai_status !== 'pending'"
+                class="detail-btn detail-btn-sm detail-ai-btn"
+                :loading="retrying"
+                :hover-class="retrying ? 'none' : 'detail-btn-hover'"
+                @click="retryAi"
+              >
+                加入分析队列
+              </button>
+            </view>
+          </view>
+
+          <view v-if="message.is_auto" class="detail-warning">
+            <text class="detail-warning-text">这是一封自动邮件（通知或推广），发送回复前请确认对方能够接收。</text>
+          </view>
+
+          <view v-if="message.is_auto && !imagesAllowed && mailImages.length" class="detail-image-gate">
+            <text class="detail-image-gate-text">为保护隐私，这封自动/营销邮件的远程图片已隐藏。</text>
+            <button class="detail-btn detail-btn-sm" hover-class="detail-btn-hover" @click="imagesAllowed = true">显示图片</button>
+          </view>
+
+          <view v-if="message.html" class="detail-html">
+            <mail-html-view
+              :html="message.html"
+              :images="inlineImageUrls"
+              :dark="isDark"
+              :block-remote-images="message.is_auto && !imagesAllowed"
+              :selectable="true"
+            />
+          </view>
+          <view v-else class="detail-body">
+            <text class="detail-body-text" :selectable="true">{{ bodyText }}</text>
+          </view>
+
+          <view v-if="!message.html && (!message.is_auto || imagesAllowed) && mailImages.length" class="detail-section">
+            <text class="detail-section-title">图片（{{ mailImages.length }}）</text>
+            <view class="detail-images">
+              <image
+                v-for="(url, index) in mailImages"
+                :key="url"
+                class="detail-image"
+                :src="url"
+                mode="aspectFill"
+                @click="previewImage(index)"
+              />
+            </view>
+          </view>
+
+          <view v-if="!message.html && mailLinks.length" class="detail-section">
+            <text class="detail-section-title">链接（{{ mailLinks.length }}）</text>
+            <view
+              v-for="link in mailLinks"
+              :key="link.url"
+              class="detail-link"
+              hover-class="detail-link-hover"
+              @click="openLink(link.url)"
+            >
+              <text class="detail-link-label">{{ link.label || link.display }}</text>
+              <text class="detail-link-url">{{ link.display }}</text>
+            </view>
+          </view>
+
+          <view v-if="message.attachments && message.attachments.length" class="detail-attachments">
+            <text class="detail-section-title">附件（{{ message.attachments.length }}）</text>
+            <view v-for="(file, index) in message.attachments" :key="index" class="detail-attachment">
+              <view class="detail-attachment-main">
+                <text class="detail-attachment-name">{{ file.filename }}</text>
+                <text class="detail-attachment-size">{{ sizeText(file.size) }}</text>
+              </view>
+              <button
+                class="detail-btn detail-btn-sm"
+                :loading="openingIndex === index"
+                :hover-class="openingIndex === index ? 'none' : 'detail-btn-hover'"
+                @click="openAttachment(index)"
+              >
+                打开
+              </button>
+            </view>
+            <text class="detail-attachment-note">附件按需从邮箱服务器下载，首次打开可能需要几秒。</text>
+          </view>
+
+          <view v-if="message.reply && message.reply.status === 'sent'" class="detail-replied">
+            <text class="detail-replied-text">已于 {{ formatMailTime(message.reply.at) }} 回复：{{ message.reply.subject }}</text>
+          </view>
+
+          <view v-if="replyOpen" class="detail-reply">
+            <text class="detail-section-title">回复</text>
+            <input v-model="replySubject" class="detail-input" placeholder="邮件标题（留空自动使用 Re: 原标题）" placeholder-class="detail-placeholder" />
+            <textarea
+              v-model="replyText"
+              class="detail-textarea"
+              placeholder="回复内容"
+              placeholder-class="detail-placeholder"
+              :maxlength="-1"
+            />
+            <view class="detail-reply-actions">
+              <button class="detail-btn detail-btn-sm" :class="{ 'detail-btn-disabled': generating }" :hover-class="generating ? 'none' : 'detail-btn-hover'" :loading="generating" @click="generateDraft">
+                AI 起草
+              </button>
+              <button class="detail-btn detail-btn-sm" hover-class="detail-btn-hover" @click="closeReply">取消</button>
+              <button class="detail-btn detail-btn-sm detail-btn-primary" :class="{ 'detail-btn-disabled': sending }" :hover-class="sending ? 'none' : 'detail-btn-primary-hover'" :loading="sending" @click="sendReply">
+                发送
+              </button>
+            </view>
+          </view>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { onLoad } from '@dcloudio/uni-app';
+  import vk from '@/uni_modules/vk-unicloud';
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+  import { addressText, extractMailImages, extractMailLinks, formatMailBody, formatMailTime, fromText, getMailDetailCache, setMailDetailCache, sizeText, errorMessage, goBack } from '../common.js';
+  import { cidKey } from '../mail-frame.js';
+  import MailHtmlView from '../components/mail-html-view.uvue';
+
+  const { themeClass, isDark } = useTheme();
+  const { windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  const id = ref('');
+  const message = ref(null);
+  const loading = ref(true);
+  const error = ref('');
+  const replyOpen = ref(false);
+  const replySubject = ref('');
+  const replyText = ref('');
+  const generating = ref(false);
+  const sending = ref(false);
+  const retrying = ref(false);
+  const metaExpanded = ref(false);
+  const openingIndex = ref(-1);
+
+  const starred = computed(() => Boolean(message.value && message.value.starred));
+  const archived = computed(() => Boolean(message.value && message.value.status === 'archived'));
+
+  const mailLinks = computed(() => (message.value ? extractMailLinks(message.value.html, message.value.text) : []));
+  const mailImages = computed(() => (message.value ? extractMailImages(message.value.html) : []));
+
+  const inlineImageUrls = ref({});
+  const imagesAllowed = ref(false);
+
+  const metaSummary = computed(() => {
+    if (!message.value) return '';
+    return `${fromText(message.value)} · ${formatMailTime(message.value.date)}`;
+  });
+
+  const bodyText = computed(() => {
+    if (!message.value) return '';
+    const text = formatMailBody(message.value.text, message.value.subject);
+    return text || '（这封邮件没有可显示的纯文本正文）';
+  });
+
+  const recipientText = computed(() => {
+    if (!message.value) return '';
+    const list = [...(message.value.to || []), ...(message.value.cc || [])];
+    return list.map((item) => item.address || item.name).filter(Boolean).join('，') || '我';
+  });
+
+  const priorityText = computed(() => {
+    const priority = message.value && message.value.ai && message.value.ai.priority;
+    if (priority === 'high') return '高';
+    if (priority === 'low') return '低';
+    return '中';
+  });
+
+  const aiStatusText = computed(() => {
+    if (!message.value) return '';
+    const status = message.value.ai_status;
+    const map = {
+      done: '已完成',
+      pending: '排队中',
+      analyzing: '分析中',
+      failed: '分析失败',
+      skipped: '已跳过',
+      disabled: '未启用',
+    };
+    return map[status] || '未分析';
+  });
+
+  const aiNote = computed(() => {
+    if (!message.value) return '';
+    const status = message.value.ai_status;
+    if (status === 'pending') return '已加入分析队列，下一次定时任务会处理。';
+    if (status === 'analyzing') return '正在分析，稍后刷新查看结果。';
+    if (status === 'failed') return message.value.ai_error || '分析失败，可以重新加入队列。';
+    if (status === 'skipped') return '这封邮件被规则标记为跳过 AI 分析。';
+    if (status === 'disabled') return '这个账号没有启用 AI 分析。';
+    return '还没有分析结果。';
+  });
+
+  function call(url, data = {}) {
+    return vk.callFunction({ url, data, fail: () => {} });
+  }
+
+  let cacheKey = '';
+
+  function cacheCurrent() {
+    if (cacheKey && message.value) {
+      setMailDetailCache(cacheKey, { message: message.value, inlineUrls: inlineImageUrls.value });
+    }
+  }
+
+  async function load() {
+    if (!id.value) return;
+    imagesAllowed.value = false;
+    cacheKey = `${vk.getToken() || ''}:${id.value}`;
+    const cached = getMailDetailCache(cacheKey);
+    if (cached && cached.message) {
+      // 先用缓存秒开，再静默刷新，避免二次进入又等接口
+      message.value = cached.message;
+      inlineImageUrls.value = cached.inlineUrls || {};
+      loading.value = false;
+      loadInlineImages();
+    } else {
+      loading.value = true;
+    }
+    error.value = '';
+    try {
+      const res = await call('mail/kh/messageDetail', { _id: id.value, markRead: true });
+      message.value = res.message || null;
+      inlineImageUrls.value = res.inlineUrls || {};
+      if (message.value && message.value.draft) {
+        replySubject.value = message.value.draft.subject || '';
+        replyText.value = message.value.draft.text || '';
+      }
+      cacheCurrent();
+      if (message.value && message.value._id) {
+        uni.$emit('mail:update', { _id: message.value._id, status: message.value.status || 'read' });
+      }
+      loadInlineImages();
+    } catch (err) {
+      if (!cached) error.value = errorMessage(err, '加载邮件失败');
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  // 把 cid: 内嵌图片换成可访问的临时链接，失败时保留原样
+  async function loadInlineImages() {
+    if (!message.value || !/cid:/i.test(String(message.value.html || ''))) return;
+    const messageId = message.value._id;
+    const html = String(message.value.html || '');
+    const tokens = [];
+    const re = /cid:([^"'\s<>)]+)/gi;
+    let match;
+    while ((match = re.exec(html))) {
+      const key = cidKey(match[1]);
+      if (tokens.indexOf(key) < 0) tokens.push(key);
+    }
+    if (!tokens.length) return;
+
+    // 详情接口已带回缓存图片的临时链接时不再请求云函数
+    const cachedUrls = inlineImageUrls.value;
+    if (tokens.every((key) => cachedUrls[key])) return;
+
+    try {
+      const res = await call('mail/kh/inlineImages', { _id: messageId });
+      if (!message.value || message.value._id !== messageId) return;
+      const next = { ...inlineImageUrls.value };
+      const images = res.images || {};
+      Object.keys(images).forEach((token) => {
+        next[cidKey(token)] = images[token];
+      });
+      inlineImageUrls.value = next;
+      cacheCurrent();
+    } catch (err) {
+      // 内嵌图片失败不影响正文渲染
+    }
+  }
+
+  function back() {
+    goBack('/pages/mail/index/index');
+  }
+
+  function openReply() {
+    replyOpen.value = true;
+  }
+
+  function closeReply() {
+    replyOpen.value = false;
+  }
+
+  async function toggleStar() {
+    if (!message.value) return;
+    const next = !starred.value;
+    try {
+      await call('mail/kh/messageMark', { _id: message.value._id, starred: next });
+      message.value.starred = next;
+      cacheCurrent();
+      uni.$emit('mail:update', { _id: message.value._id, starred: next });
+    } catch (err) {
+      vk.toast(errorMessage(err, '操作失败'));
+    }
+  }
+
+  async function toggleArchive() {
+    if (!message.value) return;
+    const next = archived.value ? 'read' : 'archived';
+    try {
+      await call('mail/kh/messageMark', { _id: message.value._id, status: next });
+      message.value.status = next;
+      cacheCurrent();
+      uni.$emit('mail:update', { _id: message.value._id, status: next });
+      vk.toast(next === 'archived' ? '已归档' : '已取消归档');
+    } catch (err) {
+      vk.toast(errorMessage(err, '操作失败'));
+    }
+  }
+
+  async function markUnread() {
+    if (!message.value) return;
+    try {
+      await call('mail/kh/messageMark', { _id: message.value._id, status: 'unread' });
+      message.value.status = 'unread';
+      cacheCurrent();
+      uni.$emit('mail:update', { _id: message.value._id, status: 'unread' });
+      vk.toast('已标为未读');
+      setTimeout(() => back(), 300);
+    } catch (err) {
+      vk.toast(errorMessage(err, '操作失败'));
+    }
+  }
+
+  async function retryAi() {
+    if (!message.value || retrying.value) return;
+    retrying.value = true;
+    try {
+      await call('mail/kh/messageRetryAi', { _id: message.value._id });
+      message.value.ai_status = 'pending';
+      vk.toast('已加入分析队列');
+    } catch (err) {
+      vk.toast(errorMessage(err, '操作失败'));
+    } finally {
+      retrying.value = false;
+    }
+  }
+
+  async function generateDraft() {
+    if (!message.value || generating.value) return;
+    generating.value = true;
+    try {
+      const res = await call('mail/kh/messageDraft', { _id: message.value._id });
+      const draft = res.draft || {};
+      replySubject.value = draft.subject || replySubject.value;
+      replyText.value = draft.text || replyText.value;
+      replyOpen.value = true;
+      vk.toast('草稿已生成，请检查后发送');
+    } catch (err) {
+      vk.toast(errorMessage(err, 'AI 起草失败'));
+    } finally {
+      generating.value = false;
+    }
+  }
+
+  function sendReply() {
+    if (!message.value || sending.value) return;
+    if (!replyText.value.trim()) {
+      vk.toast('回复内容不能为空');
+      return;
+    }
+    uni.showModal({
+      title: '发送回复',
+      content: `确认发送给 ${addressText(message.value)}？`,
+      success: async (res) => {
+        if (!res.confirm) return;
+        sending.value = true;
+        try {
+          const sent = await call('mail/kh/messageSend', {
+            _id: message.value._id,
+            subject: replySubject.value.trim(),
+            text: replyText.value,
+          });
+          message.value.reply = {
+            status: 'sent',
+            at: Date.now(),
+            subject: replySubject.value.trim() || `Re: ${message.value.subject || ''}`,
+            message_id: sent.messageId,
+          };
+          replyOpen.value = false;
+          vk.toast('已发送');
+        } catch (err) {
+          vk.toast(errorMessage(err, '发送失败'));
+        } finally {
+          sending.value = false;
+        }
+      },
+    });
+  }
+
+  function copyUrl(url) {
+    uni.setClipboardData({
+      data: url,
+      success: () => uni.showToast({ title: '链接已复制，请在浏览器打开', icon: 'none' }),
+    });
+  }
+
+  function openLink(url) {
+    if (!url) return;
+    // #ifdef H5
+    try {
+      window.open(url, '_blank');
+      return;
+    } catch (e) {
+      // 浏览器拦截时退回复制链接
+    }
+    // #endif
+    copyUrl(url);
+  }
+
+  function previewImage(index) {
+    const urls = mailImages.value;
+    if (!urls.length) return;
+    uni.previewImage({ urls, current: urls[index] });
+  }
+
+  async function openAttachment(index) {
+    if (!message.value || openingIndex.value >= 0) return;
+    const file = (message.value.attachments || [])[index];
+    if (!file) return;
+    const isImage = String(file.type || '').indexOf('image/') === 0;
+    // #ifdef H5
+    // 先占住新标签页，避免异步请求后被浏览器拦截弹窗
+    const newWindow = isImage ? null : window.open('', '_blank');
+    // #endif
+    openingIndex.value = index;
+    const hintTimer = setTimeout(() => {
+      uni.showLoading({ title: '正在读取附件', mask: false });
+    }, 600);
+    try {
+      const res = await call('mail/kh/attachmentOpen', { _id: message.value._id, index });
+      const url = res.url;
+      if (!url) throw new Error('附件链接为空');
+      const contentType = String(res.contentType || file.type || '');
+      if (contentType.indexOf('image/') === 0) {
+        uni.previewImage({ urls: [url], current: url });
+        return;
+      }
+      // #ifdef H5
+      if (newWindow) {
+        newWindow.location.href = url;
+        return;
+      }
+      // #endif
+      // #ifdef APP
+      await downloadAndOpen(url);
+      return;
+      // #endif
+      copyUrl(url);
+    } catch (err) {
+      // #ifdef H5
+      if (newWindow) {
+        try {
+          newWindow.close();
+        } catch (e) {
+          // 忽略关闭失败
+        }
+      }
+      // #endif
+      vk.toast(errorMessage(err, '附件打开失败'));
+    } finally {
+      clearTimeout(hintTimer);
+      uni.hideLoading();
+      openingIndex.value = -1;
+    }
+  }
+
+  // #ifdef APP
+  function downloadFile(url) {
+    return new Promise((resolve, reject) => {
+      uni.downloadFile({
+        url,
+        success: (res) => resolve(res),
+        fail: (err) => reject(err),
+      });
+    });
+  }
+
+  function openDocument(filePath) {
+    return new Promise((resolve, reject) => {
+      uni.openDocument({
+        filePath,
+        showMenu: true,
+        success: () => resolve(null),
+        fail: (err) => reject(err),
+      });
+    });
+  }
+
+  async function downloadAndOpen(url) {
+    uni.showLoading({ title: '下载中' });
+    try {
+      const down = await downloadFile(url);
+      if (down.statusCode !== 200) throw new Error('下载失败');
+      await openDocument(down.tempFilePath);
+    } finally {
+      uni.hideLoading();
+    }
+  }
+  // #endif
+
+  onLoad((options) => {
+    id.value = (options && options.id) || '';
+    load();
+  });
+</script>
+
+<style>
+  .detail-page {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface);
+  }
+
+  .detail-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    line-height: 36px;
+    padding: 0 var(--space-3);
+    margin: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-caption);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    white-space: nowrap;
+    transition: opacity var(--motion-fast) var(--ease-standard);
+  }
+
+  .detail-btn-primary {
+    color: var(--color-on-accent) !important;
+    background-color: var(--color-accent) !important;
+    border-color: var(--color-accent);
+  }
+
+  .detail-btn-hover {
+    opacity: 0.72;
+  }
+
+  .detail-btn-primary-hover {
+    opacity: 0.82;
+  }
+
+  .detail-btn-disabled {
+    opacity: 0.5;
+  }
+
+  .detail-btn-sm {
+    height: 30px;
+    line-height: 30px;
+    padding: 0 var(--space-2);
+    font-size: var(--text-meta);
+  }
+
+  .detail-scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .detail-content {
+    width: 100%;
+    max-width: var(--layout-content);
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-6) var(--space-12);
+    box-sizing: border-box;
+  }
+
+  .detail-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-12) 0;
+  }
+
+  .detail-state-title {
+    font-size: var(--text-card-title);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+  }
+
+  .detail-state-desc {
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .detail-state-btn {
+    margin-top: var(--space-4);
+  }
+
+  .detail-subject {
+    font-size: var(--text-h2);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+    font-weight: bold;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-meta {
+    margin-top: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .detail-meta-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .detail-meta-summary {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .detail-meta-toggle {
+    flex-shrink: 0;
+    margin-left: var(--space-2);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .detail-meta-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: var(--space-2);
+  }
+
+  .detail-meta-label {
+    width: 64px;
+    flex-shrink: 0;
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .detail-meta-value {
+    flex: 1;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    margin-top: var(--space-4);
+  }
+
+  .detail-action-btn {
+    flex: 1;
+    min-width: 0;
+    margin-right: var(--space-1);
+  }
+
+  .detail-ai {
+    margin-top: var(--space-4);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-soft);
+  }
+
+  .detail-ai-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .detail-ai-title {
+    font-size: var(--text-small);
+    line-height: var(--leading-meta);
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .detail-ai-status {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .detail-ai-rows {
+    margin-top: var(--space-3);
+  }
+
+  .detail-ai-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--space-1);
+  }
+
+  .detail-ai-label {
+    width: 72px;
+    flex-shrink: 0;
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .detail-ai-value {
+    flex: 1;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+  }
+
+  .detail-ai-summary {
+    margin-top: var(--space-3);
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+  }
+
+  .detail-ai-note {
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .detail-ai-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+
+  .detail-ai-btn {
+    margin: 0 var(--space-2) var(--space-1) 0;
+  }
+
+  .detail-tags {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: var(--space-2);
+  }
+
+  .detail-tag {
+    padding: var(--space-1) var(--space-2);
+    margin: 0 var(--space-2) var(--space-1) 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted-strong);
+  }
+
+  .detail-warning {
+    margin-top: var(--space-4);
+    padding: var(--space-3);
+    border-left: 2px solid var(--color-divider);
+    background-color: var(--color-soft);
+  }
+
+  .detail-warning-text {
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted-strong);
+  }
+
+  .detail-image-gate {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-4);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .detail-image-gate-text {
+    flex: 1;
+    min-width: 0;
+    margin-right: var(--space-3);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted-strong);
+  }
+
+  .detail-body {
+    margin-top: var(--space-5);
+  }
+
+  .detail-html {
+    margin-top: var(--space-5);
+  }
+
+  .detail-body-text {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-section {
+    margin-top: var(--space-5);
+  }
+
+  .detail-images {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: var(--space-3);
+  }
+
+  .detail-image {
+    width: 88px;
+    height: 88px;
+    margin: 0 var(--space-2) var(--space-2) 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .detail-link {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-2) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .detail-link-hover {
+    opacity: 0.7;
+  }
+
+  .detail-link-label {
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-link-url {
+    margin-top: 2px;
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .detail-attachments {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .detail-section-title {
+    font-size: var(--text-small);
+    line-height: var(--leading-meta);
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .detail-attachment {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .detail-attachment-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .detail-attachment-name {
+    width: 100%;
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .detail-attachment-size {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .detail-attachment-note {
+    margin-top: var(--space-2);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .detail-replied {
+    margin-top: var(--space-4);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .detail-replied-text {
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted-strong);
+  }
+
+  .detail-reply {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .detail-input {
+    width: 100%;
+    height: 44px;
+    margin-top: var(--space-3);
+    padding: 0 var(--space-3);
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+
+  .detail-textarea {
+    width: 100%;
+    height: 180px;
+    margin-top: var(--space-2);
+    padding: var(--space-3);
+    box-sizing: border-box;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+
+  .detail-placeholder {
+    color: var(--color-placeholder);
+  }
+
+  .detail-reply-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: var(--space-3);
+  }
+
+  .detail-reply-actions .detail-btn {
+    margin: 0 0 var(--space-2) var(--space-2);
+  }
+
+  .is-wide .detail-subject {
+    font-size: var(--text-h1);
+  }
+
+  .is-wide .detail-content {
+    padding-top: var(--space-8);
+  }
+</style>

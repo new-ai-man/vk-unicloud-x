@@ -133,7 +133,7 @@ for path in sorted(files):
 # 关键文件必须保留跨端分支，避免以后重构时丢掉 App 检测。
 assertions = [
     ('i18n.ts', ['#ifdef APP', '#ifndef APP', 'getAppBaseInfo', 'getDeviceInfo']),
-    ('common/theme/index.js', ['#ifdef WEB', '#ifdef APP', '#ifdef MP', 'onOsThemeChange', 'onHostThemeChange']),
+    ('common/theme/index.js', ['detectSystemDark', 'DAY_START_HOUR', 'NIGHT_START_HOUR']),
     ('App.uvue', ['initAppLocale']),
     ('main.ts', ['app.use(i18n)']),
 ]

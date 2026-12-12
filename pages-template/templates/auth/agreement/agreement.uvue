@@ -1,0 +1,201 @@
+<template>
+  <view class="agreement-page" :class="[themeClass, windowClass]">
+    <web-header section="templates" />
+    <scroll-view class="agreement-scroll" direction="vertical">
+      <view class="agreement-content">
+        <text class="agreement-eyebrow">LEGAL</text>
+        <text class="agreement-title">{{ title }}</text>
+        <text class="agreement-meta">最近更新：2026 年 12 月 12 日</text>
+
+        <view v-for="section in sections" :key="section.title" class="agreement-section">
+          <text class="agreement-section-title">{{ section.title }}</text>
+          <text v-for="(paragraph, index) in section.paragraphs" :key="index" class="agreement-paragraph">{{ paragraph }}</text>
+        </view>
+
+        <text class="agreement-note">本文为模板示例，正式上线前请根据实际业务、备案要求和律师执业规范补充或替换。</text>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, ref } from 'vue';
+  import { onLoad } from '@dcloudio/uni-app';
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+
+  const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  const USER_SECTIONS = [
+    {
+      title: '一、服务说明',
+      paragraphs: [
+        '本产品提供邮箱账号接入、邮件同步、规则处理、AI 分析与回复草稿等功能。',
+        '你可以在设置中添加支持 IMAP/SMTP 的邮箱账号，并自行决定是否启用 AI 分析。',
+      ],
+    },
+    {
+      title: '二、账号与安全',
+      paragraphs: [
+        '你需要使用自己的账号登录，并妥善保管账号密码。',
+        '邮箱授权码仅用于连接邮件服务器，会在云端加密存储，不会返回给前端。',
+        '如发现账号或邮箱异常，请立即停止使用并修改授权码。',
+      ],
+    },
+    {
+      title: '三、使用规范',
+      paragraphs: [
+        '不得利用本产品发送垃圾邮件、违法内容或侵犯他人权益的内容，也不得进行未经授权的批量发送。',
+        '不得尝试绕过权限、批量抓取他人邮件或干扰服务运行。',
+      ],
+    },
+    {
+      title: '四、AI 生成内容',
+      paragraphs: [
+        'AI 分析、摘要和回复草稿仅供参考，不构成法律意见。',
+        '对外发送前，你需要自行核对事实、措辞和收件人，并对发送结果负责。',
+      ],
+    },
+    {
+      title: '五、服务变更与终止',
+      paragraphs: [
+        '我们可能根据业务需要调整功能或停止服务，并尽可能提前提示。',
+        '你可以随时删除邮箱账号；删除后相关邮件、规则和日志会一并清理。',
+      ],
+    },
+    {
+      title: '六、联系我们',
+      paragraphs: ['如对本协议有疑问，可通过产品内的反馈入口联系我们。'],
+    },
+  ];
+
+  const PRIVACY_SECTIONS = [
+    {
+      title: '一、我们收集的信息',
+      paragraphs: [
+        '账号信息：登录账号、用户 ID。',
+        '邮箱信息：邮箱地址、IMAP/SMTP 服务器配置、加密后的授权码。',
+        '邮件信息：发件人、收件人、主题、正文、时间和附件元信息。',
+        '使用信息：同步、规则、AI 分析和发送日志。',
+      ],
+    },
+    {
+      title: '二、使用目的',
+      paragraphs: [
+        '连接并同步你的邮箱；按规则整理邮件；调用 AI 进行分类、摘要和回复草稿；排查故障和保障安全。',
+      ],
+    },
+    {
+      title: '三、存储与安全',
+      paragraphs: [
+        '数据存储在 uniCloud 云端，仅当前登录用户可访问。',
+        '邮箱授权码使用 AES-256-GCM 加密存储，前端不会获取明文。',
+        '我们按最小必要原则保留数据；删除账号时会清理相关邮件、规则和日志。',
+      ],
+    },
+    {
+      title: '四、第三方处理',
+      paragraphs: [
+        '启用 AI 分析时，邮件主题和正文会发送给你配置的 AI 网关及上游模型服务，用于生成分类、摘要或回复草稿。',
+        '你可以随时在邮箱设置中关闭 AI 分析。',
+      ],
+    },
+    {
+      title: '五、你的权利',
+      paragraphs: [
+        '你可以查看、标记、归档、删除邮件，修改或删除邮箱账号。',
+        '你可以关闭 AI 分析，或删除账号以清理相关数据。',
+      ],
+    },
+    {
+      title: '六、联系我们',
+      paragraphs: ['如需行使上述权利或有其他疑问，可通过产品内的反馈入口联系我们。'],
+    },
+  ];
+
+  const type = ref('user');
+  const title = computed(() => (type.value === 'privacy' ? '隐私政策' : '用户协议'));
+  const sections = computed(() => (type.value === 'privacy' ? PRIVACY_SECTIONS : USER_SECTIONS));
+
+  onLoad((options) => {
+    type.value = options && options.type === 'privacy' ? 'privacy' : 'user';
+  });
+</script>
+
+<style>
+  .agreement-page {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface);
+  }
+
+  .agreement-scroll {
+    flex: 1;
+  }
+
+  .agreement-content {
+    width: 100%;
+    max-width: var(--layout-content);
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-6) var(--space-12);
+    box-sizing: border-box;
+  }
+
+  .agreement-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    letter-spacing: 2px;
+    color: var(--color-muted);
+  }
+
+  .agreement-title {
+    margin-top: var(--space-2);
+    font-size: var(--text-h2);
+    line-height: var(--leading-tight);
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .agreement-meta {
+    margin-top: var(--space-2);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .agreement-section {
+    margin-top: var(--space-6);
+  }
+
+  .agreement-section-title {
+    font-size: var(--text-card-title);
+    line-height: var(--leading-tight);
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .agreement-paragraph {
+    margin-top: var(--space-2);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+  }
+
+  .agreement-note {
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .is-wide .agreement-title {
+    font-size: var(--text-h1);
+  }
+</style>

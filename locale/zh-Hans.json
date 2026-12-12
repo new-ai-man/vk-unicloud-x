@@ -21,7 +21,7 @@
   "theme.mode.light": "浅色",
   "theme.mode.dark": "深色",
   "theme.color": "界面主题",
-  "theme.hint": "自动会跟随系统；手动选择后记住本机。",
+  "theme.hint": "系统模式按时间段自动切换，白天浅色、夜间深色；手动选择后记住本机。",
   "locale.title": "语言",
   "locale.zh-Hans": "简体中文",
   "locale.zh-Hant": "繁體中文",
@@ -164,5 +164,6 @@
   "demo.detail.copy": "复制",
   "demo.detail.copied": "已复制",
   "category.auth": "认证",
-  "category.account": "账号"
+  "category.account": "账号",
+  "category.mail": "邮箱"
 }

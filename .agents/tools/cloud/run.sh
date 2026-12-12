@@ -16,6 +16,10 @@ usage() {
 示例:
   ./.agents/tools/cloud/run.sh client/feedback.pub_list '{"limit":5}'
   ./.agents/tools/cloud/run.sh client/feedback.pub_submit '{"nickname":"测试","content":"本地联调","rating":5}'
+  ./.agents/tools/cloud/run.sh mail/kh/presetList '{}'
+
+注意:
+  kh/sys 接口需要在 router.param.json 里填入有效的 uniIdToken
 
 环境变量:
   HBUILDERX_CLI  HBuilderX CLI 路径
@@ -45,15 +49,23 @@ fi
 [ -x "$CLI" ] || fail "找不到可执行的 HBuilderX CLI: $CLI"
 [ -f "$PARAM" ] || fail "找不到 router.param.json: $PARAM"
 
-SERVICE_REL="${URL%.*}"
-METHOD="${URL##*.}"
-[[ "$SERVICE_REL" != "$URL" ]] || fail "URL 必须包含 service.action: $URL"
-[[ "$METHOD" =~ ^[A-Za-z0-9_]+$ ]] || fail "方法名不合法: $METHOD"
-
-SERVICE_FILE="$ROOT/$CLOUD_DIR/cloudfunctions/$ROUTER/service/${SERVICE_REL}.js"
-[ -f "$SERVICE_FILE" ] || fail "service 文件不存在: $SERVICE_FILE"
-if ! grep -Eq "(^|[[:space:]])${METHOD}[[:space:]]*:" "$SERVICE_FILE"; then
-  fail "service 中找不到方法: $METHOD ($SERVICE_FILE)"
+if [[ "$URL" == *.* ]]; then
+  # 云对象：service.action
+  SERVICE_REL="${URL%.*}"
+  METHOD="${URL##*.}"
+  [[ "$METHOD" =~ ^[A-Za-z0-9_]+$ ]] || fail "方法名不合法: $METHOD"
+  SERVICE_FILE="$ROOT/$CLOUD_DIR/cloudfunctions/$ROUTER/service/${SERVICE_REL}.js"
+  [ -f "$SERVICE_FILE" ] || fail "service 文件不存在: $SERVICE_FILE"
+  if ! grep -Eq "(^|[[:space:]])${METHOD}[[:space:]]*:" "$SERVICE_FILE"; then
+    fail "service 中找不到方法: $METHOD ($SERVICE_FILE)"
+  fi
+else
+  # 单文件云函数：service/path/file
+  SERVICE_FILE="$ROOT/$CLOUD_DIR/cloudfunctions/$ROUTER/service/${URL}.js"
+  [ -f "$SERVICE_FILE" ] || fail "service 文件不存在: $SERVICE_FILE"
+  if ! grep -Eq '(^|[[:space:]])main[[:space:]]*[:=]' "$SERVICE_FILE"; then
+    fail "service 中找不到 main 导出: $SERVICE_FILE"
+  fi
 fi
 
 if ! printf '%s' "$DATA_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert isinstance(d, dict)' 2>/dev/null; then

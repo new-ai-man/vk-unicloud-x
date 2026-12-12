@@ -130,25 +130,41 @@ if not isinstance(obj, dict):
 
 url = obj.get('$url')
 data = obj.get('data', {})
-if not isinstance(url, str) or '.' not in url:
-    print('  FAIL  $url 必须形如 service.action')
-    sys.exit(1)
-service, method = url.rsplit('.', 1)
-if not re.fullmatch(r'[A-Za-z0-9_./-]+', service) or not re.fullmatch(r'[A-Za-z0-9_]+', method):
+if (
+    not isinstance(url, str)
+    or not re.fullmatch(r'[A-Za-z0-9_./-]+', url)
+    or ('.' not in url and '/' not in url)
+):
     print(f'  FAIL  $url 不合法: {url}')
     sys.exit(1)
 if not isinstance(data, dict):
     print('  FAIL  data 必须是对象')
     sys.exit(1)
 
-service_file = cloud / 'service' / f'{service}.js'
-if not service_file.is_file():
-    print(f'  FAIL  service 文件不存在: {service_file.relative_to(root)}')
-    sys.exit(1)
-text = service_file.read_text(encoding='utf-8')
-if not re.search(r'(^|\s)' + re.escape(method) + r'\s*:', text, re.M):
-    print(f'  FAIL  service 中找不到方法: {method}')
-    sys.exit(1)
+if '.' in url:
+    # 云对象：service.action
+    service, method = url.rsplit('.', 1)
+    if not re.fullmatch(r'[A-Za-z0-9_./-]+', service) or not re.fullmatch(r'[A-Za-z0-9_]+', method):
+        print(f'  FAIL  $url 不合法: {url}')
+        sys.exit(1)
+    service_file = cloud / 'service' / f'{service}.js'
+    if not service_file.is_file():
+        print(f'  FAIL  service 文件不存在: {service_file.relative_to(root)}')
+        sys.exit(1)
+    text = service_file.read_text(encoding='utf-8')
+    if not re.search(r'(^|\s)' + re.escape(method) + r'\s*:', text, re.M):
+        print(f'  FAIL  service 中找不到方法: {method}')
+        sys.exit(1)
+else:
+    # 单文件云函数：service/path/file
+    service_file = cloud / 'service' / f'{url}.js'
+    if not service_file.is_file():
+        print(f'  FAIL  service 文件不存在: {service_file.relative_to(root)}')
+        sys.exit(1)
+    text = service_file.read_text(encoding='utf-8')
+    if not re.search(r'(^|\s)main\s*[:=]', text, re.M):
+        print('  FAIL  service 中找不到 main 导出')
+        sys.exit(1)
 print(f'  PASS  $url={url} 可解析')
 PY
   then

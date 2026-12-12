@@ -101,6 +101,7 @@ page {
   height: 46px;
   padding: 0;
   color: var(--main-color, var(--color-ink));
+  background-color: transparent;
   font-size: 17px;
 }
 
@@ -221,8 +222,7 @@ page {
 }
 
 .auth-agreement-area {
-  margin-top: auto;
-  padding-top: 36px;
+  margin-top: 18px;
   flex-shrink: 0;
 }
 

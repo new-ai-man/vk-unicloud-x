@@ -52,6 +52,13 @@ uni-scroll-view {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
+
+/* H5 内置输入控件默认带白底，暗色主题下会出现白底浅字；统一改为透明，由页面按语义 token 控制底色与文字色。 */
+uni-app uni-input,
+uni-app uni-textarea {
+  background-color: transparent;
+  color: inherit;
+}
 /* #endif */
 
 .uni-row {

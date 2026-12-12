@@ -33,7 +33,7 @@
 
         <view class="design-card">
           <text class="design-card-title">界面主题与明暗模式</text>
-          <text class="design-card-note">先选色相，再选明暗；自动会跟随系统。切换后立即生效，并记录在本机。</text>
+          <text class="design-card-note">先选色相，再选明暗；系统模式按时间段自动切换，白天浅色、夜间深色。切换后立即生效，并记录在本机。</text>
           <theme-switcher class="design-theme-switcher" />
           <view class="design-current">
             <view class="design-current-dot" :style="{ backgroundColor: currentTheme.swatch }"></view>
@@ -105,7 +105,7 @@
   const { windowClass } = useWindowSize();
   usePageWindowSize();
   const currentTheme = computed(() => THEMES.find((item) => item.id === themeId.value) || THEMES[0]);
-  const currentModeName = computed(() => (mode.value === 'auto' ? `跟随系统（${resolvedMode.value === 'dark' ? '深色' : '浅色'}）` : mode.value === 'dark' ? '深色' : '浅色'));
+  const currentModeName = computed(() => (mode.value === 'auto' ? `系统（${resolvedMode.value === 'dark' ? '夜间深色' : '白天浅色'}）` : mode.value === 'dark' ? '深色' : '浅色'));
   const draft = ref('');
   const enabled = ref(true);
   const action = ref('等待操作');

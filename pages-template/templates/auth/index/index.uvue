@@ -62,6 +62,7 @@
             </button>
           </view>
         </view>
+        <view class="auth-agreement-area"><auth-agreement v-model="agreed" :disabled="busy" /></view>
         <view class="auth-footer">
           <text class="auth-muted">还没有账号？</text>
           <text class="auth-link" @click="openPage('/pages-template/templates/auth/register/register')">注册账号</text>
@@ -80,7 +81,6 @@
         </view>
         <text v-else-if="weixinHint.length > 0" class="auth-note">{{ weixinHint }}</text>
         <!-- #endif -->
-        <view class="auth-agreement-area"><auth-agreement v-model="agreed" :disabled="busy" /></view>
       </view>
     </scroll-view>
   </view>

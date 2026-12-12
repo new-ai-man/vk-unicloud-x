@@ -1,0 +1,52 @@
+{
+  "bsonType": "object",
+  "required": ["type", "status"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID"
+    },
+    "user_id": {
+      "bsonType": "string",
+      "title": "用户ID"
+    },
+    "account_id": {
+      "bsonType": "string",
+      "title": "账号ID"
+    },
+    "type": {
+      "bsonType": "string",
+      "title": "类型",
+      "enum": ["sync", "ai", "send", "test", "rule", "attachment"]
+    },
+    "status": {
+      "bsonType": "string",
+      "title": "状态",
+      "enum": ["ok", "error"]
+    },
+    "message": {
+      "bsonType": "string",
+      "title": "摘要"
+    },
+    "detail": {
+      "bsonType": "string",
+      "title": "详情"
+    },
+    "duration_ms": {
+      "bsonType": "long",
+      "title": "耗时毫秒"
+    },
+    "_add_time": {
+      "bsonType": "timestamp",
+      "title": "时间",
+      "forceDefaultValue": {
+        "$env": "now"
+      }
+    }
+  }
+}

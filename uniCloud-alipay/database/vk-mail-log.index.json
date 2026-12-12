@@ -1,0 +1,18 @@
+[
+  {
+    "IndexName": "account_time",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        {
+          "Name": "account_id",
+          "Direction": "1"
+        },
+        {
+          "Name": "_add_time",
+          "Direction": "-1"
+        }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

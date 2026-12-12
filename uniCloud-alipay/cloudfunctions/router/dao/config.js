@@ -42,6 +42,10 @@ module.exports = {
   // 新增表标记点（请勿删除此行注释，自动化建Dao工具需要）
   test: "vk-test", // 测试表
   feedback: "vk-feedback", // 反馈表
+  mailAccount: "vk-mail-account", // 邮件账号表
+  mailMessage: "vk-mail-message", // 邮件表
+  mailRule: "vk-mail-rule", // 邮件规则表
+  mailLog: "vk-mail-log", // 邮件日志表
 
   // ==================== vk框架内置表 ====================
   user: "uni-id-users", // 用户表

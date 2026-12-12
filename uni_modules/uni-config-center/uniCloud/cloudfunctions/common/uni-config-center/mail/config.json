@@ -1,0 +1,23 @@
+{
+  "cryptoKey": "f0a5ae52b3a45d3a7ce139967fa91de030795d34ac723befb292e0956d726947",
+  "aiGateway": {
+    "model": "chat",
+    "temperature": 0.2,
+    "maxTokens": 800,
+    "draftTemperature": 0.4,
+    "draftMaxTokens": 1200,
+    "maxPerRun": 10,
+    "budgetMs": 90000
+  },
+  "sync": {
+    "maxPerRun": 50,
+    "maxMessageBytes": 5242880,
+    "firstSyncCount": 20,
+    "folders": ["INBOX"]
+  },
+  "ai": {
+    "enabled": true,
+    "categories": ["客户咨询", "法院通知", "合同往来", "政策通知", "推广", "系统通知", "其他"],
+    "maxTextChars": 3000
+  }
+}

@@ -244,6 +244,41 @@ const TEMPLATES = [
     ],
     "snippet": "uni.navigateTo({\n  url: '/pages-template/templates/account/closeAccount',\n})",
     "type": "template"
+  },
+  {
+    "slug": "mail",
+    "category": "mail",
+    "title": {
+      "zh-Hans": "邮箱",
+      "zh-Hant": "郵箱",
+      "en": "Mail"
+    },
+    "description": {
+      "zh-Hans": "邮箱账号接入、收件箱、AI 分析和规则管理。",
+      "zh-Hant": "郵箱帳號接入、收件箱、AI 分析和規則管理。",
+      "en": "Mailbox setup, inbox, AI analysis and rules."
+    },
+    "demo": "pages/mail/index/index",
+    "preview": false,
+    "features": [
+      {
+        "zh-Hans": "多邮箱接入",
+        "zh-Hant": "多郵箱接入",
+        "en": "Multiple mailboxes"
+      },
+      {
+        "zh-Hans": "AI 分类与摘要",
+        "zh-Hant": "AI 分類與摘要",
+        "en": "AI triage and summaries"
+      },
+      {
+        "zh-Hans": "规则与回复",
+        "zh-Hant": "規則與回覆",
+        "en": "Rules and replies"
+      }
+    ],
+    "snippet": "uni.navigateTo({\n  url: '/pages/mail/index/index',\n})",
+    "type": "template"
   }
 ];
 
@@ -1613,6 +1648,10 @@ export const DEMO_CATEGORIES = {
     },
     {
       "id": "account",
+      "count": 1
+    },
+    {
+      "id": "mail",
       "count": 1
     }
   ]

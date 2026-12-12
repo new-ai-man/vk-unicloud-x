@@ -1,0 +1,16 @@
+{
+  "name": "ai-gateway",
+  "version": "1.0.0",
+  "description": "统一 AI 网关：opencode Go / Command Code / DeepSeek / 硅基流动",
+  "main": "index.js",
+  "cloudfunction-config": {
+    "memorySize": 256,
+    "timeout": 120,
+    "runtime": "Nodejs18",
+    "path": "/ai-gateway",
+    "triggers": []
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "bsonType": "object",
+  "required": ["user_id", "account_id", "uid", "uid_validity", "message_id"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID"
+    },
+    "user_id": {
+      "bsonType": "string",
+      "title": "用户ID"
+    },
+    "account_id": {
+      "bsonType": "string",
+      "title": "账号ID"
+    },
+    "account_email": {
+      "bsonType": "string",
+      "title": "账号邮箱"
+    },
+    "folder": {
+      "bsonType": "string",
+      "title": "文件夹"
+    },
+    "uid": {
+      "bsonType": "long",
+      "title": "IMAP UID"
+    },
+    "uid_validity": {
+      "bsonType": "long",
+      "title": "UIDVALIDITY"
+    },
+    "message_id": {
+      "bsonType": "string",
+      "title": "Message-ID"
+    },
+    "thread_id": {
+      "bsonType": "string",
+      "title": "会话ID"
+    },
+    "in_reply_to": {
+      "bsonType": "string",
+      "title": "In-Reply-To"
+    },
+    "references": {
+      "bsonType": "array",
+      "title": "References"
+    },
+    "from": {
+      "bsonType": "object",
+      "title": "发件人"
+    },
+    "to": {
+      "bsonType": "array",
+      "title": "收件人"
+    },
+    "cc": {
+      "bsonType": "array",
+      "title": "抄送"
+    },
+    "reply_to": {
+      "bsonType": "object",
+      "title": "回复地址"
+    },
+    "subject": {
+      "bsonType": "string",
+      "title": "主题"
+    },
+    "date": {
+      "bsonType": "timestamp",
+      "title": "邮件时间"
+    },
+    "size": {
+      "bsonType": "long",
+      "title": "原始大小"
+    },
+    "text": {
+      "bsonType": "string",
+      "title": "纯文本正文"
+    },
+    "html": {
+      "bsonType": "string",
+      "title": "HTML 正文"
+    },
+    "preview": {
+      "bsonType": "string",
+      "title": "正文摘要"
+    },
+    "has_attachments": {
+      "bsonType": "bool",
+      "title": "是否含附件"
+    },
+    "attachments": {
+      "bsonType": "array",
+      "title": "附件元信息"
+    },
+    "inline_images": {
+      "bsonType": "array",
+      "title": "内嵌图片缓存"
+    },
+    "ai_status": {
+      "bsonType": "string",
+      "title": "AI 状态",
+      "enum": ["pending", "analyzing", "done", "failed", "skipped", "disabled"]
+    },
+    "ai": {
+      "bsonType": "object",
+      "title": "AI 分析结果"
+    },
+    "ai_error": {
+      "bsonType": "string",
+      "title": "AI 错误"
+    },
+    "ai_attempts": {
+      "bsonType": "int",
+      "title": "AI 尝试次数"
+    },
+    "ai_started_at": {
+      "bsonType": "timestamp",
+      "title": "AI 开始时间"
+    },
+    "ai_analyzed_at": {
+      "bsonType": "timestamp",
+      "title": "AI 完成时间"
+    },
+    "is_auto": {
+      "bsonType": "bool",
+      "title": "是否自动邮件"
+    },
+    "tags": {
+      "bsonType": "array",
+      "title": "标签"
+    },
+    "status": {
+      "bsonType": "string",
+      "title": "状态",
+      "enum": ["unread", "read", "archived"]
+    },
+    "starred": {
+      "bsonType": "bool",
+      "title": "是否星标"
+    },
+    "need_draft": {
+      "bsonType": "bool",
+      "title": "是否需要回复草稿"
+    },
+    "rule_hits": {
+      "bsonType": "array",
+      "title": "命中的规则"
+    },
+    "draft": {
+      "bsonType": "object",
+      "title": "AI 回复草稿"
+    },
+    "reply": {
+      "bsonType": "object",
+      "title": "回复记录"
+    },
+    "_add_time": {
+      "bsonType": "timestamp",
+      "title": "入库时间",
+      "forceDefaultValue": {
+        "$env": "now"
+      }
+    }
+  }
+}

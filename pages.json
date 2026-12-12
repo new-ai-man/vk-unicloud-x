@@ -11,6 +11,27 @@
       "style": {
         "navigationBarTitleText": "首页"
       }
+    },
+    {
+      "path": "pages/mail/index/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "邮箱"
+      }
+    },
+    {
+      "path": "pages/mail/detail/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "邮件详情"
+      }
+    },
+    {
+      "path": "pages/mail/settings/settings",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "邮箱设置"
+      }
     }
   ],
   "subPackages": [
@@ -652,6 +673,12 @@
           "path": "auth/forget/forget",
           "style": {
             "navigationBarTitleText": "找回密码"
+          }
+        },
+        {
+          "path": "auth/agreement/agreement",
+          "style": {
+            "navigationBarTitleText": "协议与政策"
           }
         },
         {

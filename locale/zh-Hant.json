@@ -21,7 +21,7 @@
   "theme.mode.light": "淺色",
   "theme.mode.dark": "深色",
   "theme.color": "介面主題",
-  "theme.hint": "自動會跟隨系統；手動選擇後記住本機。",
+  "theme.hint": "系統模式按時間段自動切換，白天淺色、夜間深色；手動選擇後記住本機。",
   "locale.title": "語言",
   "locale.zh-Hans": "簡體中文",
   "locale.zh-Hant": "繁體中文",
@@ -164,5 +164,6 @@
   "demo.detail.copy": "複製",
   "demo.detail.copied": "已複製",
   "category.auth": "認證",
-  "category.account": "帳號"
+  "category.account": "帳號",
+  "category.mail": "郵箱"
 }

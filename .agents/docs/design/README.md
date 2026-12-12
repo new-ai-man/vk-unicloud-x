@@ -145,7 +145,7 @@ setMode('auto');   // 跟随系统
 toggleMode();      // 浅/深切换
 ```
 
-`auto` 在 H5 用 `prefers-color-scheme`，App/小程序用系统主题 API；`resolvedMode` 是最终生效值。手动切换后会同步 uvx 的 `setTheme`，让输入框、picker、slider 等依赖 `isDark` 的组件也一起变暗。
+`auto`（系统模式）按本机时间段自动切换：6:00-18:00 为浅色，其余时间为深色；`initThemeMode()` 每分钟校准一次，跨过时间段边界后自动切换。`resolvedMode` 是最终生效值。手动切换后会同步 uvx 的 `setTheme`，让输入框、picker、slider 等依赖 `isDark` 的组件也一起变暗。
 
 新增主题时改对应设计系统的 `runtime.json` 的 `themes` 和 `themes.css`，然后运行：
 
@@ -252,6 +252,38 @@ usePageWindowSize(); // 页面级调用，处理 App 旋转和分屏
 ```
 
 `windowClass` 会同时带上 `is-compact` / `is-medium` / `is-wide`，以及 `is-content` / `is-content-wide` / `is-header-compact`。应用页面和组件**不要写 `@media` 宽度查询**：各端支持版本不一致，统一在根节点挂 `windowClass`，CSS 用 `.is-wide .xxx` 这类后代选择器。`@media (hover: hover)` 等非宽度查询仍可使用。
+
+### 9.1 响应式配方：先写 compact，再做增强
+
+多端美观不是把桌面样式压成 100% 宽，而是每个区块在 compact 下都有独立配方。基线：
+
+| 项目 | compact（< 600） | medium（600–899） | wide+（≥ 900） |
+| --- | --- | --- | --- |
+| 页面留白 | 左右 16–20px，顶部 40–56px | 左右 24px | 内容居中，最大宽度 + 左右 32px |
+| 首屏标题 | 32–40px / 40–48px 行高 | 40–48px | 48–56px / 56–64px |
+| 卡片网格 | 1 列列表行：索引在左、标题/描述居中、箭头在右 | 2 列卡片 | 2 列，`is-content` 4 列 |
+| 卡片内边距 | 14–16px | 20px | 20–24px |
+| 区块间距 | 12–16px | 16–24px | 24–32px |
+| 正文 | 15–16px，左右留白 ≥16px | 16px | 行宽 640–720px 封顶 |
+| 触控目标 | ≥44×44px | ≥44×44px | 鼠标可用时 32–36px 可接受 |
+
+落地约定：
+
+1. 基础样式写 compact 单列，`.is-medium` / `.is-wide` / `.is-content` 只做增强，不反向覆盖。
+2. 网格瓦片在 compact 下换成「列表行」结构：索引、标题、描述、箭头重新对齐，不能只把卡片拉成 100% 宽。
+3. 桌面 hover 才出现的信息（箭头、次级操作），compact 必须有常驻替代。
+4. 一屏只讲一件事：compact 下描述不超过两行，次要说明放到下一屏或折叠。
+5. 页面根节点保留 `themeClass` + `windowClass`，并调用 `usePageWindowSize()`。
+
+### 9.2 布局门禁
+
+`npm test` 里的 `check-layout.sh` 除了检查断点来源、rpx、`@media`、`usePageWindowSize()`，还拦截：
+
+- `width: calc(...%)`、`flex-basis: calc(...%)`、`grid-template-columns` 写在 `.is-*` 之外；
+- 应用页面直接读 `windowWidth` / `innerWidth` / `deviceType`；
+- 非宽高属性使用 rpx。
+
+视觉类问题仍需在 375 / 768 / 1440 三档视口人工或浏览器脚本回归：无横向溢出、首屏关键区块可见、卡片列数与断点一致。
 
 宽屏外壳：
 

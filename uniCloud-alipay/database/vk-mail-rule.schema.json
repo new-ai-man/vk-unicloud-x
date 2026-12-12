@@ -1,0 +1,55 @@
+{
+  "bsonType": "object",
+  "required": ["user_id", "name", "match", "actions"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID"
+    },
+    "user_id": {
+      "bsonType": "string",
+      "title": "用户ID"
+    },
+    "account_id": {
+      "bsonType": "string",
+      "title": "账号ID，空字符串表示全部账号"
+    },
+    "name": {
+      "bsonType": "string",
+      "title": "规则名称",
+      "maxLength": 60
+    },
+    "enabled": {
+      "bsonType": "bool",
+      "title": "是否启用"
+    },
+    "priority": {
+      "bsonType": "int",
+      "title": "优先级，数字越小越先匹配"
+    },
+    "match": {
+      "bsonType": "object",
+      "title": "匹配条件"
+    },
+    "actions": {
+      "bsonType": "array",
+      "title": "命中动作"
+    },
+    "stop_on_match": {
+      "bsonType": "bool",
+      "title": "命中后是否停止后续规则"
+    },
+    "_add_time": {
+      "bsonType": "timestamp",
+      "title": "创建时间",
+      "forceDefaultValue": {
+        "$env": "now"
+      }
+    }
+  }
+}
