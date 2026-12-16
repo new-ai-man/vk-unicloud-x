@@ -1,6 +1,7 @@
 'use strict';
 
 const { sanitizeMailHtml } = require('../util/html');
+const { getMailSettings, isAiOn } = require('../util/settings.js');
 
 module.exports = {
   /**
@@ -31,6 +32,11 @@ module.exports = {
     // 服务端统一清洗 HTML，旧邮件也不需要重新同步
     if (message.html) message.html = sanitizeMailHtml(message.html);
     delete message.html_rich;
+
+    // AI 摘要关闭时不下发摘要文本
+    const settings = await getMailSettings(vk, userInfo._id);
+    if (message.ai && !isAiOn(settings, 'summary')) delete message.ai.summary;
+    res.aiFeatures = settings.ai;
 
     // 已缓存的 cid 内嵌图片直接在详情里带回临时链接，前端无需再次请求
     const inlineImages = Array.isArray(message.inline_images) ? message.inline_images : [];

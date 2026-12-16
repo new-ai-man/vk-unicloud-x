@@ -242,10 +242,83 @@ async function fetchNewMessages({ account, state = {}, limits = {} }) {
     return {
       uidValidity,
       lastUid: nextLastUid,
+      // 首次同步的起点，比它更小的 UID 属于尚未拉取的历史邮件
+      minUid: startUid,
       reset,
       messages,
       skipped,
       remaining: Math.max(0, candidates.length - batch.length - skipped.length),
+    };
+  });
+}
+
+/**
+ * 向更早的历史回溯拉取邮件
+ *
+ * 游标规则：
+ * - state.min_uid 表示已覆盖区间的最小 UID，只拉比它更小的邮件
+ * - 每轮取最接近 min_uid 的 count 封，保证列表能连续向前延伸
+ * - 没有更早的邮件时返回 done=true
+ */
+async function fetchOlderMessages({ account, state = {}, limits = {}, count }) {
+  const folder = limits.folder || 'INBOX';
+  const maxMessageBytes = Math.max(1024, Number(limits.maxMessageBytes) || 5 * 1024 * 1024);
+  const perRun = Math.max(1, Math.min(Number(count) || Number(limits.historyPerRun) || 20, 50));
+
+  return withClient(account, async (client) => {
+    const box = await openBox(client, folder);
+    const uidValidity = Number(box.uidvalidity || 0);
+    const previousValidity = Number(state.uid_validity || 0);
+    const floor = Number(state.min_uid || 0);
+
+    if (previousValidity && previousValidity !== uidValidity) {
+      return { uidValidity, reset: true, messages: [], skipped: [], remaining: 0, minUid: 0, done: false };
+    }
+    if (!floor || floor <= 1) {
+      return { uidValidity, reset: false, messages: [], skipped: [], remaining: 0, minUid: floor, done: true };
+    }
+
+    const upper = floor - 1;
+    const found = await searchUids(client, `1:${upper}`);
+    const candidates = found.filter((uid) => uid <= upper).sort((a, b) => b - a);
+    const picked = candidates.slice(0, perRun);
+    if (!picked.length) {
+      return { uidValidity, reset: false, messages: [], skipped: [], remaining: 0, minUid: floor, done: true };
+    }
+
+    const sizes = await fetchSizes(client, picked);
+    const batch = [];
+    const skipped = [];
+    for (const uid of picked) {
+      const size = Number(sizes[uid] || 0);
+      if (size > maxMessageBytes) {
+        skipped.push({ uid, size, reason: 'too_large' });
+        continue;
+      }
+      batch.push({ uid, size });
+    }
+
+    const messages = await fetchSources(
+      client,
+      batch.map((item) => item.uid)
+    );
+
+    const processedUids = [...messages.map((item) => item.uid), ...skipped.map((item) => item.uid)];
+    const fetched = new Set(messages.map((item) => item.uid));
+    const failedUids = batch.filter((item) => !fetched.has(item.uid)).map((item) => item.uid);
+    const minProcessed = processedUids.length ? Math.min(...processedUids) : floor;
+    // 有邮件没拉成功时不推进游标，下一轮重试，避免历史出现空洞
+    const minUid = failedUids.length ? Math.min(minProcessed, ...picked) : minProcessed;
+    const done = candidates.length <= picked.length && failedUids.length === 0;
+
+    return {
+      uidValidity,
+      reset: false,
+      messages,
+      skipped,
+      remaining: Math.max(0, candidates.length - picked.length),
+      minUid,
+      done,
     };
   });
 }
@@ -266,5 +339,6 @@ async function fetchMessageByUid({ account, folder = 'INBOX', uid }) {
 module.exports = {
   testImap,
   fetchNewMessages,
+  fetchOlderMessages,
   fetchMessageByUid,
 };

@@ -13,6 +13,27 @@
       }
     },
     {
+      "path": "pages/mail/index/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "邮箱"
+      }
+    },
+    {
+      "path": "pages/mail/detail/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "邮件详情"
+      }
+    },
+    {
+      "path": "pages/mail/settings/settings",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "邮箱设置"
+      }
+    },
+    {
       "path": "pages/ssr-probe/ssr-probe",
       "style": {
         "navigationStyle": "custom",
@@ -665,6 +686,12 @@
           "path": "account/closeAccount",
           "style": {
             "navigationBarTitleText": "账号注销"
+          }
+        },
+        {
+          "path": "auth/agreement/agreement",
+          "style": {
+            "navigationBarTitleText": "协议与政策"
           }
         },
         {

@@ -13,6 +13,7 @@
     "maxPerRun": 50,
     "maxMessageBytes": 5242880,
     "firstSyncCount": 20,
+    "historyPerRun": 20,
     "folders": ["INBOX"]
   },
   "ai": {

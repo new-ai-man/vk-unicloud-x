@@ -1,5 +1,7 @@
 'use strict';
 
+const { getMailSettings, isAiOn } = require('../util/settings.js');
+
 module.exports = {
   /**
    * 把邮件重新放入 AI 分析队列
@@ -18,6 +20,9 @@ module.exports = {
     });
     if (!message) return { code: -1, msg: '邮件不存在' };
     if (message.ai_status === 'analyzing') return { code: -1, msg: '正在分析中，请稍后再试' };
+
+    const settings = await getMailSettings(vk, userInfo._id);
+    if (!isAiOn(settings, 'analysis')) return { code: -1, msg: 'AI 分析已关闭，可在「邮箱设置 - AI 功能」中开启' };
 
     await vk.daoCenter.mailMessageDao.updateById({
       id: message._id,

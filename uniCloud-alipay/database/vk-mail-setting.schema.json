@@ -1,0 +1,34 @@
+{
+  "bsonType": "object",
+  "required": ["user_id"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {
+      "description": "ID"
+    },
+    "user_id": {
+      "bsonType": "string",
+      "title": "用户ID"
+    },
+    "ai": {
+      "bsonType": "object",
+      "title": "AI 功能开关，与具体邮箱账号无关"
+    },
+    "_add_time": {
+      "bsonType": "timestamp",
+      "title": "创建时间",
+      "forceDefaultValue": {
+        "$env": "now"
+      }
+    },
+    "_update_time": {
+      "bsonType": "timestamp",
+      "title": "更新时间"
+    }
+  }
+}

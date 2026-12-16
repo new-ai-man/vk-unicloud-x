@@ -46,6 +46,7 @@ module.exports = {
   mailMessage: "vk-mail-message", // 邮件表
   mailRule: "vk-mail-rule", // 邮件规则表
   mailLog: "vk-mail-log", // 邮件日志表
+  mailSetting: "vk-mail-setting", // 邮件偏好设置表
 
   // ==================== vk框架内置表 ====================
   user: "uni-id-users", // 用户表

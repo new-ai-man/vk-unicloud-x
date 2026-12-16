@@ -4,10 +4,16 @@ const { resolveGatewayKey } = require('./config');
 
 const FALLBACK_CATEGORY = '其他';
 const PRIORITIES = ['high', 'normal', 'low'];
+const LANG_PATTERN = /^[a-z]{2}(-[a-z]{2,4})?$/;
 
 function numberOr(value, fallback) {
   const num = Number(value);
   return Number.isFinite(num) ? num : fallback;
+}
+
+function normalizeLang(value) {
+  const lang = String(value || '').trim().toLowerCase();
+  return LANG_PATTERN.test(lang) ? lang : '';
 }
 
 function getUniCloud() {
@@ -89,7 +95,18 @@ function normalizeAnalysis(json, categories) {
   let confidence = Number(json.confidence);
   if (!Number.isFinite(confidence)) confidence = 0;
   confidence = Math.min(1, Math.max(0, confidence));
-  return { category, priority, summary, need_reply, tags, confidence };
+  return {
+    category,
+    priority,
+    summary,
+    need_reply,
+    tags,
+    confidence,
+    lang: normalizeLang(json.lang),
+    // 建议动作，仅作参考，是否执行由用户的「自动整理」开关决定
+    suggest_star: Boolean(json.suggest_star),
+    suggest_archive: Boolean(json.suggest_archive),
+  };
 }
 
 /**
@@ -102,7 +119,7 @@ async function analyzeMail(message, config) {
   const system = [
     '你是一名邮件助理，负责帮律师整理收件箱。',
     '只输出 JSON，不要输出解释或 Markdown 代码块。',
-    'JSON 字段：category（必须从给定分类中选择）、priority（high/normal/low）、summary（不超过60字的中文摘要）、need_reply（是否需要回复，布尔值）、tags（最多3个短标签）、confidence（0到1的小数）。',
+    'JSON 字段：category（必须从给定分类中选择）、priority（high/normal/low）、summary（不超过60字的中文摘要）、need_reply（是否需要回复，布尔值）、tags（最多3个短标签）、confidence（0到1的小数）、lang（正文主要语言，ISO 639-1 小写，如 zh、en、ja）、suggest_star（是否建议星标，布尔值）、suggest_archive（是否建议归档，布尔值）。',
     `可选分类：${categories.join('、')}`,
   ].join('\n');
   const user = [
@@ -178,8 +195,43 @@ async function draftReply({ message, instruction = '', config }) {
   };
 }
 
+/**
+ * 逐段翻译邮件正文，返回与原文段数一致的译文数组
+ */
+async function translateSegments({ segments, config }) {
+  const list = (Array.isArray(segments) ? segments : []).map((item) => String(item || '').trim()).filter(Boolean);
+  if (!list.length) throw new Error('没有可翻译的正文');
+
+  const system = [
+    '你是一名专业翻译，负责把邮件正文翻译成简体中文。',
+    '保留原文的段落顺序与段数，逐段翻译，不要合并、拆分或增删段落。',
+    '数字、金额、日期、案号、公司名、人名、URL、邮箱地址保持原样。',
+    '法律术语按中国大陆常用表述翻译；不确定的专有名词保留英文，并在括号内给出中文。',
+    '只输出 JSON，不要输出解释或 Markdown 代码块。',
+    'JSON 字段：lang（原文语言，ISO 639-1 小写，如 en、ja）、segments（与输入等长的中文译文数组）。',
+  ].join('\n');
+  const user = `请逐段翻译下面 ${list.length} 段邮件正文，输出 ${list.length} 段译文：\n${JSON.stringify(list)}`;
+
+  const result = await chat({
+    config,
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ],
+    temperature: numberOr(config.aiGateway.translateTemperature, 0.1),
+    maxTokens: Math.min(6000, Math.max(600, list.join('').length * 2)),
+  });
+  const json = parseJson(result.content);
+  const translated = Array.isArray(json.segments) ? json.segments.map((item) => String(item || '').trim()) : [];
+  if (translated.length !== list.length) {
+    throw new Error(`译文段数与原文不一致（${translated.length}/${list.length}）`);
+  }
+  return { lang: normalizeLang(json.lang), segments: translated, model: result.model || '' };
+}
+
 module.exports = {
   analyzeMail,
   draftReply,
+  translateSegments,
   parseJson,
 };

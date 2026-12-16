@@ -1,6 +1,8 @@
 {
-  "$url": "mail/kh/presetList",
-  "data": {},
+  "$url": "mail/kh/messageList",
+  "data": {
+    "pageSize": 5
+  },
   "uniIdToken": "请替换为登录后的 uni_id_token",
   "vk_context": {
     "appId": "",

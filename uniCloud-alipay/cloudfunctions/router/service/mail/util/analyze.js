@@ -3,6 +3,7 @@
 const { analyzeMail } = require('./ai');
 const { runRules } = require('./rules');
 const { loadRules } = require('./ruleStore');
+const { getMailSettings, isAiOn } = require('./settings');
 
 function errorText(err) {
   const text = err && err.message ? err.message : String(err);
@@ -51,6 +52,7 @@ async function analyzePending({ vk, _, mailConfig, options = {} }) {
 
   const accountCache = new Map();
   const ruleCache = new Map();
+  const settingCache = new Map();
   let analyzed = 0;
   let failed = 0;
 
@@ -62,7 +64,19 @@ async function analyzePending({ vk, _, mailConfig, options = {} }) {
       accountCache.set(accountId, vk.daoCenter.mailAccountDao.findById(accountId).catch(() => null));
     }
     const account = await accountCache.get(accountId);
-    if (!account || account.ai_enabled === false) {
+    if (!account) {
+      await vk.daoCenter.mailMessageDao.updateById({
+        id: message._id,
+        dataJson: { ai_status: 'disabled' },
+      });
+      continue;
+    }
+
+    // AI 开关按用户全局生效，与具体邮箱账号无关
+    const userId = message.user_id || account.user_id;
+    if (!settingCache.has(userId)) settingCache.set(userId, getMailSettings(vk, userId));
+    const settings = await settingCache.get(userId);
+    if (!isAiOn(settings, 'analysis')) {
       await vk.daoCenter.mailMessageDao.updateById({
         id: message._id,
         dataJson: { ai_status: 'disabled' },
@@ -83,6 +97,14 @@ async function analyzePending({ vk, _, mailConfig, options = {} }) {
       const rules = await ruleCache.get(accountId);
       const post = runRules({ rules, message: { ...message, ai }, stage: 'post' });
       const patch = { ...post.patch };
+
+      // 自动整理：只在用户开启且 AI 置信度足够高时执行，需回复或建议星标的邮件不归档
+      if (isAiOn(settings, 'autoOrganize') && Number(ai.confidence) >= 0.7) {
+        if (ai.suggest_star) patch.starred = true;
+        if (ai.suggest_archive && !ai.need_reply && !ai.suggest_star && patch.status !== 'archived') {
+          patch.status = 'archived';
+        }
+      }
       if (post.hits.length) {
         patch.rule_hits = [...(message.rule_hits || []), ...post.hits];
       }

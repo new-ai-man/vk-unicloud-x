@@ -683,15 +683,15 @@
           }
         },
         {
-          "path": "auth/agreement/agreement",
-          "style": {
-            "navigationBarTitleText": "协议与政策"
-          }
-        },
-        {
           "path": "account/closeAccount",
           "style": {
             "navigationBarTitleText": "账号注销"
+          }
+        },
+        {
+          "path": "auth/agreement/agreement",
+          "style": {
+            "navigationBarTitleText": "协议与政策"
           }
         },
         {

@@ -264,6 +264,8 @@ curl -X POST https://env-00jy6ouze5lz.dev-hz.cloudbasefunction.cn/ai-gateway/v1/
 
 云端在 uniCloud 控制台配置；本地 `local-run.js` 读工程根 `.env`。
 
+用 HBuilderX 运行云函数时，变量写在**本云函数目录的 `.env`**（`ai-gateway/.env`），HBuilderX 会自动读取；本地配完后还需右键 `ai-gateway` 云函数 → 配置云函数环境变量 → 填远程值，否则上传后云端读不到。`.env` 不提交仓库。官方文档：<https://doc.dcloud.net.cn/uniCloud/cf-env-variables.html>。
+
 ## 返回与错误
 
 内部动作统一 `{ code, message, data }`，`code === 0` 为成功。

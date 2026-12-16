@@ -63,7 +63,6 @@ module.exports = {
       imap: input.imap,
       smtp: input.smtp,
       auth_user: input.auth_user,
-      ai_enabled: data.ai_enabled !== undefined ? Boolean(data.ai_enabled) : existing ? existing.ai_enabled !== false : true,
     };
 
     if (data.auth_pass) {

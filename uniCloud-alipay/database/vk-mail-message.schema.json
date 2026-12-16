@@ -112,6 +112,10 @@
       "bsonType": "object",
       "title": "AI 分析结果"
     },
+    "translation": {
+      "bsonType": "object",
+      "title": "中文译文缓存"
+    },
     "ai_error": {
       "bsonType": "string",
       "title": "AI 错误"

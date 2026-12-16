@@ -66,10 +66,6 @@
       "bsonType": "array",
       "title": "同步游标"
     },
-    "ai_enabled": {
-      "bsonType": "bool",
-      "title": "是否启用AI"
-    },
     "_add_time": {
       "bsonType": "timestamp",
       "title": "创建时间",

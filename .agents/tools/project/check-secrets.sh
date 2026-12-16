@@ -47,6 +47,9 @@ for path in sorted(set(files)):
     except (UnicodeDecodeError, OSError):
         continue
     for number, line in enumerate(lines, 1):
+        # {{SECRET_xxx}} 是提交前脱敏留下的占位符，不是真实密钥
+        if '{{SECRET_' in line:
+            continue
         for label, pattern in patterns:
             if pattern.search(line):
                 hits.append(f'{path}:{number}: {label}')

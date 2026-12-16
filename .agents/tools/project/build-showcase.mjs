@@ -96,8 +96,11 @@ function build() {
     } else {
       const items = type.id === 'block' ? blocks : templates;
       for (const item of items) {
+        const relative = relativeRoute(type.root, item.demo);
+        // 指向主包业务页（如 pages/mail）时只登记目录，不重复生成演示分包页面
+        if (!relative) continue;
         pages.push({
-          path: relativeRoute(type.root, item.demo),
+          path: relative,
           style: { navigationBarTitleText: item.title['zh-Hans'] },
         });
       }

@@ -18,6 +18,7 @@ const DEFAULTS = {
     maxPerRun: 50,
     maxMessageBytes: 5242880,
     firstSyncCount: 20,
+    historyPerRun: 20,
     folders: ['INBOX'],
   },
   // 附件只在用户点「打开」时临时缓存到云存储，超过 cacheDays 天由 mailCleanup 自动删除
@@ -29,6 +30,8 @@ const DEFAULTS = {
     enabled: true,
     categories: ['客户咨询', '法院通知', '合同往来', '政策通知', '推广', '系统通知', '其他'],
     maxTextChars: 3000,
+    // 单封邮件最多翻译多少字符，超出部分不翻译，避免一次请求过大
+    translateMaxChars: 6000,
   },
 };
 

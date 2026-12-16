@@ -80,7 +80,7 @@
 
             <view class="detail-ai-actions">
               <button
-                v-if="message.ai_status === 'done'"
+                v-if="message.ai_status === 'done' && aiOn('draft')"
                 class="detail-btn detail-btn-sm detail-ai-btn"
                 :loading="generating"
                 :hover-class="generating ? 'none' : 'detail-btn-hover'"
@@ -89,7 +89,7 @@
                 AI 起草回复
               </button>
               <button
-                v-if="message.ai_status !== 'done' && message.ai_status !== 'analyzing' && message.ai_status !== 'pending'"
+                v-if="message.ai_status !== 'done' && message.ai_status !== 'analyzing' && message.ai_status !== 'pending' && aiOn('analysis')"
                 class="detail-btn detail-btn-sm detail-ai-btn"
                 :loading="retrying"
                 :hover-class="retrying ? 'none' : 'detail-btn-hover'"
@@ -109,18 +109,68 @@
             <button class="detail-btn detail-btn-sm" hover-class="detail-btn-hover" @click="imagesAllowed = true">显示图片</button>
           </view>
 
-          <view v-if="message.html" class="detail-html">
-            <mail-html-view
-              :html="message.html"
-              :images="inlineImageUrls"
-              :dark="isDark"
-              :block-remote-images="message.is_auto && !imagesAllowed"
-              :selectable="true"
-            />
+          <view v-if="!translation && canTranslate" class="detail-translate-entry">
+            <text class="detail-translate-entry-text">这封邮件是外文正文，可翻译成中文查看</text>
+            <button
+              class="detail-btn detail-btn-sm"
+              :loading="translating"
+              :hover-class="translating ? 'none' : 'detail-btn-hover'"
+              @click="loadTranslation"
+            >
+              翻译
+            </button>
           </view>
-          <view v-else class="detail-body">
-            <text class="detail-body-text" :selectable="true">{{ bodyText }}</text>
+
+          <view v-if="translation" class="detail-translate">
+            <view class="detail-translate-head">
+              <text class="detail-translate-title">中文译文</text>
+              <view class="detail-translate-modes">
+                <text
+                  class="detail-translate-mode"
+                  :class="{ 'detail-translate-mode-active': translateMode === 'translated' }"
+                  @click="translateMode = 'translated'"
+                >译文</text>
+                <text
+                  class="detail-translate-mode"
+                  :class="{ 'detail-translate-mode-active': translateMode === 'compare' }"
+                  @click="translateMode = 'compare'"
+                >对照</text>
+                <text
+                  class="detail-translate-mode"
+                  :class="{ 'detail-translate-mode-active': translateMode === 'original' }"
+                  @click="translateMode = 'original'"
+                >原文</text>
+              </view>
+            </view>
+            <view v-if="translateMode === 'translated'" class="detail-translate-body">
+              <view v-for="(seg, index) in translationSegments" :key="index" class="detail-translate-block">
+                <text class="detail-translate-text" :selectable="true">{{ seg }}</text>
+              </view>
+            </view>
+            <view v-else-if="translateMode === 'compare'" class="detail-translate-body">
+              <view v-for="(seg, index) in translationSegments" :key="'pair' + index" class="detail-translate-pair">
+                <text class="detail-translate-source" :selectable="true">{{ sourceSegments[index] || '' }}</text>
+                <text class="detail-translate-target" :selectable="true">{{ seg }}</text>
+              </view>
+            </view>
+            <text v-if="translation.truncated" class="detail-translate-note">正文较长，只翻译了前 {{ translationSegments.length }} 段。</text>
+            <text v-else-if="translateMode === 'compare' && message.html" class="detail-translate-note">对照基于纯文本正文，HTML 排版请切回「原文」查看。</text>
           </view>
+
+          <template v-if="!translation || translateMode === 'original'">
+            <view v-if="message.html" class="detail-html">
+              <mail-html-view
+                :html="message.html"
+                :images="inlineImageUrls"
+                :dark="isDark"
+                :block-remote-images="message.is_auto && !imagesAllowed"
+                :selectable="true"
+              />
+            </view>
+            <view v-else class="detail-body">
+              <text class="detail-body-text" :selectable="true">{{ bodyText }}</text>
+            </view>
+          </template>
 
           <view v-if="!message.html && (!message.is_auto || imagesAllowed) && mailImages.length" class="detail-section">
             <text class="detail-section-title">图片（{{ mailImages.length }}）</text>
@@ -184,7 +234,7 @@
               :maxlength="-1"
             />
             <view class="detail-reply-actions">
-              <button class="detail-btn detail-btn-sm" :class="{ 'detail-btn-disabled': generating }" :hover-class="generating ? 'none' : 'detail-btn-hover'" :loading="generating" @click="generateDraft">
+              <button v-if="aiOn('draft')" class="detail-btn detail-btn-sm" :class="{ 'detail-btn-disabled': generating }" :hover-class="generating ? 'none' : 'detail-btn-hover'" :loading="generating" @click="generateDraft">
                 AI 起草
               </button>
               <button class="detail-btn detail-btn-sm" hover-class="detail-btn-hover" @click="closeReply">取消</button>
@@ -223,6 +273,8 @@
   const generating = ref(false);
   const sending = ref(false);
   const retrying = ref(false);
+  const translating = ref(false);
+  const translateMode = ref('original');
   const metaExpanded = ref(false);
   const openingIndex = ref(-1);
 
@@ -234,6 +286,11 @@
 
   const inlineImageUrls = ref({});
   const imagesAllowed = ref(false);
+  const aiFeatures = ref({ analysis: true, summary: true, translate: true, draft: true });
+
+  function aiOn(key) {
+    return aiFeatures.value[key] !== false;
+  }
 
   const metaSummary = computed(() => {
     if (!message.value) return '';
@@ -259,6 +316,34 @@
     return '中';
   });
 
+  const translation = computed(() => {
+    if (!message.value) return null;
+    return message.value.translation || null;
+  });
+
+  const translationSegments = computed(() => {
+    const value = translation.value;
+    return value && Array.isArray(value.segments) ? value.segments : [];
+  });
+
+  const sourceSegments = computed(() => {
+    const value = translation.value;
+    return value && Array.isArray(value.source_segments) ? value.source_segments : [];
+  });
+
+  // 已分析过语言的用 lang 判断，旧邮件退回字符比例判断，避免中文邮件出现翻译入口
+  const canTranslate = computed(() => {
+    const msg = message.value;
+    if (!msg || !aiOn('translate')) return false;
+    const text = String(msg.text || msg.preview || '');
+    if (text.trim().length < 20) return false;
+    const lang = msg.ai && msg.ai.lang ? String(msg.ai.lang) : '';
+    if (lang) return !lang.startsWith('zh');
+    const cjk = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    const letters = (text.match(/[A-Za-z]/g) || []).length;
+    return letters > 40 && letters > cjk * 3;
+  });
+
   const aiStatusText = computed(() => {
     if (!message.value) return '';
     const status = message.value.ai_status;
@@ -280,7 +365,7 @@
     if (status === 'analyzing') return '正在分析，稍后刷新查看结果。';
     if (status === 'failed') return message.value.ai_error || '分析失败，可以重新加入队列。';
     if (status === 'skipped') return '这封邮件被规则标记为跳过 AI 分析。';
-    if (status === 'disabled') return '这个账号没有启用 AI 分析。';
+    if (status === 'disabled') return 'AI 分析已关闭，可在「邮箱设置 - AI 功能」中开启。';
     return '还没有分析结果。';
   });
 
@@ -299,6 +384,7 @@
   async function load() {
     if (!id.value) return;
     imagesAllowed.value = false;
+    translateMode.value = 'original';
     cacheKey = `${vk.getToken() || ''}:${id.value}`;
     const cached = getMailDetailCache(cacheKey);
     if (cached && cached.message) {
@@ -314,6 +400,7 @@
     try {
       const res = await call('mail/kh/messageDetail', { _id: id.value, markRead: true });
       message.value = res.message || null;
+      if (res.aiFeatures) aiFeatures.value = res.aiFeatures;
       inlineImageUrls.value = res.inlineUrls || {};
       if (message.value && message.value.draft) {
         replySubject.value = message.value.draft.subject || '';
@@ -428,6 +515,25 @@
       vk.toast(errorMessage(err, '操作失败'));
     } finally {
       retrying.value = false;
+    }
+  }
+
+  async function loadTranslation() {
+    if (!message.value || translating.value) return;
+    translating.value = true;
+    try {
+      const res = await call('mail/kh/messageTranslate', { _id: message.value._id });
+      const value = res.translation || null;
+      if (!value || !Array.isArray(value.segments) || !value.segments.length) {
+        throw new Error('没有翻译结果');
+      }
+      message.value.translation = value;
+      translateMode.value = 'translated';
+      cacheCurrent();
+    } catch (err) {
+      vk.toast(errorMessage(err, '翻译失败'));
+    } finally {
+      translating.value = false;
     }
   }
 
@@ -913,6 +1019,118 @@
     white-space: pre-wrap;
     word-break: break-word;
     overflow-wrap: anywhere;
+  }
+
+  .detail-translate-entry {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--space-5);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-soft);
+  }
+
+  .detail-translate-entry-text {
+    flex: 1;
+    min-width: 0;
+    margin-right: var(--space-3);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted-strong);
+  }
+
+  .detail-translate {
+    margin-top: var(--space-5);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-soft);
+  }
+
+  .detail-translate-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .detail-translate-title {
+    font-size: var(--text-small);
+    line-height: var(--leading-meta);
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .detail-translate-modes {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .detail-translate-mode {
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .detail-translate-mode-active {
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .detail-translate-body {
+    margin-top: var(--space-3);
+  }
+
+  .detail-translate-block {
+    margin-bottom: var(--space-3);
+  }
+
+  .detail-translate-text {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-translate-pair {
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .detail-translate-source {
+    font-size: var(--text-small);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-translate-target {
+    margin-top: var(--space-1);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-ink);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-translate-note {
+    margin-top: var(--space-2);
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
   }
 
   .detail-section {

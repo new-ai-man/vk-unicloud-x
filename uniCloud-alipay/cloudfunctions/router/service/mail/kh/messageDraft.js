@@ -2,6 +2,7 @@
 
 const { getMailConfig } = require('../util/config.js');
 const { draftReply } = require('../util/ai.js');
+const { getMailSettings, isAiOn } = require('../util/settings.js');
 
 module.exports = {
   /**
@@ -20,6 +21,9 @@ module.exports = {
       user_id: userInfo._id,
     });
     if (!message) return { code: -1, msg: '邮件不存在' };
+
+    const settings = await getMailSettings(vk, userInfo._id);
+    if (!isAiOn(settings, 'draft')) return { code: -1, msg: 'AI 起草回复已关闭，可在「邮箱设置 - AI 功能」中开启' };
 
     const mailConfig = getMailConfig();
     try {

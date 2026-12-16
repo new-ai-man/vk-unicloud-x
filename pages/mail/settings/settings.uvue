@@ -156,126 +156,26 @@
 
           <template v-else>
             <view class="set-section">
-              <text class="set-section-title">AI 分析</text>
-              <text class="set-hint">关闭后，该邮箱的新邮件不会调用 AI；已入库邮件不受影响。</text>
+              <text class="set-section-title">AI 功能</text>
+              <text class="set-hint">按功能全局生效，与具体邮箱账号无关；关闭只影响之后新产生的 AI 结果。</text>
 
-              <view v-if="accounts.length === 0" class="set-empty">
-                <text class="set-hint">先在「邮箱账号」里添加邮箱。</text>
-              </view>
-
-              <view v-else class="set-list">
-                <view v-for="account in accounts" :key="account._id" class="set-ai-account">
-                  <view class="set-ai-account-main">
-                    <text class="set-account-email">{{ account.email }}</text>
-                    <text class="set-account-meta">{{ providerLabelOf(account.provider) }}</text>
-                  </view>
-                  <view class="set-switch" :class="{ 'set-switch-on': account.ai_enabled !== false }" @click="toggleAccountAi(account)">
-                    <view class="set-switch-knob" :class="{ 'set-switch-knob-on': account.ai_enabled !== false }"></view>
-                  </view>
-                </view>
-              </view>
-            </view>
-
-            <view class="set-section">
-              <view class="set-section-head">
-                <text class="set-section-title">处理规则</text>
-                <button class="set-btn set-btn-small" hover-class="set-btn-hover" @click="startAddRule">新建规则</button>
-              </view>
-
-              <text class="set-hint">规则按优先级从小到大执行，命中第一条后停止。确定性规则在同步时执行，AI 规则在分析完成后执行。</text>
-
-              <view v-if="rules.length === 0" class="set-empty">
-                <text class="set-empty-title">还没有规则</text>
-                <text class="set-hint">可以先建一条“发件人域名包含 court.gov.cn → 星标”的规则试试。</text>
-              </view>
-
-              <view v-else class="set-list">
-                <view v-for="rule in rules" :key="rule._id" class="set-rule">
-                  <view class="set-rule-main">
-                    <view class="set-rule-line">
-                      <text class="set-rule-name">{{ rule.name }}</text>
-                      <text class="set-rule-priority">优先级 {{ rule.priority }}</text>
+              <view class="set-feature-list">
+                <view v-for="feature in aiFeatures" :key="feature.key" class="set-feature">
+                  <view class="set-feature-head">
+                    <view class="set-feature-head-main" @click="toggleFeatureOpen(feature.key)">
+                      <text class="set-feature-title">{{ feature.title }}</text>
+                      <text class="set-feature-toggle">{{ featureOpen[feature.key] ? '收起' : '说明' }}</text>
                     </view>
-                    <text class="set-rule-desc">{{ ruleConditionText(rule) }}</text>
-                    <text class="set-rule-desc">{{ ruleActionText(rule) }}</text>
-                    <text class="set-rule-status">{{ rule.enabled === false ? '已停用' : '已启用' }}</text>
+                    <view class="set-switch" :class="{ 'set-switch-on': featureOn(feature.key) }" @click="toggleFeature(feature.key)">
+                      <view class="set-switch-knob" :class="{ 'set-switch-knob-on': featureOn(feature.key) }"></view>
+                    </view>
                   </view>
-                  <view class="set-rule-actions">
-                    <button class="set-btn set-btn-small" hover-class="set-btn-hover" @click="toggleRule(rule)">{{ rule.enabled === false ? '启用' : '停用' }}</button>
-                    <button class="set-btn set-btn-small set-btn-danger" hover-class="set-btn-hover" @click="removeRule(rule)">删除</button>
+                  <view v-if="featureOpen[feature.key]" class="set-feature-body">
+                    <text class="set-feature-desc">{{ feature.desc }}</text>
                   </view>
                 </view>
               </view>
-            </view>
-
-            <view v-if="ruleEditing" class="set-section set-form">
-              <text class="set-form-title">新建规则</text>
-
-              <view class="set-field">
-                <text class="set-label">规则名称</text>
-                <input v-model="ruleForm.name" class="set-input" placeholder="例如：法院通知星标" placeholder-class="set-placeholder" />
-              </view>
-
-              <view class="set-field">
-                <text class="set-label">适用账号</text>
-                <picker mode="selector" :range="ruleAccountLabels" :value="ruleAccountIndex" @change="onRuleAccountChange">
-                  <view class="set-picker">
-                    <text class="set-picker-text">{{ ruleAccountLabel }}</text>
-                    <text class="set-picker-arrow">选择</text>
-                  </view>
-                </picker>
-              </view>
-
-              <view class="set-field">
-                <text class="set-label">条件</text>
-                <picker mode="selector" :range="conditionLabels" :value="conditionIndex" @change="onConditionChange">
-                  <view class="set-picker">
-                    <text class="set-picker-text">{{ conditionLabel }}</text>
-                    <text class="set-picker-arrow">选择</text>
-                  </view>
-                </picker>
-                <picker v-if="ruleForm.condition_type === 'ai_category'" mode="selector" :range="categories" :value="categoryIndex" @change="onCategoryChange">
-                  <view class="set-picker set-picker-second">
-                    <text class="set-picker-text">{{ ruleForm.condition_value || '选择 AI 分类' }}</text>
-                    <text class="set-picker-arrow">选择</text>
-                  </view>
-                </picker>
-                <input
-                  v-else
-                  v-model="ruleForm.condition_value"
-                  class="set-input set-input-second"
-                  :placeholder="conditionPlaceholder"
-                  placeholder-class="set-placeholder"
-                />
-              </view>
-
-              <view class="set-field">
-                <text class="set-label">动作</text>
-                <picker mode="selector" :range="actionLabels" :value="actionIndex" @change="onActionChange">
-                  <view class="set-picker">
-                    <text class="set-picker-text">{{ actionLabel }}</text>
-                    <text class="set-picker-arrow">选择</text>
-                  </view>
-                </picker>
-                <input
-                  v-if="ruleForm.action_type === 'add_tag'"
-                  v-model="ruleForm.action_value"
-                  class="set-input set-input-second"
-                  placeholder="标签名，例如：法院"
-                  placeholder-class="set-placeholder"
-                />
-              </view>
-
-              <view class="set-field">
-                <text class="set-label">优先级</text>
-                <input v-model="ruleForm.priority" class="set-input" type="number" placeholder="100" placeholder-class="set-placeholder" />
-                <text class="set-hint">数字越小越先执行。</text>
-              </view>
-
-              <view class="set-form-actions">
-                <button class="set-btn" hover-class="set-btn-hover" @click="cancelRule">取消</button>
-                <button class="set-btn set-btn-primary" :loading="ruleSaving" :hover-class="ruleSaving ? 'none' : 'set-btn-primary-hover'" @click="saveRule">保存规则</button>
-              </view>
+              <text v-if="aiSaving" class="set-hint">正在保存…</text>
             </view>
           </template>
         </template>
@@ -299,11 +199,34 @@
   const loggedIn = ref(vk.checkToken());
   const activeTab = ref('accounts');
   const presets = ref([]);
-  const categories = ref([]);
   const accounts = ref([]);
-  const rules = ref([]);
   const loading = ref(true);
   const error = ref('');
+
+  // AI 开关按用户全局生效，与具体邮箱账号无关
+  const aiFeatures = [
+    { key: 'analysis', title: 'AI 分析', desc: '同步后自动分析邮件的分类、优先级、是否需要回复和标签。关闭后新邮件不再自动分析，已入库的结果保留。' },
+    { key: 'summary', title: 'AI 摘要', desc: '在列表与详情中显示中文摘要。关闭后不再下发摘要文本，分类和标签不受影响。' },
+    { key: 'translate', title: 'AI 翻译', desc: '在邮件详情里把外文正文翻译成中文，支持原文 / 译文 / 对照。关闭后详情页不再提供翻译入口。' },
+    { key: 'draft', title: 'AI 起草回复', desc: '在详情页生成中文回复草稿，只生成不发送，需要你确认后再发出。' },
+    { key: 'autoOrganize', title: '自动整理', desc: 'AI 置信度较高时按建议自动星标或归档；需要回复、建议星标的邮件不会被归档。依赖 AI 分析，分析关闭时此项不生效。' },
+  ];
+  const AI_DEFAULTS = {
+    analysis: true,
+    summary: true,
+    translate: true,
+    draft: true,
+    autoOrganize: false,
+  };
+  const aiSettings = reactive({ ...AI_DEFAULTS });
+  const featureOpen = reactive({
+    analysis: false,
+    summary: false,
+    translate: false,
+    draft: false,
+    autoOrganize: false,
+  });
+  const aiSaving = ref(false);
 
   const editing = ref(false);
   const saving = ref(false);
@@ -326,34 +249,6 @@
     smtp_secure: true,
   });
 
-  const ruleEditing = ref(false);
-  const ruleSaving = ref(false);
-  const ruleForm = reactive({
-    name: '',
-    account_id: '',
-    condition_type: 'from_domain',
-    condition_value: '',
-    action_type: 'add_tag',
-    action_value: '',
-    priority: '100',
-  });
-
-  const conditionOptions = [
-    { key: 'from_domain', label: '发件人域名' },
-    { key: 'from_contains', label: '发件人包含' },
-    { key: 'subject_regex', label: '主题正则' },
-    { key: 'body_contains', label: '正文包含' },
-    { key: 'ai_category', label: 'AI 分类' },
-  ];
-  const actionOptions = [
-    { key: 'add_tag', label: '打标签' },
-    { key: 'archive', label: '归档' },
-    { key: 'mark_read', label: '标记已读' },
-    { key: 'star', label: '星标' },
-    { key: 'skip_ai', label: '跳过 AI' },
-    { key: 'create_draft', label: '标记需回复' },
-  ];
-
   const providerOptions = computed(() => [
     { key: 'auto', label: '自动识别' },
     ...presets.value.map((item) => ({ key: item.key, label: item.label })),
@@ -372,41 +267,6 @@
     return '填写邮箱地址后会自动识别服务商。';
   });
 
-  const conditionLabels = computed(() => conditionOptions.map((item) => item.label));
-  const conditionIndex = computed(() => {
-    const index = conditionOptions.findIndex((item) => item.key === ruleForm.condition_type);
-    return index === -1 ? 0 : index;
-  });
-  const conditionLabel = computed(() => conditionOptions[conditionIndex.value].label);
-  const conditionPlaceholder = computed(() => {
-    const map = {
-      from_domain: '例如：court.gov.cn',
-      from_contains: '发件人名称或地址包含的文字',
-      subject_regex: '例如：开庭|传票',
-      body_contains: '正文包含的关键词',
-      ai_category: '',
-    };
-    return map[ruleForm.condition_type] || '';
-  });
-  const categoryIndex = computed(() => {
-    const index = categories.value.indexOf(ruleForm.condition_value);
-    return index === -1 ? 0 : index;
-  });
-
-  const actionLabels = computed(() => actionOptions.map((item) => item.label));
-  const actionIndex = computed(() => {
-    const index = actionOptions.findIndex((item) => item.key === ruleForm.action_type);
-    return index === -1 ? 0 : index;
-  });
-  const actionLabel = computed(() => actionOptions[actionIndex.value].label);
-
-  const ruleAccountLabels = computed(() => ['全部账号', ...accounts.value.map((item) => item.email)]);
-  const ruleAccountIndex = computed(() => {
-    const index = accounts.value.findIndex((item) => item._id === ruleForm.account_id);
-    return index === -1 ? 0 : index + 1;
-  });
-  const ruleAccountLabel = computed(() => ruleAccountLabels.value[ruleAccountIndex.value] || '全部账号');
-
   function call(url, data = {}) {
     return vk.callFunction({ url, data, fail: () => {} });
   }
@@ -414,7 +274,6 @@
   async function loadMeta() {
     const res = await call('mail/kh/presetList');
     presets.value = res.presets || [];
-    categories.value = res.categories || [];
   }
 
   async function loadAccounts() {
@@ -422,9 +281,35 @@
     accounts.value = res.rows || [];
   }
 
-  async function loadRules() {
-    const res = await call('mail/kh/ruleList');
-    rules.value = res.rows || [];
+  async function loadSettings() {
+    const res = await call('mail/kh/settingGet');
+    const ai = (res.settings && res.settings.ai) || {};
+    Object.keys(aiSettings).forEach((key) => {
+      aiSettings[key] = typeof ai[key] === 'boolean' ? ai[key] : AI_DEFAULTS[key];
+    });
+  }
+
+  function featureOn(key) {
+    return aiSettings[key] !== false;
+  }
+
+  function toggleFeatureOpen(key) {
+    featureOpen[key] = !featureOpen[key];
+  }
+
+  async function toggleFeature(key) {
+    if (aiSaving.value) return;
+    const next = !featureOn(key);
+    aiSettings[key] = next;
+    aiSaving.value = true;
+    try {
+      await call('mail/kh/settingSave', { ai: { ...aiSettings } });
+    } catch (err) {
+      aiSettings[key] = !next;
+      vk.toast(errorMessage(err, '保存失败'));
+    } finally {
+      aiSaving.value = false;
+    }
   }
 
   async function refresh() {
@@ -438,7 +323,7 @@
     try {
       await loadMeta();
       await loadAccounts();
-      await loadRules();
+      await loadSettings();
     } catch (err) {
       error.value = errorMessage(err, '加载设置失败');
     } finally {
@@ -666,26 +551,11 @@
           await call('mail/kh/accountRemove', { _id: account._id });
           vk.toast('已删除');
           await loadAccounts();
-          await loadRules();
         } catch (err) {
           vk.toast(errorMessage(err, '删除失败'));
         }
       },
     });
-  }
-
-  async function toggleAccountAi(account) {
-    const next = !(account.ai_enabled !== false);
-    try {
-      await call('mail/kh/accountSave', {
-        _id: account._id,
-        email: account.email,
-        ai_enabled: next,
-      });
-      account.ai_enabled = next;
-    } catch (err) {
-      vk.toast(errorMessage(err, '操作失败'));
-    }
   }
 
   function testErrorText(result) {
@@ -693,145 +563,6 @@
     return result.error ? `：${result.error}` : '';
   }
 
-  function ruleConditionText(rule) {
-    const match = rule.match || {};
-    const key = Object.keys(match)[0];
-    if (!key) return '无匹配条件';
-    const map = {
-      from_domain: '发件人域名',
-      from_contains: '发件人包含',
-      subject_regex: '主题正则',
-      body_contains: '正文包含',
-      ai_category: 'AI 分类',
-      has_attachment: '是否含附件',
-    };
-    return `${map[key] || key}：${String(match[key])}`;
-  }
-
-  function ruleActionText(rule) {
-    const map = {
-      add_tag: '打标签',
-      archive: '归档',
-      mark_read: '标记已读',
-      star: '星标',
-      skip_ai: '跳过 AI',
-      create_draft: '标记需回复',
-    };
-    const list = (rule.actions || []).map((item) => (item.type === 'add_tag' ? `打标签（${item.value}）` : map[item.type] || item.type));
-    return `动作：${list.join('、') || '未配置'}`;
-  }
-
-  function startAddRule() {
-    ruleForm.name = '';
-    ruleForm.account_id = '';
-    ruleForm.condition_type = 'from_domain';
-    ruleForm.condition_value = '';
-    ruleForm.action_type = 'add_tag';
-    ruleForm.action_value = '';
-    ruleForm.priority = '100';
-    ruleEditing.value = true;
-    activeTab.value = 'ai';
-  }
-
-  function cancelRule() {
-    ruleEditing.value = false;
-  }
-
-  function onRuleAccountChange(event) {
-    const index = Number(event.detail.value);
-    ruleForm.account_id = index === 0 ? '' : accounts.value[index - 1]._id;
-  }
-
-  function onConditionChange(event) {
-    const index = Number(event.detail.value);
-    ruleForm.condition_type = conditionOptions[index].key;
-    ruleForm.condition_value = '';
-  }
-
-  function onCategoryChange(event) {
-    const index = Number(event.detail.value);
-    ruleForm.condition_value = categories.value[index] || '';
-  }
-
-  function onActionChange(event) {
-    const index = Number(event.detail.value);
-    ruleForm.action_type = actionOptions[index].key;
-    ruleForm.action_value = '';
-  }
-
-  async function saveRule() {
-    if (ruleSaving.value) return;
-    if (!ruleForm.name.trim()) {
-      vk.toast('请填写规则名称');
-      return;
-    }
-    if (!ruleForm.condition_value.trim()) {
-      vk.toast('请填写条件值');
-      return;
-    }
-    if (ruleForm.action_type === 'add_tag' && !ruleForm.action_value.trim()) {
-      vk.toast('请填写标签名');
-      return;
-    }
-    ruleSaving.value = true;
-    try {
-      const match = {};
-      match[ruleForm.condition_type] = ruleForm.condition_value.trim();
-      const action = { type: ruleForm.action_type };
-      if (ruleForm.action_type === 'add_tag') action.value = ruleForm.action_value.trim();
-      await call('mail/kh/ruleSave', {
-        name: ruleForm.name.trim(),
-        account_id: ruleForm.account_id,
-        enabled: true,
-        priority: Number(ruleForm.priority) || 100,
-        match,
-        actions: [action],
-        stop_on_match: true,
-      });
-      vk.toast('规则已保存');
-      ruleEditing.value = false;
-      await loadRules();
-    } catch (err) {
-      vk.toast(errorMessage(err, '保存失败'));
-    } finally {
-      ruleSaving.value = false;
-    }
-  }
-
-  async function toggleRule(rule) {
-    try {
-      await call('mail/kh/ruleSave', {
-        _id: rule._id,
-        name: rule.name,
-        account_id: rule.account_id || '',
-        enabled: rule.enabled === false,
-        priority: rule.priority,
-        match: rule.match,
-        actions: rule.actions,
-        stop_on_match: rule.stop_on_match !== false,
-      });
-      rule.enabled = rule.enabled === false;
-    } catch (err) {
-      vk.toast(errorMessage(err, '操作失败'));
-    }
-  }
-
-  function removeRule(rule) {
-    uni.showModal({
-      title: '删除规则',
-      content: `确认删除规则“${rule.name}”？`,
-      success: async (res) => {
-        if (!res.confirm) return;
-        try {
-          await call('mail/kh/ruleRemove', { _id: rule._id });
-          vk.toast('已删除');
-          await loadRules();
-        } catch (err) {
-          vk.toast(errorMessage(err, '删除失败'));
-        }
-      },
-    });
-  }
 
   onShow(() => {
     refresh();
@@ -1018,38 +749,33 @@
     margin-top: var(--space-3);
   }
 
-  .set-account,
-  .set-rule {
+  .set-account {
     display: flex;
     flex-direction: column;
     padding: var(--space-4) 0;
     border-bottom: var(--border-width) solid var(--color-border);
   }
 
-  .set-account-main,
-  .set-rule-main {
+  .set-account-main {
     display: flex;
     flex-direction: column;
   }
 
-  .set-account-line,
-  .set-rule-line {
+  .set-account-line {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
 
-  .set-account-email,
-  .set-rule-name {
+  .set-account-email {
     flex: 1;
     font-size: var(--text-body);
     line-height: var(--leading-tight);
     color: var(--color-ink);
   }
 
-  .set-account-status,
-  .set-rule-priority {
+  .set-account-status {
     margin-left: var(--space-3);
     font-family: var(--font-mono);
     font-size: var(--text-meta);
@@ -1057,8 +783,7 @@
     color: var(--color-muted);
   }
 
-  .set-account-meta,
-  .set-rule-desc {
+  .set-account-meta {
     margin-top: var(--space-1);
     font-size: var(--text-meta);
     line-height: var(--leading-body);
@@ -1072,40 +797,73 @@
     color: var(--color-danger);
   }
 
-  .set-rule-status {
-    margin-top: var(--space-1);
-    font-size: var(--text-meta);
-    line-height: var(--leading-meta);
-    color: var(--color-muted-strong);
+  .set-feature-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-3);
   }
 
-  .set-ai-account {
+  .set-feature {
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .set-feature-head {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-3) 0;
-    border-bottom: var(--border-width) solid var(--color-border);
+    padding: var(--space-4) 0;
   }
 
-  .set-ai-account-main {
+  .set-feature-head-main {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     flex: 1;
     min-width: 0;
     margin-right: var(--space-3);
   }
 
-  .set-account-actions,
-  .set-rule-actions {
+  .set-feature-title {
+    flex-shrink: 0;
+    font-size: var(--text-body);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+  }
+
+  .set-feature-status {
+    margin-left: var(--space-3);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .set-feature-toggle {
+    flex-shrink: 0;
+    margin-left: var(--space-3);
+    font-size: var(--text-meta);
+    line-height: var(--leading-meta);
+    color: var(--color-muted);
+  }
+
+  .set-feature-body {
+    padding-bottom: var(--space-4);
+  }
+
+  .set-feature-desc {
+    font-size: var(--text-meta);
+    line-height: var(--leading-body);
+    color: var(--color-muted);
+  }
+
+  .set-account-actions {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     margin-top: var(--space-3);
   }
 
-  .set-account-actions .set-btn,
-  .set-rule-actions .set-btn {
+  .set-account-actions .set-btn {
     margin: 0 var(--space-2) var(--space-1) 0;
   }
 

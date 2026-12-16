@@ -65,6 +65,7 @@ uniCloud-alipay/
 ./.agents/tools/cloud/db.sh vk-mail-message
 ./.agents/tools/cloud/db.sh vk-mail-rule
 ./.agents/tools/cloud/db.sh vk-mail-log
+./.agents/tools/cloud/db.sh vk-mail-setting
 ```
 
 `db.sh` 只上传 schema 和索引，**不会导入 `init_data.json`**；初始管理员需要单独导入：
@@ -130,6 +131,12 @@ uni_modules/uni-config-center/uniCloud/cloudfunctions/common/uni-config-center/
 - 在 `router` 云函数也配一个同名的 `AI_GATEWAY_KEY`。
 
 这不是模型供应商的 key，而是“谁能调用网关”的门禁。因为网关已经 URL 化，任何客户端都能访问，没有 key 就等于把 AI 额度公开。
+
+环境变量的配置方式（官方文档：<https://doc.dcloud.net.cn/uniCloud/cf-env-variables.html>）：
+
+1. 在**对应云函数目录**下新建 `.env`（如 `router/.env`、`ai-gateway/.env`），写入 `AI_GATEWAY_KEY=xxx`；HBuilderX 本地运行时会自动读取，`.env` 不要提交到仓库。
+2. 本地配好不等于云端生效：还要在 HBuilderX 里**右键对应的云函数 → 配置云函数环境变量 → 填写远程值**，否则上传后云端读不到，接口会报未配置密钥。
+3. 本地值与远程值要保持一致，改了一边记得同步另一边；换云函数（如新加 `ai-gateway`）时两边都要各配一次。
 
 如果暂时不想配环境变量，也可以把同一个 key 写到 `mail/config.json` 的 `aiGateway.apiKey`；代码会先读环境变量，读不到再回退到配置。
 
@@ -396,7 +403,7 @@ service/crontab/taskConfig.js
 ```js
 const res = await vk.callFunction({
   url: 'mail/kh/messageList',
-  data: { pageIndex: 1 },
+  data: { cursor: { date: 1765000000000, _id: 'xxx' }, pageSize: 20 },
   fail: () => {},
 });
 // code = 0 时 resolve，返回完整 { code, msg, ... }
@@ -434,7 +441,9 @@ npm run test:mp
 | `mail/kh/accountRemove` | 删除账号及邮件、规则、日志 |
 | `mail/kh/accountTest` | 测试 IMAP/SMTP，不落库 |
 | `mail/kh/syncNow` | 手动同步，默认 10 封 |
-| `mail/kh/messageList` | 邮件列表，不含正文 |
+| `mail/kh/syncHistory` | 向更早历史回溯同步，默认 20 封 |
+| `mail/kh/messageList` | 邮件列表，不含正文；以 `date + _id` 游标分页，返回 `hasMore` 与 `nextCursor` |
+| `mail/kh/messageTranslate` | 按需翻译正文为中文，结果缓存在 `message.translation` |
 | `mail/kh/messageDetail` | 邮件详情，默认标已读 |
 | `mail/kh/inlineImages` | 把 HTML 里的 `cid:` 内嵌图片映射成临时链接 |
 | `mail/kh/attachmentOpen` | 按需拉取附件并返回云存储临时链接 |
@@ -442,24 +451,55 @@ npm run test:mp
 | `mail/kh/messageDraft` | AI 起草回复 |
 | `mail/kh/messageSend` | 确认后发送回复 |
 | `mail/kh/messageRetryAi` | 重新加入 AI 分析队列 |
-| `mail/kh/ruleList` | 规则列表 |
-| `mail/kh/ruleSave` | 新增/修改规则 |
-| `mail/kh/ruleRemove` | 删除规则 |
+| `mail/kh/settingGet` | 读取用户级 AI 功能开关 |
+| `mail/kh/settingSave` | 保存用户级 AI 功能开关 |
+| `mail/kh/ruleList` | 规则列表（保留，设置页未暴露） |
+| `mail/kh/ruleSave` | 新增/修改规则（保留，设置页未暴露） |
+| `mail/kh/ruleRemove` | 删除规则（保留，设置页未暴露） |
 
-### 5.2 表
+### 5.2 列表加载策略
+
+- 列表只读本地库，用 `date + _id` 游标分页（`pageSize = 20`），不再用 `pageIndex`，避免同步任务写入新邮件后页码偏移导致重复或漏行。
+- 本地翻到底时前端会**静默预取**一次 `syncHistory`，用户滚到底时通常已有新数据，点击「加载更多」直接出结果。
+- 预取失败不打扰用户；用户主动点击却拿不到数据时才提示。筛选状态（状态/分类/关键词）下不做历史预取，因为历史邮件按已读入库，和筛选条件通常不匹配。
+- 只有 `history_done = true` 才显示「没有更多邮件了」。
+
+### 5.3 AI 功能开关
+
+- 开关按**用户**存储，与具体邮箱账号无关：`vk-mail-setting` 一条记录，字段 `ai: { analysis, summary, translate, draft, autoOrganize }`，除 `autoOrganize` 外默认开启。
+- 账号级 `ai_enabled` 已废弃并从 schema 移除；设置页不再按账号展示 AI 开关。
+- 生效位置：
+  - `analysis`：同步入库时的 `ai_status`（关闭为 `disabled`）、定时分析队列、重新加入队列；
+  - `summary`：`messageList` / `messageDetail` 不下发 `ai.summary`；
+  - `translate`：`messageTranslate` 直接拒绝，详情页不显示翻译入口；
+  - `draft`：`messageDraft` 直接拒绝，详情页隐藏起草按钮；
+  - `autoOrganize`：分析完成后，若 `confidence >= 0.7`，按 AI 的 `suggest_star` / `suggest_archive` 自动星标或归档；需要回复或建议星标的邮件不归档。
+- 设置页「AI 功能」是单一配置项列表：分析 / 摘要 / 翻译 / 起草回复 / 自动整理，每项一行，开关常显在行尾，点击标题只展开或收起说明。
+- 手工规则（`vk-mail-rule` 表与 `ruleList` / `ruleSave` / `ruleRemove` 接口）保留但设置页不再暴露；规则执行逻辑仍在同步与分析阶段生效，便于以后改成自然语言生成。
+
+### 5.4 翻译
+
+- 走 `ai-gateway` 的 `chat` 别名，不新增 HTTP 客户端；模型/供应商变化只改网关配置。
+- 只翻纯文本正文，按空行切段，单封默认上限 `ai.translateMaxChars = 6000` 字符、40 段；超出部分不翻译并在前端提示。
+- 译文按段缓存到 `message.translation`（`lang`、`source_segments`、`segments`、`model`、`translated_at`、`truncated`），再次打开直接读缓存；`force: true` 可强制重译。
+- 详情页提供「原文 / 译文 / 对照」三态；对照用 `source_segments` 与 `segments` 逐段对齐，HTML 邮件以纯文本对照为准。
+- AI 分析结果新增 `ai.lang`（ISO 639-1），详情页据此决定是否显示翻译入口；旧邮件退回中英文字符比例判断。
+
+### 5.5 表
 
 - `vk-mail-account`
 - `vk-mail-message`
 - `vk-mail-rule`
 - `vk-mail-log`
+- `vk-mail-setting`
 
-### 5.3 定时任务
+### 5.6 定时任务
 
 - `mailSync`：每 5 分钟拉取新邮件。
 - `mailAnalyze`：每 2 分钟处理待分析队列。
 - `mailCleanup`：每天 04:00 清理超过 `attachment.cacheDays` 天的附件缓存。
 
-### 5.4 测试流程
+### 5.7 测试流程
 
 1. 初始化数据库；
 2. 上传 `uni-config-center`；
@@ -468,6 +508,54 @@ npm run test:mp
 5. 设置 → 添加邮箱 → 测试连接 → 保存；
 6. 收件箱 → 同步；
 7. 等下一轮 `mailAnalyze`，或详情页点「加入分析队列」。
+
+### 5.8 本地联调示例（run.sh）
+
+准备：`router.param.json` 填有效的 `uniIdToken`；`router/.env` 配 `AI_GATEWAY_KEY`（AI 相关接口需要）；`mail/config.json` 配 `cryptoKey`；`router` 目录已 `npm install`。`run.sh` 会临时改写并自动恢复 `router.param.json`。
+
+> 游标分页与翻译是新增能力：云端联调前需要重新上传 `router` 云函数，并上传一次 `vk-mail-message` schema（新增 `translation` 字段）。
+
+```bash
+# 0. 登录拿 uni_id_token（结果里找 token 填进 router.param.json）
+./.agents/tools/cloud/run.sh user/pub/login '{"username":"admin","password":"123456"}'
+
+# 1. 账号列表：拿到 account_id
+./.agents/tools/cloud/run.sh mail/kh/accountList '{}'
+
+# 1.1 首次添加邮箱：先测 IMAP/SMTP 连通性（不落库），再保存
+./.agents/tools/cloud/run.sh mail/kh/accountTest '{"email":"you@qq.com","auth_pass":"邮箱授权码"}'
+./.agents/tools/cloud/run.sh mail/kh/accountSave '{"email":"you@qq.com","auth_pass":"邮箱授权码"}'
+
+# 2. 收信：同步最新邮件
+./.agents/tools/cloud/run.sh mail/kh/syncNow '{"_id":"账号ID","limit":5}'
+
+# 3. 收信：向更早历史回溯 10 封
+./.agents/tools/cloud/run.sh mail/kh/syncHistory '{"_id":"账号ID","limit":10}'
+
+# 4. 邮件列表：拿到 message _id（pageSize 最大 50）
+./.agents/tools/cloud/run.sh mail/kh/messageList '{"account_id":"账号ID","pageSize":5}'
+
+# 4.1 游标翻页：date/_id 用上一页最后一条
+./.agents/tools/cloud/run.sh mail/kh/messageList '{"account_id":"账号ID","pageSize":5,"cursor":{"date":1765000000000,"_id":"上一条的_id"}}'
+
+# 5. 邮件详情（默认标记已读）
+./.agents/tools/cloud/run.sh mail/kh/messageDetail '{"_id":"邮件ID"}'
+
+# 6. AI 翻译：首次调模型并写入 message.translation，再次调用读缓存
+./.agents/tools/cloud/run.sh mail/kh/messageTranslate '{"_id":"邮件ID"}'
+./.agents/tools/cloud/run.sh mail/kh/messageTranslate '{"_id":"邮件ID","force":true}'
+
+# 7. AI 起草回复：只生成不发送
+./.agents/tools/cloud/run.sh mail/kh/messageDraft '{"_id":"邮件ID","instruction":"用英文回复，确认收到并约定下周一前反馈"}'
+
+# 8. 发信：真实发送，先用自己另一个邮箱验证
+./.agents/tools/cloud/run.sh mail/kh/messageSend '{"_id":"邮件ID","to":"you@example.com","subject":"Re: 联调测试","text":"这是一封本地联调测试邮件"}'
+
+# 9. 打开附件：index 从 0 开始，对应详情里的 attachments 顺序
+./.agents/tools/cloud/run.sh mail/kh/attachmentOpen '{"_id":"邮件ID","index":0}'
+```
+
+排查：AI 接口报「未配置 AI 网关密钥」先查 `router/.env` 与云端远程值（见 2.4）；`Cannot find module 'imap'` 先 `npm install`；`not found collection` 先初始化数据库。
 
 ---
 
