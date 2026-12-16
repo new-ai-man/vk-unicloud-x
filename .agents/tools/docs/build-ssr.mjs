@@ -1,5 +1,5 @@
 // 构建期预渲染（SSG / 静态 SSR）：把公开文档生成完整 HTML，放在带语言前缀的真实路径。
-// 同时给首页注入可被爬虫读取的首屏内容，并为 history 路由生成入口回退文件。
+// 同时给首页注入可被爬虫读取的首屏内容；仅 history 模式生成应用入口回退文件。
 // 用法：node .agents/tools/docs/build-ssr.mjs [--out <dir>]
 // 构建时由 vite.config.js 插件在产物目录调用。
 
@@ -31,6 +31,8 @@ async function loadSite() {
     importLocal('pages-template/docs/data/zhHant.js'),
     importLocal('pages-template/docs/data/en.js'),
   ]);
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+  const routerMode = manifest.web?.router?.mode === 'history' ? 'history' : 'hash';
   const locales = {};
   for (const id of LOCALES) {
     locales[id] = JSON.parse(fs.readFileSync(path.join(ROOT, `locale/${id}.json`), 'utf8'));
@@ -39,6 +41,7 @@ async function loadSite() {
   site = cached = {
     origin: String(DEPLOY.origin || '').replace(/\/+$/, ''),
     base,
+    routerMode,
     siteName: seo.SITE_NAME || 'vk-unicloud-x',
     siteDescription: seo.SITE_DESCRIPTION || '',
     catalog: DOC_CATALOG,
@@ -745,12 +748,14 @@ export async function generateSsrSite(options = {}) {
   }
   if (shell) {
     writeFile(outDir, '404.html', shell);
-    const routes = listAppRoutes();
-    for (const route of routes) {
-      writeFile(outDir, route, shell);
+    if (site.routerMode === 'history') {
+      for (const route of listAppRoutes()) {
+        writeFile(outDir, route, shell);
+      }
     }
   }
-  return { outDir, pages, routes: shell ? listAppRoutes().length : 0 };
+  const routes = shell && site.routerMode === 'history' ? listAppRoutes().length : 0;
+  return { outDir, pages, routes };
 }
 
 function parseOutArg(argv) {

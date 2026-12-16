@@ -62,7 +62,7 @@ function copySeoFiles() {
         fs.mkdirSync(path.dirname(to), { recursive: true });
         fs.copyFileSync(from, to);
       }
-      // 构建期预渲染公开文档与首页首屏，并生成 history 回退文件。
+      // 构建期预渲染公开文档与首页首屏；history 模式下再生成应用入口回退文件。
       const result = await generateSsrSite({ outDir });
       console.log(`SSR: 预渲染 ${result.pages} 个页面，生成 ${result.routes} 个路由回退文件`);
     },

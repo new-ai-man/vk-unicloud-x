@@ -25,7 +25,7 @@ npm run test:docs      # 校验数据可重复生成 + locale key 对齐
 ## SEO 与 Web 发行
 
 - 路由：默认 `manifest.json` 的 `web.router.mode` 为 `hash`，支付宝云前端网页托管可直接刷新和分享页面。部署到支持回退的静态服务器或 SSR 时改为 `history`，`npm run deploy:check` 会按 `config/deploy.js` 校验。
-- 页面 head：`index.html` 保留 `<!--head-meta-->`；文档详情页用 `page-meta` 输出 title、description、keywords、canonical 与 OG 标签。hash 模式下的 canonical / sitemap 会带 `#/` 前缀。
+- 页面 head：`index.html` 保留 `<!--head-meta-->`；文档详情页用 `page-meta` 输出 title、description、keywords、canonical 与 OG 标签。文档页始终使用构建期生成的真实路径；hash 模式只影响应用页，应用页不写入 sitemap。
 - 站点地图：部署前设置正式域名并生成 `seo/robots.txt`、`seo/sitemap.xml`：
 
 ```bash

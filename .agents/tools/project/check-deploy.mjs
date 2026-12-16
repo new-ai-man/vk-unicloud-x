@@ -138,7 +138,7 @@ if (exists('docs/README.md') && !contains('docs/README.md', 'SITE_ORIGIN')) {
 switch (DEPLOY.hosting) {
   case 'unicloud':
     if (provider === 'alipay') {
-      infos.push('支付宝云前端网页托管：构建已生成路由回退文件、404.html 与预渲染文档；history 深链回退需确认托管行为');
+      infos.push('支付宝云前端网页托管：构建已生成 404.html 与预渲染文档；history 模式还会生成路由回退文件，hash 模式应用页使用 #/ 路由');
     } else {
       infos.push(`uniCloud 前端网页托管：404 页面配置为 ${fallbackPath}（阿里云）或 404 → ${fallbackPath} 重定向（腾讯云）`);
     }

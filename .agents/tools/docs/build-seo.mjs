@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 生成 seo/sitemap.xml 与 seo/robots.txt。
-// 公开文档使用构建期预渲染的真实路径（/docs/<slug>/、/zh-Hant/docs/<slug>/、/en/docs/<slug>/），
-// 应用页使用 history 路由；hash 模式只影响应用页。
+// 公开文档使用构建期预渲染的真实路径（/docs/<slug>/、/zh-Hant/docs/<slug>/、/en/docs/<slug>/）。
+// 应用页仅在 history 模式下写入 sitemap；hash 模式不提交 #/ 地址。
 // 用法：SITE_ORIGIN=https://docs.example.com npm run seo:build
 
 import fs from 'node:fs';
@@ -48,11 +48,13 @@ function add(pathname, priority, changefreq) {
 const LOCALE_PREFIX = { 'zh-Hans': '', 'zh-Hant': 'zh-Hant/', en: 'en/' };
 const docSlugs = [...(DOC_CATALOG.guides || []), ...(DOC_CATALOG.components || [])].map((item) => item.slug);
 
-// 应用壳（history 深链需要服务器回退到 index.html）。
+// 应用壳：只有 history 深链才需要服务器回退到 index.html；hash 模式的应用页不是独立 URL，不写入 sitemap。
 add('/', '1.0', 'weekly');
-add('/pages-template/components/index', '0.8', 'weekly');
-add('/pages-template/blocks/index', '0.8', 'weekly');
-add('/pages-template/templates/index', '0.8', 'weekly');
+if (routerMode === 'history') {
+  add('/pages-template/components/index', '0.8', 'weekly');
+  add('/pages-template/blocks/index', '0.8', 'weekly');
+  add('/pages-template/templates/index', '0.8', 'weekly');
+}
 
 // 构建期预渲染的公开文档页：索引页与每个 slug 的真实路径。
 for (const [locale, prefix] of Object.entries(LOCALE_PREFIX)) {
