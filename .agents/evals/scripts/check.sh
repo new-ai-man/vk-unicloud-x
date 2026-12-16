@@ -342,6 +342,17 @@ else
   fail '云函数门禁'
 fi
 
+echo '== 预览 =='
+set +e
+PREVIEW_OUT="$(bash "$ROOT/.agents/tools/project/dev.sh" status 2>&1)"
+PREVIEW_CODE=$?
+set -e
+case "$PREVIEW_CODE" in
+  0) pass "预览可用（$(printf '%s' "$PREVIEW_OUT" | head -1)）" ;;
+  4) warn '运行中的预览早于 manifest.json：改过路由模式后旧预览会假装成路由故障，执行 npm run preview:start 重启' ;;
+  *) pass '没有运行中的预览（跳过）' ;;
+esac
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo 'STATIC CHECK: PASS'
