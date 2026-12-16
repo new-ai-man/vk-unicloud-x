@@ -1,6 +1,6 @@
 <template>
   <view class="ssr-page" :class="[themeClass, windowClass]">
-    <scroll-view class="ssr-scroll" direction="vertical">
+    <scroll-view class="ssr-scroll" direction="vertical" :show-scrollbar="false">
       <view class="ssr-content">
         <text class="ssr-eyebrow">PAID CONTENT · SERVER RENDERED</text>
         <text class="ssr-title">付费内容安全加载试验</text>
@@ -73,6 +73,10 @@
     margin-right: auto;
     padding: 24px 20px 64px;
     box-sizing: border-box;
+  }
+
+  .ssr-page.is-compact .ssr-content {
+    padding: 20px 14px 56px;
   }
 
   .ssr-eyebrow {
