@@ -28,7 +28,8 @@
     // 邮件页面是完整业务页，保留原生导航栏，才能使用标准的返回按钮。
     try {
       if (window.location.href.indexOf('embed=1') > -1) {
-        const isMailPage = window.location.hash.indexOf('/pages/mail/') > -1;
+        const currentPath = `${window.location.pathname}${window.location.hash}`;
+        const isMailPage = currentPath.indexOf('/pages/mail/') > -1;
         if (!isMailPage) {
           document.documentElement.classList.add('demo-embed');
           document.body.classList.add('demo-embed');

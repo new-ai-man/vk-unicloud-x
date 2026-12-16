@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // 生成 seo/sitemap.xml 与 seo/robots.txt。
+// 公开文档使用构建期预渲染的真实路径（/docs/<slug>/、/zh-Hant/docs/<slug>/、/en/docs/<slug>/），
+// 应用页使用 history 路由；hash 模式只影响应用页。
 // 用法：SITE_ORIGIN=https://docs.example.com npm run seo:build
 
 import fs from 'node:fs';
@@ -37,20 +39,27 @@ const today = new Date().toISOString().slice(0, 10);
 const urls = [];
 
 function add(pathname, priority, changefreq) {
-  const loc = pathname === '/' ? `${origin}/` : `${origin}${routerMode === 'hash' ? '/#' : ''}${pathname}`;
+  const clean = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const isStaticDoc = /^(?:en\/|zh-Hant\/)?docs\//.test(clean.replace(/^\/+/, ''));
+  const loc = clean === '/' ? `${origin}/` : `${origin}${routerMode === 'hash' && !isStaticDoc ? '/#' : ''}${clean}`;
   urls.push({ loc, priority, changefreq });
 }
 
+const LOCALE_PREFIX = { 'zh-Hans': '', 'zh-Hant': 'zh-Hant/', en: 'en/' };
+const docSlugs = [...(DOC_CATALOG.guides || []), ...(DOC_CATALOG.components || [])].map((item) => item.slug);
+
+// 应用壳（history 深链需要服务器回退到 index.html）。
 add('/', '1.0', 'weekly');
 add('/pages-template/components/index', '0.8', 'weekly');
 add('/pages-template/blocks/index', '0.8', 'weekly');
 add('/pages-template/templates/index', '0.8', 'weekly');
 
-for (const doc of DOC_CATALOG.guides || []) {
-  add(`/pages-template/docs/detail?slug=${encodeURIComponent(doc.slug)}`, '0.8', 'monthly');
-}
-for (const doc of DOC_CATALOG.components || []) {
-  add(`/pages-template/docs/detail?slug=${encodeURIComponent(doc.slug)}`, '0.7', 'monthly');
+// 构建期预渲染的公开文档页：索引页与每个 slug 的真实路径。
+for (const [locale, prefix] of Object.entries(LOCALE_PREFIX)) {
+  add(`/${prefix}docs/`, locale === 'zh-Hans' ? '0.9' : '0.7', 'weekly');
+  for (const slug of docSlugs) {
+    add(`/${prefix}docs/${encodeURIComponent(slug)}/`, locale === 'zh-Hans' ? '0.8' : '0.6', 'monthly');
+  }
 }
 
 function escapeXml(value) {
@@ -84,4 +93,4 @@ Sitemap: ${origin}/sitemap.xml
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, 'sitemap.xml'), sitemap, 'utf8');
 fs.writeFileSync(path.join(OUT_DIR, 'robots.txt'), robots, 'utf8');
-console.log(`SEO: 已生成 ${urls.length} 条 ${routerMode} 路由 URL → seo/sitemap.xml、seo/robots.txt`);
+console.log(`SEO: 已生成 ${urls.length} 条 ${routerMode} 路由 URL（文档为预渲染真实路径） → seo/sitemap.xml、seo/robots.txt`);

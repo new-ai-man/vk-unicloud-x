@@ -73,6 +73,7 @@
   import { useI18n } from 'vue-i18n';
   import { useWindowSize } from '@/common/layout';
   import { DEMO_ITEMS, DEMO_CATEGORIES, localizeDemo, demoPreview } from '@/common/demo/catalog.js';
+  import { openStaticDoc } from '@/common/seo/url.js';
 
   const props = defineProps({
     type: {
@@ -123,6 +124,7 @@
   }
 
   function openItem(item) {
+    if (item.type === 'component' && openStaticDoc(item.slug, locale.value)) return;
     const base = DETAIL_ROUTES[item.type] || DETAIL_ROUTES.component;
     uni.navigateTo({ url: `${base}?slug=${item.slug}` });
   }

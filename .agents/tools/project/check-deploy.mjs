@@ -89,8 +89,16 @@ if (exists('manifest.json')) {
   if (manifest) {
     const routerMode = manifest.web?.router?.mode || '';
     if (alipayStatic) {
-      if (routerMode !== 'hash') {
-        errors.push('支付宝云前端网页托管不支持 history 深链回退，静态部署时 manifest.json 的 web.router.mode 必须是 hash');
+      if (routerMode === 'history') {
+        if (!contains('vite.config.js', 'generateSsrSite')) {
+          errors.push('history 模式必须接入构建期预渲染 / 路由回退文件生成（generateSsrSite）');
+        } else {
+          warnings.push(
+            '支付宝云静态托管不保留原路径的历史深链回退；构建已生成路由回退文件与 404.html，但仍需改用支持 history fallback 的静态托管（Nginx / Cloudflare Pages 等）或确认测试通过后再切换',
+          );
+        }
+      } else if (routerMode !== 'hash') {
+        errors.push(`静态部署路由模式必须是 history 或 hash，当前为 ${routerMode || '未配置'}`);
       }
     } else if (DEPLOY.mode === 'ssr') {
       if (routerMode !== 'history') {
@@ -130,7 +138,7 @@ if (exists('docs/README.md') && !contains('docs/README.md', 'SITE_ORIGIN')) {
 switch (DEPLOY.hosting) {
   case 'unicloud':
     if (provider === 'alipay') {
-      infos.push('支付宝云前端网页托管：使用 hash 路由，网站首页与 404 页面都配置为 index.html');
+      infos.push('支付宝云前端网页托管：构建已生成路由回退文件、404.html 与预渲染文档；history 深链回退需确认托管行为');
     } else {
       infos.push(`uniCloud 前端网页托管：404 页面配置为 ${fallbackPath}（阿里云）或 404 → ${fallbackPath} 重定向（腾讯云）`);
     }

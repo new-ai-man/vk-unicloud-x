@@ -98,7 +98,7 @@
   import { useTheme } from '@/common/theme';
   import { useWindowSize } from '@/common/layout';
   import { DEMO_CATEGORIES, getDemoItem, getDemoItems, localizeDemo } from '@/common/demo/catalog.js';
-  import { appBaseUrl, appRouteUrl } from '@/common/seo/url.js';
+  import { appBaseUrl, appRouteUrl, openStaticDoc } from '@/common/seo/url.js';
   import DocSidebar from '../../docs/components/doc-sidebar.uvue';
   import DocBreadcrumb from '../../docs/components/doc-breadcrumb.uvue';
   import DemoPreview from './demo-preview.uvue';
@@ -196,6 +196,7 @@
 
   function switchItem(nextSlug) {
     if (!nextSlug || nextSlug === props.slug) return;
+    if (props.type === 'component' && openStaticDoc(nextSlug, locale.value)) return;
     const base = DETAIL_ROUTES[props.type] || DETAIL_ROUTES.component;
     uni.redirectTo({ url: `${base}?slug=${nextSlug}` });
   }

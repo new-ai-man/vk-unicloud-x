@@ -68,21 +68,30 @@ def detect_preview() -> tuple[str, bool]:
 
 BASE_URL, PREVIEW_ALREADY_RUNNING = detect_preview()
 ALLOW_HEADLESS = "--allow-headless" in sys.argv or os.environ.get("ALLOW_HEADLESS") == "1"
-HOME_URL = BASE_URL + "/#/pages/index/index"
-HUB_URL = BASE_URL + "/#/pages-template/components/index"
-BLOCKS_URL = BASE_URL + "/#/pages-template/blocks/index"
-TEMPLATES_URL = BASE_URL + "/#/pages-template/templates/index"
-REQUEST_URL = BASE_URL + "/#/pages-template/blocks/request/request"
-FEEDBACK_URL = BASE_URL + "/#/pages-template/blocks/feedback/feedback"
-COMPONENT_URL = BASE_URL + "/#/pages-template/blocks/star-rating/star-rating"
-UVX_URL = BASE_URL + "/#/pages-template/components/basic/button/button"
-DESIGN_URL = BASE_URL + "/#/pages-template/blocks/design-system/design"
-PINIA_URL = BASE_URL + "/#/pages-template/showcase/examples/pinia/pinia"
-LOGIN_URL = BASE_URL + "/#/pages-template/templates/auth/index/index"
-DETAIL_BLOCK_URL = BASE_URL + "/#/pages-template/blocks/detail?slug=request-form"
-DETAIL_TEMPLATE_URL = BASE_URL + "/#/pages-template/templates/detail?slug=login"
-DOC_DETAIL_URL = BASE_URL + "/#/pages-template/docs/detail?slug=guide-install"
-DOC_COMPONENT_URL = BASE_URL + "/#/pages-template/docs/detail?slug=button"
+try:
+    _manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    ROUTER_MODE = (_manifest.get("web") or {}).get("router", {}).get("mode", "hash")
+except Exception:
+    ROUTER_MODE = "hash"
+
+def route_url(route: str) -> str:
+    return BASE_URL + route if ROUTER_MODE == "history" else BASE_URL + "/#" + route
+
+HOME_URL = route_url("/pages/index/index")
+HUB_URL = route_url("/pages-template/components/index")
+BLOCKS_URL = route_url("/pages-template/blocks/index")
+TEMPLATES_URL = route_url("/pages-template/templates/index")
+REQUEST_URL = route_url("/pages-template/blocks/request/request")
+FEEDBACK_URL = route_url("/pages-template/blocks/feedback/feedback")
+COMPONENT_URL = route_url("/pages-template/blocks/star-rating/star-rating")
+UVX_URL = route_url("/pages-template/components/basic/button/button")
+DESIGN_URL = route_url("/pages-template/blocks/design-system/design")
+PINIA_URL = route_url("/pages-template/showcase/examples/pinia/pinia")
+LOGIN_URL = route_url("/pages-template/templates/auth/index/index")
+DETAIL_BLOCK_URL = route_url("/pages-template/blocks/detail?slug=request-form")
+DETAIL_TEMPLATE_URL = route_url("/pages-template/templates/detail?slug=login")
+DOC_DETAIL_URL = route_url("/pages-template/docs/detail?slug=guide-install")
+DOC_COMPONENT_URL = route_url("/pages-template/docs/detail?slug=button")
 
 
 def current_route(cdp: CDP) -> str:

@@ -16,6 +16,7 @@
     "design:check": "bash .agents/tools/project/design.sh check && bash .agents/tools/project/check-design.sh --files pages-template/blocks/design-system/design.uvue",
     "docs:data": "node .agents/tools/docs/build-docs.mjs",
     "seo:build": "node .agents/tools/docs/build-seo.mjs",
+    "ssr:build": "node .agents/tools/docs/build-ssr.mjs",
     "deploy:check": "node .agents/tools/project/check-deploy.mjs",
     "test:cli": "bash .agents/tools/project/check-cli.sh",
     "test:mp": "bash .agents/tools/project/check-mp.sh",

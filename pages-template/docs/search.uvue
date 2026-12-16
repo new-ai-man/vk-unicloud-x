@@ -47,6 +47,7 @@
   import { useI18n } from 'vue-i18n';
   import { useTheme } from '@/common/theme';
   import { usePageWindowSize } from '@/common/layout';
+  import { openStaticDoc } from '@/common/seo/url.js';
   import { SEARCH_INDEX as SEARCH_HANS } from './data/search-zhHans.js';
   import { SEARCH_INDEX as SEARCH_HANT } from './data/search-zhHant.js';
   import { SEARCH_INDEX as SEARCH_EN } from './data/search-en.js';
@@ -97,6 +98,7 @@
   }
 
   function openDoc(slug) {
+    if (openStaticDoc(slug, locale.value)) return;
     uni.navigateTo({ url: `/pages-template/docs/detail?slug=${slug}` });
   }
 </script>

@@ -110,7 +110,7 @@
 			"enable": false
 		},
 		"router": {
-			"mode": "hash"
+			"mode": "history"
 		},
 		"optimization": {
 			"treeShaking": {

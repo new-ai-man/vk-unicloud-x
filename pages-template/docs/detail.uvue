@@ -151,7 +151,7 @@
   import { useTheme } from '@/common/theme';
   import { usePageWindowSize, useWindowSize } from '@/common/layout';
   import { SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from '@/config/seo.js';
-  import { appBaseUrl, appRouteUrl } from '@/common/seo/url.js';
+  import { appBaseUrl, appRouteUrl, docsRoutePath, openStaticDoc, useStaticDocs } from '@/common/seo/url.js';
   import { DOC_CATALOG } from '@/common/docs/catalog.js';
   import { DOCS as DOCS_HANS } from './data/zhHans.js';
   import { DOCS as DOCS_HANT } from './data/zhHant.js';
@@ -458,7 +458,7 @@
   });
   const canonicalUrl = computed(() => {
     if (!SITE_ORIGIN || !slug.value) return '';
-    return `${SITE_ORIGIN}${appRouteUrl(`/pages-template/docs/detail?slug=${slug.value}`)}`;
+    return `${SITE_ORIGIN}/${docsRoutePath(slug.value, locale.value)}`;
   });
   const ogImage = computed(() => (SITE_ORIGIN ? `${SITE_ORIGIN}/static/logo.png` : ''));
 
@@ -584,6 +584,7 @@
     if (!nextSlug) return;
     mobileMenuOpen.value = false;
     if (nextSlug === slug.value) return;
+    if (openStaticDoc(nextSlug, locale.value)) return;
     uni.redirectTo({ url: `/pages-template/docs/detail?slug=${nextSlug}` });
   }
 
@@ -626,7 +627,9 @@
     jumpTo(id);
     let link = `/pages-template/docs/detail?slug=${slug.value}&anchor=${id}`;
     // #ifdef H5
-    link = `${appBaseUrl()}${appRouteUrl(link)}`;
+    link = useStaticDocs()
+      ? `${appBaseUrl()}/${docsRoutePath(slug.value, locale.value)}#${id}`
+      : `${appBaseUrl()}${appRouteUrl(link)}`;
     // #endif
     uni.setClipboardData({
       data: link,

@@ -39,6 +39,7 @@
   import { onMounted, ref } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { useWindowSize } from '@/common/layout';
+  import { openStaticDoc } from '@/common/seo/url.js';
 
   const props = defineProps({
     section: {
@@ -47,7 +48,7 @@
     },
   });
 
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { isWideScreen: isWide, windowClass } = useWindowSize();
   const statusBarHeight = ref(0);
   const embed = ref(false);
@@ -91,6 +92,7 @@
   function goSection(id) {
     const route = NAV_ROUTES[id];
     if (!route || props.section === id) return;
+    if (id === 'docs' && openStaticDoc('', locale.value)) return;
     uni.reLaunch({ url: route });
   }
 </script>

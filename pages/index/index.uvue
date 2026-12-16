@@ -43,10 +43,11 @@
   import { useTheme } from '@/common/theme';
   import { usePageWindowSize, useWindowSize } from '@/common/layout';
   import { DEMO_ENABLED } from '@/config/demo.js';
+  import { openStaticDoc } from '@/common/seo/url.js';
 
   const { themeClass } = useTheme();
   const { windowClass } = useWindowSize();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   usePageWindowSize();
 
   const demoEnabled = DEMO_ENABLED;
@@ -83,6 +84,7 @@
   ];
 
   function openEntry(entry) {
+    if (entry.id === 'docs' && openStaticDoc('', locale.value)) return;
     uni.navigateTo({ url: entry.url });
   }
 
