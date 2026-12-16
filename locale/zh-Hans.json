@@ -165,5 +165,6 @@
   "demo.detail.copied": "已复制",
   "category.auth": "认证",
   "category.account": "账号",
-  "category.mail": "邮箱"
+  "category.mail": "邮箱",
+  "category.web": "Web"
 }

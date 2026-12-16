@@ -11,6 +11,13 @@
       "style": {
         "navigationBarTitleText": "首页"
       }
+    },
+    {
+      "path": "pages/ssr-probe/ssr-probe",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "页面加载试验"
+      }
     }
   ],
   "subPackages": [

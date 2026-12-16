@@ -32,6 +32,13 @@
         "navigationStyle": "custom",
         "navigationBarTitleText": "邮箱设置"
       }
+    },
+    {
+      "path": "pages/ssr-probe/ssr-probe",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "页面加载试验"
+      }
     }
   ],
   "subPackages": [

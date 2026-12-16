@@ -165,5 +165,6 @@
   "demo.detail.copied": "已複製",
   "category.auth": "認證",
   "category.account": "帳號",
-  "category.mail": "郵箱"
+  "category.mail": "郵箱",
+  "category.web": "Web"
 }

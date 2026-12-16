@@ -165,5 +165,6 @@
   "demo.detail.copied": "Copied",
   "category.auth": "Auth",
   "category.account": "Account",
-  "category.mail": "Mail"
+  "category.mail": "Mail",
+  "category.web": "Web"
 }

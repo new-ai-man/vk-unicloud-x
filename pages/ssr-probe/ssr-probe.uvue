@@ -1,0 +1,123 @@
+<template>
+  <view class="ssr-page" :class="[themeClass, windowClass]">
+    <scroll-view class="ssr-scroll" direction="vertical">
+      <view class="ssr-content">
+        <text class="ssr-eyebrow">PAID CONTENT · SERVER RENDERED</text>
+        <text class="ssr-title">付费内容安全加载试验</text>
+        <text class="ssr-lede">外壳仍然是静态托管页面；付费正文不放进前端包，也没有公开链接。登录后由云函数按内容配置的免费试读比例和查看权益，返回试读或全文，再注入到禁止脚本的隔离 iframe 里。</text>
+
+        <view class="ssr-card">
+          <text class="ssr-card-title">静态页面内容</text>
+          <text class="ssr-card-body">这一段由静态托管的前端直接渲染，任何访客都能看到。它只负责登录状态判断、发起鉴权请求和展示返回的正文，不包含任何付费正文内容，也不决定谁可以看多少。</text>
+        </view>
+
+        <paid-content-reader
+          content-id="ssr-probe-paid"
+          heading="付费全文"
+          source-note="正文由 router 云函数按试读比例返回，并在禁脚本的隔离 iframe 中展示；超出部分不会下发到前端。"
+          login-redirect="/pages/ssr-probe/ssr-probe"
+          :demo-login="true"
+          :sync-key="syncKey"
+          unavailable-notice="当前演示页未接入支付，不会创建订单或开通权益。接入支付后，点击方案会拉起收银台，支付成功并由服务端校验后才解锁全文。"
+        />
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { onMounted, ref } from 'vue';
+  import { onShow } from '@dcloudio/uni-app';
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+
+  const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  // 每次页面重新显示时递增，通知付费阅读组件同步登录态与权益（例如从登录页返回）。
+  const syncKey = ref(0);
+  let pageReady = false;
+
+  onMounted(() => {
+    pageReady = true;
+  });
+
+  onShow(() => {
+    if (!pageReady) return;
+    syncKey.value += 1;
+  });
+</script>
+
+<style>
+  .ssr-page {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background-color: var(--color-surface);
+  }
+
+  .ssr-scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .ssr-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 920px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 24px 20px 64px;
+    box-sizing: border-box;
+  }
+
+  .ssr-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .ssr-title {
+    margin-top: 8px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+
+  .ssr-lede {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--color-muted-strong);
+  }
+
+  .ssr-card {
+    display: flex;
+    flex-direction: column;
+    margin-top: 18px;
+    padding: 16px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .ssr-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .ssr-card-body {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--color-ink);
+  }
+</style>

@@ -43,7 +43,7 @@ page {
   width: 56px;
   height: 56px;
   margin-right: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   flex-shrink: 0;
 }
 
@@ -154,7 +154,7 @@ page {
 
 .auth-code-disabled {
   padding: 5px 12px;
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-subtle);
   color: var(--color-placeholder);
   font-size: 14px;
@@ -187,7 +187,7 @@ page {
   margin: 0;
   padding: 0;
   border-width: 0;
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
   /* 保留主题色，避免平台 loading / disabled 默认颜色覆盖。 */
   background-color: var(--main-color, var(--color-ink)) !important;
   color: var(--color-surface) !important;
@@ -231,6 +231,64 @@ page {
   font-size: 16px;
   line-height: 28px;
   margin-right: 4px;
+}
+
+.auth-demo {
+  display: flex;
+  flex-direction: column;
+  margin-top: 28px;
+  padding: 16px 18px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-subtle);
+  flex-shrink: 0;
+}
+
+.auth-demo-title {
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.auth-demo-text {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.auth-demo-error {
+  margin-top: 10px;
+  color: var(--color-danger);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.auth-demo-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 44px;
+  margin: 14px 0 0;
+  padding: 0 16px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 42px;
+}
+
+.auth-demo-button-hover {
+  opacity: 0.75;
 }
 
 .auth-link {
@@ -287,7 +345,7 @@ page {
   justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   background-color: var(--color-subtle);
 }
 
@@ -307,7 +365,8 @@ page {
 }
 
 /* #ifndef APP */
-.auth-submit::after {
+.auth-submit::after,
+.auth-demo-button::after {
   border-width: 0;
 }
 /* #endif */

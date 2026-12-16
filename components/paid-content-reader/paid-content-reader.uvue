@@ -1,0 +1,975 @@
+<template>
+  <view class="paid-reader" :class="windowClass">
+    <view class="paid-reader-head">
+      <view class="paid-reader-brand">
+        <image class="paid-reader-brand-logo" src="/static/paid-reader/book-logo.svg" mode="aspectFit"></image>
+        <text class="paid-reader-brand-name">{{ brandName }}</text>
+        <view class="paid-reader-brand-divider"></view>
+        <text class="paid-reader-heading">{{ heading }}</text>
+      </view>
+      <view class="paid-reader-status" :class="{ 'is-ok': isFullReady, 'is-trial': isTrialReady }">
+        <text class="paid-reader-status-text">{{ statusText }}</text>
+      </view>
+    </view>
+    <text v-if="sourceNote !== ''" class="paid-reader-note">{{ sourceNote }}</text>
+
+    <view v-if="phase === 'guest'" class="paid-reader-state is-centered">
+      <image class="paid-reader-state-art" src="/static/paid-reader/book-logo.svg" mode="aspectFit"></image>
+      <text class="paid-reader-state-kicker">{{ brandName }} · {{ brandTagline }}</text>
+      <text class="paid-reader-state-title">请先登录</text>
+      <text class="paid-reader-state-text">登录后会自动校验你的查看权限并加载正文；如果暂未开通，会在这里给出提示。</text>
+      <text v-if="demoLogin" class="paid-reader-state-note">当前为演示页，进入登录页后可用测试账号体验完整流程。</text>
+      <button class="paid-reader-btn paid-reader-btn-primary" hover-class="paid-reader-btn-primary-hover" @click="goLogin">去登录</button>
+    </view>
+
+    <view v-else-if="phase === 'noAccess'" class="paid-reader-state">
+      <text class="paid-reader-state-title">暂不可查看</text>
+      <text class="paid-reader-state-text paid-reader-state-error">{{ errorText }}</text>
+      <button class="paid-reader-btn paid-reader-btn-outline" hover-class="paid-reader-btn-outline-hover" @click="refreshContent">重新检查</button>
+    </view>
+
+    <view v-else-if="phase === 'error'" class="paid-reader-state">
+      <text class="paid-reader-state-title">加载失败</text>
+      <text class="paid-reader-state-text paid-reader-state-error">{{ errorText }}</text>
+      <button class="paid-reader-btn paid-reader-btn-outline" hover-class="paid-reader-btn-outline-hover" @click="refreshContent">重试</button>
+    </view>
+
+    <view v-else-if="phase === 'checking' || phase === 'loading'" class="paid-reader-state">
+      <text class="paid-reader-state-text">{{ phase === 'checking' ? '正在检查登录状态…' : '正在校验查看权限并获取正文…' }}</text>
+    </view>
+
+    <template v-else>
+      <!-- #ifdef H5 -->
+      <view v-if="contentHtml !== ''" class="paid-reader-stage" :class="{ 'is-preview': access === 'preview' }">
+        <view :id="hostId" class="paid-reader-host" :class="{ 'is-preview': access === 'preview' }"></view>
+      </view>
+      <!-- #endif -->
+      <!-- #ifndef H5 -->
+      <text class="paid-reader-state-text">当前平台不渲染服务端返回的正文，请在 Web 端查看。</text>
+      <!-- #endif -->
+
+      <view v-if="access !== 'full'" class="paid-reader-paywall">
+        <image class="paid-reader-paywall-art" src="/static/paid-reader/book-logo.svg" mode="aspectFit"></image>
+        <text class="paid-reader-paywall-kicker">{{ brandName }} · {{ brandTagline }}</text>
+        <text class="paid-reader-paywall-title">{{ paywallTitle }}</text>
+        <text v-if="paywallDescription !== ''" class="paid-reader-paywall-desc">{{ paywallDescription }}</text>
+        <view class="paid-reader-quota">
+          <text class="paid-reader-quota-text">{{ quotaText }}</text>
+        </view>
+
+        <view v-if="displayOffers.length > 0" class="paid-reader-offers">
+          <view v-for="(offer, index) in displayOffers" :key="offer.id" class="paid-reader-offer-slot">
+            <view v-if="index > 0 && offer.tier !== displayOffers[index - 1].tier" class="paid-reader-or">
+              <view class="paid-reader-or-line"></view>
+              <text class="paid-reader-or-text">或</text>
+              <view class="paid-reader-or-line"></view>
+            </view>
+            <view
+              class="paid-reader-offer"
+              :class="offer.tier === 'plan' ? 'is-primary' : 'is-secondary'"
+              hover-class="paid-reader-offer-hover"
+              @click="selectOffer(offer)"
+            >
+              <view v-if="offer.tier === 'plan'" class="paid-reader-offer-badge">
+                <image class="paid-reader-offer-badge-bg" src="/static/paid-reader/recommend-badge.svg" mode="scaleToFill"></image>
+                <text class="paid-reader-offer-badge-text">推荐</text>
+              </view>
+              <view class="paid-reader-offer-head">
+                <text class="paid-reader-offer-title">{{ offer.title }}</text>
+                <text class="paid-reader-offer-price">{{ offer.priceText }}</text>
+              </view>
+              <text v-if="offer.note" class="paid-reader-offer-note">{{ offer.note }}</text>
+            </view>
+          </view>
+        </view>
+        <text class="paid-reader-paywall-foot">解锁后可阅读完整正文 · 权益由服务端校验</text>
+      </view>
+
+      <view class="paid-reader-actions">
+        <text class="paid-reader-link" @click="refreshContent">重新获取</text>
+      </view>
+    </template>
+
+    <view v-if="noticeOffer" class="paid-reader-modal">
+      <view class="paid-reader-modal-backdrop" @click="closeNotice"></view>
+      <view class="paid-reader-modal-card">
+        <image class="paid-reader-modal-art" src="/static/paid-reader/book-logo.svg" mode="aspectFit"></image>
+        <text class="paid-reader-modal-kicker">{{ brandName }} · {{ brandTagline }}</text>
+        <text class="paid-reader-modal-title">暂未接入支付</text>
+        <view class="paid-reader-modal-offer">
+          <text class="paid-reader-modal-offer-title">{{ noticeOffer.title }}</text>
+          <text class="paid-reader-modal-offer-price">{{ noticeOffer.priceText }}</text>
+        </view>
+        <text class="paid-reader-modal-text">{{ unavailableNotice }}</text>
+        <button class="paid-reader-modal-btn" hover-class="paid-reader-btn-primary-hover" @click="closeNotice">知道了</button>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+  import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
+  import vk from '@/uni_modules/vk-unicloud';
+  import { useWindowSize } from '@/common/layout';
+
+  const props = defineProps({
+    contentId: {
+      type: String,
+      default: '',
+    },
+    heading: {
+      type: String,
+      default: '付费全文',
+    },
+    brandName: {
+      type: String,
+      default: '墨读',
+    },
+    brandTagline: {
+      type: String,
+      default: '深度阅读',
+    },
+    sourceNote: {
+      type: String,
+      default: '',
+    },
+    loginRedirect: {
+      type: String,
+      default: '/pages/ssr-probe/ssr-probe',
+    },
+    demoLogin: {
+      type: Boolean,
+      default: false,
+    },
+    syncKey: {
+      type: Number,
+      default: 0,
+    },
+    unavailableNotice: {
+      type: String,
+      default: '',
+    },
+  });
+
+  const emit = defineEmits(['offer', 'refresh']);
+  const { windowClass } = useWindowSize();
+
+  const PHASE_TEXT = {
+    checking: '检查登录中',
+    guest: '未登录',
+    loading: '加载中',
+    noAccess: '暂不可查看',
+    error: '加载失败',
+  };
+
+  // 宿主容器 id 带随机后缀，允许同一页面放多个付费阅读组件。
+  const hostId = 'paid-reader-host-' + Math.random().toString(36).slice(2, 8);
+
+  // 状态机：checking / guest / loading / ready / noAccess / error。
+  const phase = ref(vk.checkToken() ? 'checking' : 'guest');
+  const errorText = ref('');
+  const contentHtml = ref('');
+  const access = ref('full');
+  const freeRatio = ref(0);
+  const readPercent = ref(0);
+  const remainingPercent = ref(0);
+  const paywallTitle = ref('');
+  const paywallDescription = ref('');
+  const paywallOffers = ref([]);
+  const noticeOffer = ref(null);
+
+  let activeToken = '';
+  let started = false;
+
+  const isFullReady = computed(() => phase.value === 'ready' && access.value === 'full');
+  const isTrialReady = computed(() => phase.value === 'ready' && access.value !== 'full');
+  const statusText = computed(() => {
+    if (phase.value !== 'ready') return PHASE_TEXT[phase.value] || '未登录';
+    if (access.value === 'full') return freeRatio.value >= 100 ? '免费阅读' : '已解锁全文';
+    return access.value === 'preview' ? '试读中' : '需解锁';
+  });
+
+  function formatPercent(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return '0%';
+    const rounded = Math.round(num * 10) / 10;
+    return (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)) + '%';
+  }
+
+  const quotaText = computed(() => {
+    if (access.value === 'locked' || readPercent.value <= 0) {
+      return `免费试读 ${formatPercent(freeRatio.value)} · 解锁后可阅读全文`;
+    }
+    return `已免费试读 ${formatPercent(readPercent.value)} · 剩余 ${formatPercent(remainingPercent.value)} 需解锁`;
+  });
+
+  // 会员/套餐方案作为主推荐放前面，单篇类方案作为次选；样式按 kind 分档，不依赖固定数量。
+  const displayOffers = computed(() => {
+    const list = Array.isArray(paywallOffers.value) ? paywallOffers.value : [];
+    const plans = list.filter((item) => item && item.kind === 'plan');
+    const rest = list.filter((item) => item && item.kind !== 'plan');
+    return [...plans, ...rest].map((item) => ({
+      ...item,
+      tier: item.kind === 'plan' ? 'plan' : 'single',
+    }));
+  });
+
+  function readSession() {
+    if (!vk.checkToken()) return { logged: false, token: '' };
+    return { logged: true, token: String(vk.getToken() || '') };
+  }
+
+  function clearFrame() {
+    // #ifdef H5
+    try {
+      const host = document.getElementById(hostId);
+      if (host) host.innerHTML = '';
+    } catch (e) {}
+    // #endif
+  }
+
+  function renderFrame() {
+    // #ifdef H5
+    try {
+      const host = document.getElementById(hostId);
+      if (!host || contentHtml.value === '') return;
+      host.innerHTML = '';
+      const frame = document.createElement('iframe');
+      frame.title = props.heading || '付费全文';
+      // 空 sandbox：禁止脚本、表单、同源访问和顶部跳转，只允许展示服务端返回的静态 HTML
+      frame.setAttribute('sandbox', '');
+      frame.setAttribute('referrerpolicy', 'no-referrer');
+      frame.setAttribute('scrolling', access.value === 'preview' ? 'no' : 'auto');
+      frame.style.width = '100%';
+      frame.style.height = '100%';
+      frame.style.border = '0';
+      frame.style.display = 'block';
+      frame.srcdoc = contentHtml.value;
+      host.appendChild(frame);
+    } catch (e) {
+      activeToken = '';
+      contentHtml.value = '';
+      phase.value = 'error';
+      errorText.value = '正文渲染失败，请刷新页面重试。';
+    }
+    // #endif
+  }
+
+  function resetContent() {
+    errorText.value = '';
+    contentHtml.value = '';
+    access.value = 'full';
+    freeRatio.value = 0;
+    readPercent.value = 0;
+    remainingPercent.value = 0;
+    paywallTitle.value = '';
+    paywallDescription.value = '';
+    paywallOffers.value = [];
+    clearFrame();
+  }
+
+  function showGuest() {
+    activeToken = '';
+    resetContent();
+    phase.value = 'guest';
+  }
+
+  function applyPaywall(paywall) {
+    if (!paywall) {
+      paywallTitle.value = '';
+      paywallDescription.value = '';
+      paywallOffers.value = [];
+      return;
+    }
+    paywallTitle.value = String(paywall.title || '继续阅读全文');
+    paywallDescription.value = String(paywall.description || '');
+    paywallOffers.value = Array.isArray(paywall.offers) ? paywall.offers : [];
+  }
+
+  async function loadContent() {
+    const session = readSession();
+    if (!session.logged) {
+      showGuest();
+      return;
+    }
+    activeToken = session.token;
+    resetContent();
+    phase.value = 'loading';
+    try {
+      const res = await vk.callFunction({
+        url: 'ssr/kh/content',
+        data: { contentId: props.contentId },
+        loading: false,
+        fail: () => {},
+      });
+      if (!res || res.code !== 0) {
+        throw new Error((res && res.msg) || '获取内容失败');
+      }
+      if (!res.allowed) {
+        activeToken = '';
+        phase.value = 'noAccess';
+        errorText.value = res.msg || '当前账号暂不可查看该内容。';
+        return;
+      }
+
+      const nextAccess = String(res.access || 'full');
+      access.value = nextAccess === 'preview' || nextAccess === 'locked' ? nextAccess : 'full';
+      const meta = res.meta || {};
+      freeRatio.value = Number(meta.freeRatio || 0);
+      readPercent.value = Number(meta.readPercent || 0);
+      remainingPercent.value = Number(meta.remainingPercent || 0);
+      applyPaywall(res.paywall || null);
+
+      const html = String(res.html || '');
+      // 只有 locked 允许没有正文；full / preview 缺正文都按异常处理。
+      if (access.value !== 'locked' && html === '') throw new Error('服务端未返回正文');
+      contentHtml.value = html;
+
+      // 先切到 ready，让正文容器在 DOM 中挂载，再注入 iframe。
+      phase.value = 'ready';
+      if (html !== '') {
+        await nextTick();
+        renderFrame();
+      }
+    } catch (err) {
+      // 服务端判定 token 失效时，全局拦截器会清掉本地 token 并带去登录页。
+      const latest = readSession();
+      if (!latest.logged) {
+        showGuest();
+        return;
+      }
+      activeToken = '';
+      resetContent();
+      phase.value = 'error';
+      const msg = err && (err.msg || err.message);
+      errorText.value = typeof msg === 'string' && msg.trim() ? msg : '获取内容失败，请稍后重试。';
+    }
+  }
+
+  // 登录、退出、切换账号或切换权益后重新同步；页面通过 syncKey 在 onShow 时触发。
+  function syncAuth() {
+    const session = readSession();
+    if (!session.logged) {
+      if (phase.value !== 'guest') showGuest();
+      return;
+    }
+    if (activeToken && activeToken === session.token && (phase.value === 'ready' || phase.value === 'checking' || phase.value === 'loading')) {
+      return;
+    }
+    loadContent();
+  }
+
+  function refreshContent() {
+    if (phase.value === 'checking' || phase.value === 'loading') return;
+    emit('refresh');
+    loadContent();
+  }
+
+  function selectOffer(offer) {
+    if (!offer) return;
+    emit('offer', offer);
+    // 配置了未接入支付说明时，点击方案必须弹出模态提示，不能只留一行容易被忽略的文字。
+    if (props.unavailableNotice !== '') noticeOffer.value = offer;
+  }
+
+  function closeNotice() {
+    noticeOffer.value = null;
+  }
+
+  function goLogin() {
+    const redirectPath = props.loginRedirect || '/pages/ssr-probe/ssr-probe';
+    const redirect = encodeURIComponent(redirectPath);
+    // 只有明确开启 demoLogin 的页面才在登录页展示测试账号入口。
+    let url = `/pages-template/templates/auth/index/index?uniIdRedirectUrl=${redirect}`;
+    if (props.demoLogin) url += '&demoTest=1';
+    vk.navigateTo({ url });
+  }
+
+  onMounted(() => {
+    started = true;
+    syncAuth();
+  });
+
+  watch(
+    () => props.syncKey,
+    () => {
+      if (started) syncAuth();
+    }
+  );
+
+  onUnmounted(() => {
+    started = false;
+    clearFrame();
+  });
+</script>
+
+<style>
+  .paid-reader {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-top: 18px;
+    padding: 16px 16px 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-sizing: border-box;
+  }
+
+  .paid-reader.is-medium {
+    padding: 20px 22px 16px;
+  }
+
+  .paid-reader.is-wide {
+    padding: 22px 28px 18px;
+  }
+
+  .paid-reader-head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .paid-reader-brand {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .paid-reader-brand-logo {
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
+  }
+
+  .paid-reader-brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-ink);
+  }
+
+  .paid-reader-brand-divider {
+    width: 1px;
+    height: 12px;
+    margin: 0 10px;
+    background-color: var(--color-border);
+  }
+
+  .paid-reader-heading {
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  .paid-reader-status {
+    padding: 3px 10px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+  }
+
+  .paid-reader-status.is-ok {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .paid-reader-status.is-trial {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent-soft);
+  }
+
+  .paid-reader-status-text {
+    font-size: 12px;
+    color: var(--color-muted-strong);
+  }
+
+  .paid-reader-status.is-ok .paid-reader-status-text {
+    color: var(--color-on-accent);
+  }
+
+  .paid-reader-status.is-trial .paid-reader-status-text {
+    color: var(--color-ink);
+  }
+
+  .paid-reader-note {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-muted);
+    word-break: break-all;
+  }
+
+  .paid-reader-state {
+    display: flex;
+    flex-direction: column;
+    margin-top: 14px;
+    padding: 8px 4px 4px;
+  }
+
+  .paid-reader-state.is-centered {
+    align-items: center;
+  }
+
+  .paid-reader-state-art {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 10px;
+  }
+
+  .paid-reader-state-kicker {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--color-muted);
+  }
+
+  .paid-reader-state-title {
+    margin-top: 6px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+
+  .paid-reader-state.is-centered .paid-reader-state-title,
+  .paid-reader-state.is-centered .paid-reader-state-text,
+  .paid-reader-state.is-centered .paid-reader-state-note {
+    text-align: center;
+  }
+
+  .paid-reader-state-text {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--color-ink);
+  }
+
+  .paid-reader-state-note {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .paid-reader-state-error {
+    margin-top: 6px;
+  }
+
+  .paid-reader-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 260px;
+    height: 48px;
+    margin-top: 16px;
+    padding: 0 20px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .paid-reader-btn-primary {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  /* #ifndef APP */
+  .paid-reader-btn::after {
+    border-width: 0;
+  }
+  /* #endif */
+
+  .paid-reader-btn-primary-hover {
+    opacity: 0.86;
+  }
+
+  .paid-reader-btn-outline {
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    background-color: var(--color-soft);
+    color: var(--color-ink);
+  }
+
+  .paid-reader-btn-outline-hover {
+    background-color: var(--color-accent-soft);
+  }
+
+  .paid-reader-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 760px;
+    margin-top: 10px;
+    align-self: center;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--color-surface);
+    box-sizing: border-box;
+  }
+
+  .paid-reader-stage.is-preview {
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  .paid-reader-host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 580px;
+    background-color: var(--color-surface);
+  }
+
+  /* 试读正文底部用渐隐衔接付费区，高度按窗口宽度让渐隐落在未读段落上。 */
+  .paid-reader-host.is-preview {
+    height: 372px;
+  }
+
+  .paid-reader.is-medium .paid-reader-host.is-preview {
+    height: 336px;
+  }
+
+  .paid-reader.is-wide .paid-reader-host.is-preview {
+    height: 264px;
+  }
+
+  .paid-reader-paywall {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 480px;
+    margin-top: 12px;
+    padding: 8px 4px 4px;
+    align-self: center;
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .paid-reader-paywall-art {
+    width: 92px;
+    height: 92px;
+  }
+
+  .paid-reader-paywall-kicker {
+    margin-top: 8px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--color-muted);
+  }
+
+  .paid-reader-paywall-title {
+    margin-top: 8px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-ink);
+    text-align: center;
+  }
+
+  .paid-reader-paywall-desc {
+    margin-top: 8px;
+    max-width: 400px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--color-muted-strong);
+    text-align: center;
+  }
+
+  .paid-reader-quota {
+    margin-top: 14px;
+    padding: 5px 12px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-soft);
+  }
+
+  .paid-reader-quota-text {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-muted-strong);
+  }
+
+  .paid-reader-offers {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-top: 18px;
+    overflow: visible;
+  }
+
+  .paid-reader-offer-slot {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .paid-reader-or {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin: 12px 0;
+  }
+
+  .paid-reader-or-line {
+    flex: 1;
+    height: 1px;
+    background-color: var(--color-border);
+  }
+
+  .paid-reader-or-text {
+    margin: 0 12px;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .paid-reader-offer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 14px 16px 13px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .paid-reader-offer.is-primary {
+    position: relative;
+    margin-top: 8px;
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .paid-reader-offer.is-secondary {
+    background-color: var(--color-soft);
+    border-color: var(--color-border);
+  }
+
+  .paid-reader-offer-hover {
+    opacity: 0.86;
+  }
+
+  .paid-reader-offer-badge {
+    position: absolute;
+    top: -15px;
+    right: 16px;
+    z-index: 2;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 31px;
+  }
+
+  .paid-reader-offer-badge-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 88px;
+    height: 31px;
+  }
+
+  .paid-reader-offer-badge-text {
+    position: relative;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--color-ink);
+  }
+
+  .paid-reader-offer-head {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .paid-reader-offer-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .paid-reader-offer-price {
+    margin-left: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  .paid-reader-offer.is-primary .paid-reader-offer-title,
+  .paid-reader-offer.is-primary .paid-reader-offer-price {
+    color: var(--color-on-accent);
+  }
+
+  .paid-reader-offer-note {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-muted);
+    text-align: center;
+  }
+
+  .paid-reader-offer.is-primary .paid-reader-offer-note {
+    color: var(--color-on-accent);
+    opacity: 0.76;
+  }
+
+  .paid-reader-paywall-foot {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-muted);
+    text-align: center;
+  }
+
+  .paid-reader-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 12px;
+  }
+
+  .paid-reader-link {
+    padding: 4px 8px;
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  .paid-reader-modal {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  .paid-reader-modal-backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: var(--color-ink);
+    opacity: 0.42;
+  }
+
+  .paid-reader-modal-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 360px;
+    padding: 24px 22px 20px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-sizing: border-box;
+  }
+
+  .paid-reader-modal-art {
+    width: 68px;
+    height: 68px;
+  }
+
+  .paid-reader-modal-kicker {
+    margin-top: 8px;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--color-muted);
+  }
+
+  .paid-reader-modal-title {
+    margin-top: 6px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-ink);
+    text-align: center;
+  }
+
+  .paid-reader-modal-offer {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    margin-top: 12px;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-soft);
+  }
+
+  .paid-reader-modal-offer-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .paid-reader-modal-offer-price {
+    margin-left: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  .paid-reader-modal-text {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--color-muted-strong);
+    text-align: center;
+  }
+
+  .paid-reader-modal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 46px;
+    margin-top: 18px;
+    padding: 0 20px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  /* #ifndef APP */
+  .paid-reader-modal-btn::after {
+    border-width: 0;
+  }
+  /* #endif */
+</style>

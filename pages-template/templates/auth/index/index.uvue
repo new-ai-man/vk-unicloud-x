@@ -67,6 +67,19 @@
           <text class="auth-muted">还没有账号？</text>
           <text class="auth-link" @click="openPage('/pages-template/templates/auth/register/register')">注册账号</text>
         </view>
+        <view v-if="showDemoLogin" class="auth-demo">
+          <text class="auth-demo-title">演示页测试登录</text>
+          <text class="auth-demo-text">当前页面来自付费内容演示。登录测试账号后会自动返回并加载正文，方便体验完整流程；正式内容请使用自己的账号。</text>
+          <text v-if="demoError.length > 0" class="auth-demo-error">{{ demoError }}</text>
+          <button
+            class="auth-demo-button"
+            :class="{ 'auth-button-disabled': busy }"
+            :hover-class="busy ? 'none' : 'auth-demo-button-hover'"
+            @click="loginAsDemo"
+          >
+            {{ requestState.demo ? '测试账号登录中…' : '用测试账号登录' }}
+          </button>
+        </view>
         <!-- #ifdef MP-WEIXIN || APP -->
         <view v-if="showWeixin" class="auth-other-login">
           <view class="auth-other-heading">
@@ -105,13 +118,15 @@
   const pageInstance = getCurrentInstance()?.proxy;
   const { contentStyle } = useAuthLayout();
   const form = reactive({ username: '', password: '' });
-  const requestState = reactive({ password: false, wechat: false });
-  // 两种登录方式共用忙碌状态，防止重复提交。
-  const busy = computed(() => requestState.password || requestState.wechat);
+  const requestState = reactive({ password: false, wechat: false, demo: false });
+  // 所有登录方式共用忙碌状态，防止重复提交。
+  const busy = computed(() => requestState.password || requestState.wechat || requestState.demo);
   const errorMessage = ref('');
+  const demoError = ref('');
   const agreed = ref(false);
   const showPassword = ref(false);
   const showWeixin = ref(false);
+  const showDemoLogin = ref(false);
   const weixinHint = ref('');
   let pageOptions = {};
   let disposed = false;
@@ -145,6 +160,39 @@
       errorMessage.value = getRequestMessage(error, '登录失败，请稍后重试');
     } finally {
       requestState.password = false;
+    }
+  }
+
+  // 演示页的测试账号登录入口，仅在从演示页进入（带 demoTest=1）时显示。
+  async function loginAsDemo() {
+    if (busy.value) return;
+    if (!checkAgreement()) return;
+    demoError.value = '';
+    requestState.demo = true;
+    try {
+      const res = await vk.callFunction({
+        url: 'ssr/pub/demoLogin',
+        data: {},
+        loading: false,
+        fail: () => {},
+      });
+      if (!res || res.code !== 0 || !res.token) {
+        throw new Error((res && res.msg) || '测试账号登录失败，请稍后重试');
+      }
+      vk.saveToken({
+        token: res.token,
+        tokenExpired: res.tokenExpired,
+      });
+      const userInfo = res.userInfo || {};
+      if (Object.keys(userInfo).length > 0) {
+        vk.callFunctionUtil.updateUserInfo({ userInfo });
+      }
+      form.password = '';
+      loginSuccess({ ...res, userInfo });
+    } catch (error) {
+      demoError.value = getRequestMessage(error, '测试账号登录失败，请稍后重试');
+    } finally {
+      requestState.demo = false;
     }
   }
 
@@ -208,6 +256,7 @@
   onLoad((options) => {
     // 保留登录后的回跳目标。
     pageOptions = captureLoginOptions(options);
+    showDemoLogin.value = options?.demoTest === '1';
     // #ifdef MP-WEIXIN
     showWeixin.value = true;
     // #endif

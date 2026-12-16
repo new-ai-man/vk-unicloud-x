@@ -279,6 +279,41 @@ const TEMPLATES = [
     ],
     "snippet": "uni.navigateTo({\n  url: '/pages/mail/index/index',\n})",
     "type": "template"
+  },
+  {
+    "slug": "ssr-probe",
+    "category": "web",
+    "title": {
+      "zh-Hans": "安全加载付费内容",
+      "zh-Hant": "安全載入付費內容",
+      "en": "Secure paid content loading"
+    },
+    "description": {
+      "zh-Hans": "静态托管页面通过已登录云函数获取服务端生成的全文 HTML，再用禁止脚本的 sandbox iframe srcdoc 隔离展示。",
+      "zh-Hant": "靜態託管頁面透過已登入雲函數取得伺服器產生的全文 HTML，再用禁止腳本的 sandbox iframe srcdoc 隔離展示。",
+      "en": "A static page fetches server-rendered HTML from an authenticated cloud function and renders it in a script-disabled sandbox iframe."
+    },
+    "demo": "pages/ssr-probe/ssr-probe",
+    "preview": false,
+    "features": [
+      {
+        "zh-Hans": "静态托管外壳",
+        "zh-Hant": "靜態託管外殼",
+        "en": "Static hosted shell"
+      },
+      {
+        "zh-Hans": "登录后服务端生成 HTML",
+        "zh-Hant": "登入後伺服器產生 HTML",
+        "en": "Server-rendered after login"
+      },
+      {
+        "zh-Hans": "sandbox srcdoc 隔离",
+        "zh-Hant": "sandbox srcdoc 隔離",
+        "en": "Sandboxed srcdoc isolation"
+      }
+    ],
+    "snippet": "vk.callFunction({\n  url: 'ssr/kh/content',\n  data: { contentId: 'ssr-probe-paid' },\n})",
+    "type": "template"
   }
 ];
 
@@ -1652,6 +1687,10 @@ export const DEMO_CATEGORIES = {
     },
     {
       "id": "mail",
+      "count": 1
+    },
+    {
+      "id": "web",
       "count": 1
     }
   ]
