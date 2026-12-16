@@ -35,7 +35,9 @@
           document.body.classList.add('demo-embed');
         }
         const style = document.createElement('style');
-        style.textContent = `${isMailPage ? '' : 'uni-page-head{display:none!important;}'}uni-page-body{background-color:var(--color-surface)!important;}body::-webkit-scrollbar,uni-page-body::-webkit-scrollbar{display:none!important;}html,body{scrollbar-width:none;}`;
+        const embedChrome = isMailPage ? '' : 'uni-page-head{display:none!important;}';
+        const embedScrollbar = isMailPage ? '' : 'body::-webkit-scrollbar,uni-page-body::-webkit-scrollbar{display:none!important;}html,body{scrollbar-width:none;}';
+        style.textContent = `${embedChrome}uni-page-body{background-color:var(--color-surface)!important;}${embedScrollbar}`;
         document.head.appendChild(style);
       }
     } catch (e) {}

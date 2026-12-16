@@ -24,6 +24,11 @@ page {
   box-sizing: border-box;
 }
 
+/* 手机壳预览只有 300px 宽，桌面 30px 横向留白会把表单压到 240px */
+.is-compact .auth-content {
+  padding: 20px var(--space-4) 24px;
+}
+
 .auth-header {
   display: flex;
   flex-direction: row;

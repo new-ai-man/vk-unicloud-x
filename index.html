@@ -22,6 +22,35 @@
       );
     </script>
     <title></title>
+    <style>
+      /* uni-app 的 H5 样式作用域命中不到运行时生成的 .uni-scroll-view，
+         手机壳里的邮箱页会退回 macOS 自动隐藏的滚动条。这里恢复 6px 细条。 */
+      .mail-scroll .uni-scroll-view::-webkit-scrollbar {
+        display: block;
+        width: 6px;
+        height: 6px;
+        -webkit-appearance: none;
+        background: transparent;
+      }
+      .mail-scroll .uni-scroll-view::-webkit-scrollbar-thumb {
+        border-radius: 3px;
+        background: var(--color-border, rgba(0, 0, 0, 0.2));
+      }
+      .mail-scroll .uni-scroll-view::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      /* 覆盖从 uni-scroll-view 继承下来的 scrollbar-color，否则 Chrome 回退到 15px 原生条 */
+      .mail-scroll .uni-scroll-view {
+        scrollbar-color: auto;
+      }
+      /* Chrome/Safari 认 ::-webkit-scrollbar；保留 Firefox 的原生细条 */
+      @supports (-moz-appearance: none) {
+        .mail-scroll .uni-scroll-view {
+          scrollbar-width: thin;
+          scrollbar-color: var(--color-border, rgba(0, 0, 0, 0.2)) transparent;
+        }
+      }
+    </style>
     <!--head-meta-->
     <!--preload-links-->
     <!--app-context-->
