@@ -401,6 +401,29 @@ function renderSidebar(locale, slug, groups, idPrefix = '') {
     .join('\n');
 }
 
+function demoRoute(demoSrc) {
+  const clean = String(demoSrc || '').replace(/^\/+/, '');
+  if (!clean) return '';
+  return site.routerMode === 'history' ? `/${clean}` : `#/${clean}`;
+}
+
+function renderDemoPreview(demoSrc, locale) {
+  const route = demoRoute(demoSrc);
+  if (!route) return '';
+  const title = translate(locale, 'docs.demo.title');
+  return `<div class="doc-preview">
+  <div class="doc-preview-head">
+    <span class="doc-preview-title">${escapeHtml(title)}</span>
+    <a class="doc-preview-open" href="${escapeHtml(hrefOf(route))}">${escapeHtml(translate(locale, 'docs.demo.open'))}</a>
+  </div>
+  <div class="demo-phone" style="background-image:url('${escapeHtml(hrefOf('static/demo/phone-xiaomi17.png'))}')">
+    <div class="demo-preview-host">
+      <iframe class="demo-preview-frame" src="${escapeHtml(`${hrefOf(route)}?embed=1`)}" title="${escapeHtml(title)}"></iframe>
+    </div>
+  </div>
+</div>`;
+}
+
 function renderToc(toc, locale) {
   if (!Array.isArray(toc) || !toc.length) return '';
   const items = toc
@@ -471,10 +494,15 @@ function renderDocPage(locale, slug) {
   const groups = sidebarGroups(locale);
   const ctx = { locale, slug };
   const article = renderBlocks(doc.blocks, ctx);
+  const demo = isComponent && item && typeof item.demo === 'string' ? item.demo.trim() : '';
+  const preview = demo ? renderDemoPreview(demo, locale) : '';
   const toc = renderToc(doc.toc, locale);
+  const aside = preview
+    ? `<aside class="doc-toc doc-preview-aside" aria-label="${escapeHtml(translate(locale, 'docs.demo.title'))}">${preview}</aside>`
+    : `<aside class="doc-toc" aria-label="${escapeHtml(translate(locale, 'docs.toc.title'))}">${toc}</aside>`;
   const body = `<a class="ssr-skip" href="#doc-main">${escapeHtml(translate(locale, 'nav.docs'))}</a>
 ${renderHeader(locale, relForLocale, slug)}
-<div class="doc-shell">
+<div class="doc-shell${preview ? ' has-demo' : ''}">
   <details class="doc-mobile-nav">
     <summary>${escapeHtml(translate(locale, 'docs.mobileMenu'))}</summary>
     <nav class="doc-side" aria-label="${escapeHtml(translate(locale, 'docs.sidebar.title'))}">${renderSidebar(locale, slug, groups, 'm')}</nav>
@@ -497,7 +525,7 @@ ${renderHeader(locale, relForLocale, slug)}
       ${renderPager(locale, slug)}
     </article>
   </main>
-  <aside class="doc-toc" aria-label="${escapeHtml(translate(locale, 'docs.toc.title'))}">${toc}</aside>
+  ${aside}
 </div>
 <footer class="ssr-footer"><div class="ssr-footer-inner">${escapeHtml(site.siteName)} · ${escapeHtml(
     translate(locale, 'docs.lede'),
