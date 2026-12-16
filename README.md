@@ -128,11 +128,11 @@ npm run handoff:archive -- <slug>  # 归档当前交接并生成空交接
 ```text
 .
 ├── .agents/                  # Agent 规范、技能、文档快照、设计系统、脚本、验收、交接
-├── pages/                    # 只保留 index 首页
+├── pages/                    # 真实业务页面：首页、邮箱管理、付费查看内容
 ├── pages-template/
 │   ├── components/           # uvx-ui 组件示例：basic / data / feedback / form / layout / navigation / other
 │   ├── blocks/               # 页面模块：request / feedback / star-rating / design-system
-│   ├── templates/            # 业务页面：auth / account / system
+│   ├── templates/            # 演示模板页面：auth / account / system
 │   ├── showcase/             # 共享展示组件与 Pinia 示例
 │   └── docs/                 # 文档播放器
 ├── locale/                   # 唯一的业务词条目录（vue-i18n 官方约定）
@@ -161,7 +161,7 @@ npm run pages:demo     # 注册演示页 + 组件示例
 npm run pages:app      # 回到干净项目（代码仍在磁盘，只是不注册）
 ```
 
-演示区拆成三个独立入口：`pages-template/components/index` 浏览组件示例，`pages-template/blocks/index` 查看页面模块，`pages-template/templates/index` 查看登录、注销等完整页面。每张卡片进入对应类型的详情页：组件展示文档与实时预览，模块展示组成组件和示例代码，页面展示包含能力和示例代码；宽屏为三栏详情，窄屏直接打开演示页。卡片预览图在 `static/showcase/`，HBuilderX Web 预览运行时执行 `npm run showcase:previews` 可重新生成。`pages-template/docs` 保留指南与组件文档。
+演示区拆成三个独立入口：`pages-template/components/index` 浏览组件示例，`pages-template/blocks/index` 查看页面模块，`pages-template/templates/index` 查看登录、注销、邮箱管理、付费查看内容等页面。每张卡片进入对应类型的详情页：组件展示文档与实时预览，模块展示组成组件和示例代码，页面展示包含能力、说明文档（清单里的 `sections`）和示例代码；宽屏为三栏详情，窄屏直接打开演示页。卡片预览图在 `static/showcase/`，HBuilderX Web 预览运行时执行 `npm run showcase:previews` 可重新生成。`pages-template/docs` 保留指南与组件文档。
 
 演示清单 `config/showcase.manifest.json` 是模块、页面与路由注册的单一源；修改后执行：
 
@@ -178,6 +178,32 @@ npx create-vk-unicloud-x my-app --demo
 ```
 
 如果创建时想要演示，用 `--demo`；默认就是干净项目。
+
+## 内置业务页面
+
+### 邮箱管理
+
+入口 `pages/mail/index/index`，配合 `pages/mail/detail/detail` 和 `pages/mail/settings/settings`：登录后接入 QQ、163、腾讯企业邮、阿里企业邮或任意 IMAP/SMTP 邮箱，支持多账号切换、主题搜索、已读/未读/AI 分类筛选、`date + _id` 游标分页与历史邮件静默预取。详情页默认标已读，支持星标、归档、AI 摘要与分类、按需翻译（原文 / 译文 / 对照）和 AI 起草回复，确认后才发送。AI 开关按用户保存在 `vk-mail-setting`，默认开启分析、摘要、翻译、起草回复，自动整理默认关闭；授权码加密保存在云端，不返回前端。
+
+云端接口都在 `router` 云函数的 `mail/kh/*` 与 `service/mail/` 下，开始前需要：
+
+- 上传 `uni-config-center/mail/config.json`（配置 `cryptoKey`）和 `router` 云函数；
+- 上传最新的 `vk-mail-account`、`vk-mail-message`、`vk-mail-setting` 等 schema 与索引；
+- 在 `router` 配好 `AI_GATEWAY_KEY`（翻译、摘要、分析、起草回复都走 `ai-gateway`）；
+- 定时任务：`mailSync` 每 5 分钟、`mailAnalyze` 每 2 分钟、`mailCleanup` 每天 04:00。
+
+接口表、列表加载策略、AI 开关、翻译缓存、定时任务和本地联调命令见 [router 云函数说明](uniCloud-alipay/cloudfunctions/router/README.md#5-邮件模块速查)。
+
+### 付费查看内容
+
+入口 `pages/ssr-probe/ssr-probe`，展示组件是 `components/paid-content-reader/paid-content-reader.uvue`。静态托管的前端只保留页面外壳，不包含付费正文；登录后由 `router` 云函数按内容配置的免费试读比例和当前用户权益，返回试读、全文或锁定状态，再注入禁用脚本的 `sandbox` iframe `srcdoc` 展示。未解锁时只返回试读部分，并显示试读比例和方案；演示页没有接入支付，点击方案只弹出说明，不创建订单。
+
+- 内容、免费比例和方案配置在 `service/ssr/util/content.js`：`freeRatio`（0–100）、`includedInPlans`、`paywall.offers`（`kind=single` 单篇 / `kind=plan` 会员）。
+- 接入真实支付时替换 `loadReaderEntitlement`，在服务端查询已支付、未退款且未过期的订单和会员记录；不要信任前端传来的权益标记。
+- 演示页的测试账号一键登录走 `ssr/pub/demoLogin`，只用于本地和演示环境；正式项目应删除该接口或限制为测试环境访问。
+- 正文通过 CSP `default-src 'none'`、`sandbox`、`srcdoc` 隔离，无公开访问地址；能防止未登录或未解锁用户直接拿到全文，但不能阻止已解锁用户复制、截图或打印。
+
+接口、权益判定、安全边界和测试流程见 [router 云函数说明](uniCloud-alipay/cloudfunctions/router/README.md#6-付费查看内容ssr)。
 
 ## 与上游的关系
 

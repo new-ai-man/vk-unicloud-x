@@ -159,12 +159,12 @@
   "demo.detail.notFound": "演示不存在",
   "demo.detail.components": "使用组件",
   "demo.detail.features": "包含能力",
+  "demo.detail.docs": "说明文档",
   "demo.detail.route": "演示路由",
   "demo.detail.code": "示例代码",
   "demo.detail.copy": "复制",
   "demo.detail.copied": "已复制",
   "category.auth": "认证",
   "category.account": "账号",
-  "category.mail": "邮箱",
-  "category.web": "Web"
+  "category.more": "更多功能"
 }

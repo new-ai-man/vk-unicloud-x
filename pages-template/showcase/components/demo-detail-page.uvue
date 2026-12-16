@@ -40,6 +40,14 @@
                 </view>
               </view>
 
+              <view v-if="docSections.length" class="detail-docs">
+                <text class="detail-info-label">{{ t('demo.detail.docs') }}</text>
+                <view v-for="(section, sIndex) in docSections" :key="sIndex" class="detail-doc-section">
+                  <text class="detail-doc-title">{{ section.title }}</text>
+                  <text v-for="(para, pIndex) in section.paragraphs" :key="pIndex" class="detail-doc-para">{{ para }}</text>
+                </view>
+              </view>
+
               <view v-if="item.snippet" class="detail-code">
                 <view class="detail-code-head">
                   <text class="detail-code-label">{{ t('demo.detail.code') }}</text>
@@ -153,6 +161,16 @@
           .map((entry) => ({ slug: entry.slug, title: localize(entry.title) })),
       }))
       .filter((group) => group.items.length > 0);
+  });
+
+  const docSections = computed(() => {
+    const sections = item.value && Array.isArray(item.value.sections) ? item.value.sections : [];
+    return sections
+      .map((section) => ({
+        title: localize(section.title),
+        paragraphs: (Array.isArray(section.paragraphs) ? section.paragraphs : []).map((para) => localize(para)),
+      }))
+      .filter((section) => section.title && section.paragraphs.length);
   });
 
   const codeLines = computed(() => {
@@ -323,6 +341,34 @@
     background-color: var(--color-soft);
     font-family: var(--font-mono);
     font-size: 12px;
+    color: var(--color-muted-strong);
+  }
+
+  .detail-docs {
+    margin-top: 26px;
+  }
+
+  .detail-doc-section {
+    margin-top: 14px;
+    padding-left: 14px;
+    border-left-width: 2px;
+    border-left-style: solid;
+    border-left-color: var(--color-border);
+  }
+
+  .detail-doc-title {
+    display: block;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: bold;
+    color: var(--color-ink);
+  }
+
+  .detail-doc-para {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 24px;
     color: var(--color-muted-strong);
   }
 

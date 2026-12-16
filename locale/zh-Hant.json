@@ -159,12 +159,12 @@
   "demo.detail.notFound": "演示不存在",
   "demo.detail.components": "使用組件",
   "demo.detail.features": "包含能力",
+  "demo.detail.docs": "說明文件",
   "demo.detail.route": "演示路由",
   "demo.detail.code": "示例程式碼",
   "demo.detail.copy": "複製",
   "demo.detail.copied": "已複製",
   "category.auth": "認證",
   "category.account": "帳號",
-  "category.mail": "郵箱",
-  "category.web": "Web"
+  "category.more": "更多功能"
 }

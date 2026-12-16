@@ -27,6 +27,7 @@ uniCloud-alipay/
 │   │   ├── service/            # 业务逻辑
 │   │   │   ├── user/           # 用户中心：pub / kh / sys / util
 │   │   │   ├── mail/           # 邮件模块：kh / util
+│   │   │   ├── ssr/            # 付费查看内容：kh / pub / util
 │   │   │   ├── crontab/        # 定时任务
 │   │   │   └── template/       # 云函数模板
 │   │   └── router.param.json   # 本地运行入参（仅本地调试）
@@ -559,7 +560,78 @@ npm run test:mp
 
 ---
 
-## 6. 常见错误对照
+## 6. 付费查看内容（ssr）
+
+### 6.1 接口
+
+| 路径 | 权限 | 作用 |
+|---|---|---|
+| `ssr/kh/content` | 需登录（kh） | 按内容配置的免费试读比例和当前用户权益，返回 `access`、`html`、`meta`、`paywall` |
+| `ssr/pub/demoLogin` | 公开（pub） | 演示页测试账号一键登录，仅用于本地和演示环境；正式项目删除或限制访问 |
+
+`ssr/kh/content` 入参 `{ contentId }`，省略时使用默认的 `ssr-probe-paid`。返回示例：
+
+```json
+{
+  "code": 0,
+  "allowed": true,
+  "contentId": "ssr-probe-paid",
+  "access": "preview",
+  "html": "<!doctype html>...",
+  "meta": { "freeRatio": 30, "readChars": 120, "totalChars": 400, "readPercent": 30, "remainingPercent": 70 },
+  "paywall": { "title": "继续阅读全文", "description": "...", "offers": [] }
+}
+```
+
+- `access`：`full` = 可读全文（免费内容或已解锁），`preview` = 只有试读部分，`locked` = 没有免费部分且未解锁（`html` 为空字符串）。
+- `paywall`：仅在未解锁时返回；单篇方案 `kind=single`，会员方案 `kind=plan` 并带 `planId`。
+- 未登录返回 `code: -1`；内容不存在或未开放时 `found=false`，返回 `allowed=false` 和空内容。前端组件为 `components/paid-content-reader/paid-content-reader.uvue`，演示页 `pages/ssr-probe/ssr-probe` 传入 `content-id="ssr-probe-paid"`、`login-redirect`、`sync-key` 和 `unavailable-notice`。
+
+### 6.2 内容配置与切分
+
+内容和方案都在 `service/ssr/util/content.js` 的 `PAID_CONTENTS`：
+
+- `freeRatio`：0–100 的免费试读比例，当前演示内容为 30。
+- `paragraphs`：正文段落，不会进入前端静态包。
+- `includedInPlans`：哪些会员方案可读全文，演示内容为 `['reader-monthly']`。
+- `paywall.offers`：付费区展示的方案，`kind` 区分单篇 `single` 与会员 `plan`（会员带 `planId`）。
+
+切分与判定：
+
+1. `splitPreview(paragraphs, freeRatio)` 按正文字符总数计算试读预算；跨段落在预算边界截断并补省略号，返回实际已读字符和百分比。`freeRatio=0` 无试读，`freeRatio=100` 返回全文。
+2. `loadReaderEntitlement(userInfo)` 读取当前用户权益，返回 `{ contentIds, planIds }`；当前演示实现恒返回空数组。
+3. `getContentView({ userInfo, contentId, now, entitlement })` 判定 `access`：`freeRatio >= 100`，或 `contentIds` 包含当前内容，或 `planIds` 命中 `includedInPlans` 时为 `full`；否则有试读段落为 `preview`，没有为 `locked`。未解锁时返回的 HTML 只包含试读正文，绝不包含试读比例之外的段落。
+
+接入真实支付时只需替换 `loadReaderEntitlement`：在服务端查询已支付、未退款且未过期的单篇订单与会员记录，返回内容 ID 和方案 ID。不要信任前端传来的“已购买”标记，也不要把权益判断放到前端。
+
+### 6.3 安全边界
+
+- 返回的 HTML 带 `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`，前端通过 `sandbox` iframe 的 `srcdoc` 注入；正文无公开访问地址，不进入前端静态包，地址栏和服务器 URL 日志不会出现正文地址。
+- HTML 内附带掩码用户 ID（如 `6b22***5264`）与生成时间：试读版标注“仅包含免费试读部分，超出部分未下发”，全文版提示“请勿转发给他人”。
+- 能阻止未登录或未解锁用户直接拿到全文，减少链接转发泄露；**无法阻止**已解锁用户复制、截图或打印。需要提高泄露成本时，可在服务端增加按用户水印、访问频率限制和访问日志审计。
+- `ssr/pub/demoLogin` 会自动创建/登录固定测试账号 `ssr_demo_reader`，只用于演示页；正式上线前必须删除该 service 或改为仅测试环境可访问。
+
+### 6.4 测试流程
+
+1. 上传 `router` 云函数（包含 `service/ssr/`）；该演示不需要额外配置，也不依赖支付或 AI 网关。
+2. 打开 `/pages/ssr-probe/ssr-probe`，未登录时走登录引导，在登录页使用测试账号入口登录（`ssr/pub/demoLogin`）。
+3. 登录后页面请求 `ssr/kh/content`：默认试读 30%，应只拿到试读 HTML，底部显示 30% / 70% 和单篇、会员方案；点击方案弹出“暂未接入支付”说明，不创建订单。
+4. 验证三种状态：把 `content.js` 的 `freeRatio` 临时改为 `0` 应显示需解锁（`locked`），改为 `100` 应直接返回全文（`full`），验证后恢复为 `30` 并重新上传云函数。
+5. 本地命令行联调示例（先在 `router.param.json` 填有效的 `uniIdToken`）：
+
+```bash
+# 获取内容（默认 contentId 为 ssr-probe-paid）
+./.agents/tools/cloud/run.sh ssr/kh/content '{"contentId":"ssr-probe-paid"}'
+
+# 测试账号一键登录（公开接口，返回 token）
+./.agents/tools/cloud/run.sh ssr/pub/demoLogin '{}'
+```
+
+排查：`ssr/kh/content` 返回“请先登录”检查 `uniIdToken`；页面不更新检查是否重新上传 `router` 云函数，以及 HBuilder Web 预览是否重新编译。
+
+---
+
+## 7. 常见错误对照
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
@@ -575,7 +647,7 @@ npm run test:mp
 
 ---
 
-## 7. 相关文档
+## 8. 相关文档
 
 - vk 开发规范：`.agents/skills/vk-dev/SKILL.md`
 - HBuilderX 本地运行参数：`router.param.json`

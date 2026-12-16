@@ -159,12 +159,12 @@
   "demo.detail.notFound": "Demo not found",
   "demo.detail.components": "Built with",
   "demo.detail.features": "Includes",
+  "demo.detail.docs": "Documentation",
   "demo.detail.route": "Demo route",
   "demo.detail.code": "Example code",
   "demo.detail.copy": "Copy",
   "demo.detail.copied": "Copied",
   "category.auth": "Auth",
   "category.account": "Account",
-  "category.mail": "Mail",
-  "category.web": "Web"
+  "category.more": "More features"
 }

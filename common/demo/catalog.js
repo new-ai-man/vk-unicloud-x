@@ -247,72 +247,265 @@ const TEMPLATES = [
   },
   {
     "slug": "mail",
-    "category": "mail",
+    "category": "more",
     "title": {
-      "zh-Hans": "邮箱",
-      "zh-Hant": "郵箱",
-      "en": "Mail"
+      "zh-Hans": "邮箱管理",
+      "zh-Hant": "郵箱管理",
+      "en": "Mailbox management"
     },
     "description": {
-      "zh-Hans": "邮箱账号接入、收件箱、AI 分析和规则管理。",
-      "zh-Hant": "郵箱帳號接入、收件箱、AI 分析和規則管理。",
-      "en": "Mailbox setup, inbox, AI analysis and rules."
+      "zh-Hans": "登录后管理多个邮箱账号：接入 QQ、163、腾讯企业邮、阿里企业邮或任意 IMAP/SMTP 邮箱，在收件箱里搜索、筛选和分页浏览邮件，并查看 AI 分类与摘要、按需翻译、起草回复。",
+      "zh-Hant": "登入後管理多個郵箱帳號：接入 QQ、163、騰訊企業郵、阿里企業郵或任意 IMAP/SMTP 郵箱，在收件匣裡搜尋、篩選和分頁瀏覽郵件，並查看 AI 分類與摘要、按需翻譯、起草回覆。",
+      "en": "Manage multiple mailboxes after sign-in: connect QQ, 163, Tencent Exmail, Alibaba Exmail or any IMAP/SMTP account, then search, filter and page through the inbox with AI categories, summaries, on-demand translation and reply drafts."
     },
     "demo": "pages/mail/index/index",
     "preview": false,
     "features": [
       {
-        "zh-Hans": "多邮箱接入",
-        "zh-Hant": "多郵箱接入",
-        "en": "Multiple mailboxes"
+        "zh-Hans": "多邮箱接入与连接测试",
+        "zh-Hant": "多郵箱接入與連線測試",
+        "en": "Multiple mailboxes and connection tests"
       },
       {
-        "zh-Hans": "AI 分类与摘要",
-        "zh-Hant": "AI 分類與摘要",
-        "en": "AI triage and summaries"
+        "zh-Hans": "游标分页与历史邮件预取",
+        "zh-Hant": "游標分頁與歷史郵件預取",
+        "en": "Cursor paging and history prefetch"
       },
       {
-        "zh-Hans": "规则与回复",
-        "zh-Hant": "規則與回覆",
-        "en": "Rules and replies"
+        "zh-Hans": "AI 分类、摘要与需回复标记",
+        "zh-Hant": "AI 分類、摘要與需回覆標記",
+        "en": "AI categories, summaries and reply flags"
+      },
+      {
+        "zh-Hans": "原文 / 译文 / 对照阅读",
+        "zh-Hant": "原文 / 譯文 / 對照閱讀",
+        "en": "Original, translated and aligned reading"
+      },
+      {
+        "zh-Hans": "AI 起草回复与确认发送",
+        "zh-Hant": "AI 起草回覆與確認傳送",
+        "en": "AI reply drafts with confirmed sending"
+      },
+      {
+        "zh-Hans": "按用户配置 AI 功能开关",
+        "zh-Hant": "按使用者設定 AI 功能開關",
+        "en": "Per-user AI feature switches"
+      },
+      {
+        "zh-Hans": "已读、星标与归档管理",
+        "zh-Hant": "已讀、星標與封存管理",
+        "en": "Read, star and archive controls"
+      },
+      {
+        "zh-Hans": "授权码加密存储",
+        "zh-Hant": "授權碼加密儲存",
+        "en": "Encrypted authorization codes"
       }
     ],
-    "snippet": "uni.navigateTo({\n  url: '/pages/mail/index/index',\n})",
+    "sections": [
+      {
+        "title": {
+          "zh-Hans": "页面与使用流程",
+          "zh-Hant": "頁面與使用流程",
+          "en": "Pages and workflow"
+        },
+        "paragraphs": [
+          {
+            "zh-Hans": "设置 → 添加邮箱：填写邮箱地址和授权码，可先测试 IMAP/SMTP 连接再保存；支持 QQ、163、腾讯企业邮、阿里企业邮及自定义 IMAP/SMTP 配置。",
+            "zh-Hant": "設定 → 新增郵箱：填寫郵箱地址和授權碼，可先測試 IMAP/SMTP 連線再儲存；支援 QQ、163、騰訊企業郵、阿里企業郵及自訂 IMAP/SMTP 設定。",
+            "en": "Settings → Add mailbox: enter the address and authorization code, optionally test the IMAP/SMTP connection before saving. QQ, 163, Tencent Exmail, Alibaba Exmail and custom IMAP/SMTP servers are supported."
+          },
+          {
+            "zh-Hans": "收件箱顶部可切换账号、按主题搜索，并按全部 / 未读 / 已读 / AI 分类筛选；右上角「同步」拉取新邮件。列表先读本地库，用 date + _id 游标分页；接近底部时静默预取更早历史，直到 history_done 才提示没有更多邮件。",
+            "zh-Hant": "收件匣頂部可切換帳號、按主旨搜尋，並按全部 / 未讀 / 已讀 / AI 分類篩選；右上角「同步」拉取新郵件。列表先讀本地庫，用 date + _id 游標分頁；接近底部時靜默預取更早歷史，直到 history_done 才提示沒有更多郵件。",
+            "en": "The inbox lets you switch accounts, search subjects and filter by all / unread / read / AI category; Sync at the top right pulls new mail. The list reads from the local database and pages with a date + _id cursor, silently prefetching older history near the bottom and showing the end state only after history_done."
+          },
+          {
+            "zh-Hans": "详情页默认标已读，支持切换已读状态、星标、归档；AI 分析完成后展示分类、摘要、优先级和是否需要回复。AI 起草回复只生成草稿，需要你确认并点击发送才会真正发信。",
+            "zh-Hant": "詳情頁預設標已讀，支援切換已讀狀態、星標、封存；AI 分析完成後顯示分類、摘要、優先級和是否需要回覆。AI 起草回覆只產生草稿，需要你確認並點擊傳送才會真正發信。",
+            "en": "Opening a message marks it read by default, with controls to toggle read state, star or archive it. AI analysis shows category, summary, priority and whether a reply is needed. AI drafts only prepare text; mail is sent only after you confirm and press send."
+          }
+        ]
+      },
+      {
+        "title": {
+          "zh-Hans": "AI 能力与开关",
+          "zh-Hant": "AI 能力與開關",
+          "en": "AI features and switches"
+        },
+        "paragraphs": [
+          {
+            "zh-Hans": "AI 功能开关按用户保存在 vk-mail-setting，与具体邮箱账号无关：AI 分析、AI 摘要、AI 翻译、AI 起草回复默认开启，自动整理默认关闭。关闭后对应入口隐藏或接口直接拒绝，已入库的分析结果保留。",
+            "zh-Hant": "AI 功能開關按使用者儲存在 vk-mail-setting，與具體郵箱帳號無關：AI 分析、AI 摘要、AI 翻譯、AI 起草回覆預設開啟，自動整理預設關閉。關閉後對應入口隱藏或介面直接拒絕，已入庫的分析結果保留。",
+            "en": "AI switches are stored per user in vk-mail-setting, independent of each mailbox: analysis, summary, translation and reply drafts are on by default, while auto-organize is off by default. Turning a feature off hides its entry or rejects the API call, while existing analysis results stay in the database."
+          },
+          {
+            "zh-Hans": "翻译走 ai-gateway 的 chat 别名，只翻纯文本正文并缓存到 message.translation，再次打开直接读缓存；详情页提供原文 / 译文 / 对照三态。单封默认上限 6000 字符、40 段，超出部分会提示已截断。",
+            "zh-Hant": "翻譯走 ai-gateway 的 chat 別名，只翻純文字正文並快取到 message.translation，再次開啟直接讀快取；詳情頁提供原文 / 譯文 / 對照三態。單封預設上限 6000 字元、40 段，超出部分會提示已截斷。",
+            "en": "Translation uses the ai-gateway chat alias, translates plain-text bodies only and caches into message.translation so reopening reads the cache. The detail view switches between original, translated and aligned modes. Each message is limited to 6,000 characters and 40 paragraphs by default, with a truncation notice."
+          },
+          {
+            "zh-Hans": "自动整理在分析置信度达到 0.7 时按建议星标或归档；需要回复或建议星标的邮件不会被归档。手工规则的表和接口仍保留，但设置页不再暴露，后续用于自然语言生成规则。",
+            "zh-Hant": "自動整理在分析置信度達到 0.7 時按建議星標或封存；需要回覆或建議星標的郵件不會被封存。手工規則的表和介面仍保留，但設定頁不再暴露，後續用於自然語言產生規則。",
+            "en": "Auto-organize stars or archives a message when analysis confidence reaches 0.7; messages that need a reply or are suggested for starring are never archived. Manual rule tables and APIs remain but are no longer exposed in settings, reserved for future natural-language rule generation."
+          }
+        ]
+      },
+      {
+        "title": {
+          "zh-Hans": "云端接口与配置",
+          "zh-Hant": "雲端介面與設定",
+          "en": "Cloud APIs and setup"
+        },
+        "paragraphs": [
+          {
+            "zh-Hans": "所有接口都在 router 云函数的 mail/kh/* 下，需登录调用：accountList / accountSave / accountTest 管理账号，syncNow 与 syncHistory 收信，messageList / messageDetail / messageTranslate / messageDraft / messageSend 驱动阅读与回复，settingGet / settingSave 保存 AI 开关。授权码加密保存在云端，列表与详情不会返回给前端。",
+            "zh-Hant": "所有介面都在 router 雲函式的 mail/kh/* 下，需登入呼叫：accountList / accountSave / accountTest 管理帳號，syncNow 與 syncHistory 收信，messageList / messageDetail / messageTranslate / messageDraft / messageSend 驅動閱讀與回覆，settingGet / settingSave 儲存 AI 開關。授權碼加密儲存在雲端，列表與詳情不會回傳給前端。",
+            "en": "All endpoints live under mail/kh/* in the router cloud function and require sign-in: accountList / accountSave / accountTest manage accounts, syncNow and syncHistory fetch mail, messageList / messageDetail / messageTranslate / messageDraft / messageSend power reading and replies, and settingGet / settingSave persist AI switches. Authorization codes are encrypted on the server and never returned to the client."
+          },
+          {
+            "zh-Hans": "定时任务：mailSync 每 5 分钟拉取新邮件，mailAnalyze 每 2 分钟处理待分析队列，mailCleanup 每天 04:00 清理过期附件缓存。云端联调前需上传 uni-config-center 的 mail/config.json（cryptoKey）、router 云函数和 vk-mail-setting 等最新 schema。",
+            "zh-Hant": "定時任務：mailSync 每 5 分鐘拉取新郵件，mailAnalyze 每 2 分鐘處理待分析佇列，mailCleanup 每天 04:00 清理過期附件快取。雲端聯調前需上傳 uni-config-center 的 mail/config.json（cryptoKey）、router 雲函式和 vk-mail-setting 等最新 schema。",
+            "en": "Scheduled jobs: mailSync pulls new mail every 5 minutes, mailAnalyze processes the pending analysis queue every 2 minutes, and mailCleanup clears expired attachment caches daily at 04:00. Before cloud testing, upload mail/config.json (cryptoKey) to uni-config-center, the router function and schemas such as vk-mail-setting."
+          }
+        ]
+      }
+    ],
+    "snippet": "vk.callFunction({\n  url: 'mail/kh/messageList',\n  data: { account_id: '账号ID', pageSize: 20 },\n})",
     "type": "template"
   },
   {
     "slug": "ssr-probe",
-    "category": "web",
+    "category": "more",
     "title": {
-      "zh-Hans": "安全加载付费内容",
-      "zh-Hant": "安全載入付費內容",
-      "en": "Secure paid content loading"
+      "zh-Hans": "付费查看内容",
+      "zh-Hant": "付費查看內容",
+      "en": "Paid content viewer"
     },
     "description": {
-      "zh-Hans": "静态托管页面通过已登录云函数获取服务端生成的全文 HTML，再用禁止脚本的 sandbox iframe srcdoc 隔离展示。",
-      "zh-Hant": "靜態託管頁面透過已登入雲函數取得伺服器產生的全文 HTML，再用禁止腳本的 sandbox iframe srcdoc 隔離展示。",
-      "en": "A static page fetches server-rendered HTML from an authenticated cloud function and renders it in a script-disabled sandbox iframe."
+      "zh-Hans": "静态托管页面不包含付费正文；登录后由 router 云函数按内容配置的免费试读比例与当前用户权益，返回试读、全文或锁定状态，再通过禁用脚本的 sandbox iframe 隔离展示。未解锁时显示试读进度和方案；演示页不接支付。",
+      "zh-Hant": "靜態託管頁面不包含付費正文；登入後由 router 雲函式按內容設定的免費試讀比例與目前使用者權益，回傳試讀、全文或鎖定狀態，再透過停用指令碼的 sandbox iframe 隔離展示。未解鎖時顯示試讀進度和方案；示範頁不接支付。",
+      "en": "A static page contains no paid body text. After sign-in, the router cloud function returns preview, full or locked content based on the configured free-preview ratio and the user's entitlement, then renders it inside a script-disabled sandbox iframe. Locked views show preview progress and plans; the demo does not connect to payments."
     },
     "demo": "pages/ssr-probe/ssr-probe",
     "preview": false,
     "features": [
       {
-        "zh-Hans": "静态托管外壳",
-        "zh-Hant": "靜態託管外殼",
-        "en": "Static hosted shell"
+        "zh-Hans": "静态外壳与云端正文分离",
+        "zh-Hant": "靜態外殼與雲端正文分離",
+        "en": "Static shell, server-held body"
       },
       {
-        "zh-Hans": "登录后服务端生成 HTML",
-        "zh-Hant": "登入後伺服器產生 HTML",
-        "en": "Server-rendered after login"
+        "zh-Hans": "登录后云端鉴权与按比例试读",
+        "zh-Hant": "登入後雲端鑑權與按比例試讀",
+        "en": "Server auth and ratio-based preview"
       },
       {
-        "zh-Hans": "sandbox srcdoc 隔离",
-        "zh-Hant": "sandbox srcdoc 隔離",
-        "en": "Sandboxed srcdoc isolation"
+        "zh-Hans": "试读 / 全文 / 锁定三态",
+        "zh-Hant": "試讀 / 全文 / 鎖定三態",
+        "en": "Preview, full and locked states"
+      },
+      {
+        "zh-Hans": "sandbox srcdoc 隔离与 CSP",
+        "zh-Hant": "sandbox srcdoc 隔離與 CSP",
+        "en": "Sandbox srcdoc isolation with CSP"
+      },
+      {
+        "zh-Hans": "用户掩码水印与生成时间",
+        "zh-Hant": "使用者遮罩浮水印與產生時間",
+        "en": "Masked user watermark and timestamp"
+      },
+      {
+        "zh-Hans": "单篇 / 会员方案配置",
+        "zh-Hant": "單篇 / 會員方案設定",
+        "en": "Single and membership offers"
+      },
+      {
+        "zh-Hans": "演示测试账号一键登录",
+        "zh-Hant": "示範測試帳號一鍵登入",
+        "en": "One-tap demo test account"
+      },
+      {
+        "zh-Hans": "正文无公开访问地址",
+        "zh-Hant": "正文無公開存取位址",
+        "en": "No public URL for body text"
       }
     ],
-    "snippet": "vk.callFunction({\n  url: 'ssr/kh/content',\n  data: { contentId: 'ssr-probe-paid' },\n})",
+    "sections": [
+      {
+        "title": {
+          "zh-Hans": "演示页使用流程",
+          "zh-Hant": "示範頁使用流程",
+          "en": "Demo flow"
+        },
+        "paragraphs": [
+          {
+            "zh-Hans": "未登录时页面显示登录引导；演示页在登录页提供测试账号一键登录入口（ssr/pub/demoLogin），仅用于本地和演示环境，正式项目应删除该接口或限制为测试环境访问。",
+            "zh-Hant": "未登入時頁面顯示登入引導；示範頁在登入頁提供測試帳號一鍵登入入口（ssr/pub/demoLogin），僅用於本地和示範環境，正式專案應刪除該介面或限制為測試環境存取。",
+            "en": "Signed-out visitors see a login prompt. The demo adds a one-tap test-account login on the login page via ssr/pub/demoLogin; it is only for local and demo use, and production projects should remove it or restrict it to test environments."
+          },
+          {
+            "zh-Hans": "登录后调用 ssr/kh/content，传入 contentId=ssr-probe-paid。云函数返回 access（preview / full / locked）、html、meta（免费比例、已读字符、总字符、已读百分比、剩余百分比）和 paywall 方案配置；当前演示内容 freeRatio=30，未解锁时只下发试读正文，超出部分不离开服务端。",
+            "zh-Hant": "登入後呼叫 ssr/kh/content，傳入 contentId=ssr-probe-paid。雲函式回傳 access（preview / full / locked）、html、meta（免費比例、已讀字元、總字元、已讀百分比、剩餘百分比）和 paywall 方案設定；目前示範內容 freeRatio=30，未解鎖時只下發試讀正文，超出部分不離開伺服器。",
+            "en": "After sign-in the page calls ssr/kh/content with contentId=ssr-probe-paid. The function returns access (preview / full / locked), html, meta (free ratio, read characters, total characters, read and remaining percentages) and paywall offers. The demo uses freeRatio=30; while locked, only the preview text is sent and the rest stays on the server."
+          },
+          {
+            "zh-Hans": "前端只负责把返回的 HTML 注入 sandbox iframe 的 srcdoc，不自行截断或拼接正文。试读正文底部有渐隐，下面显示已读比例与方案；点击方案会弹出「暂未接入支付」说明，不创建订单；「重新获取」会再次请求云端。",
+            "zh-Hant": "前端只負責把回傳的 HTML 注入 sandbox iframe 的 srcdoc，不自行截斷或拼接正文。試讀正文底部有漸隱，下面顯示已讀比例與方案；點擊方案會彈出「暫未接入支付」說明，不建立訂單；「重新取得」會再次請求雲端。",
+            "en": "The frontend only injects the returned HTML into a sandbox iframe's srcdoc and never slices or assembles body text itself. Preview text fades out near the bottom, followed by progress and offers; choosing an offer shows a not-yet-connected-to-payments notice without creating an order, and Refresh re-requests the cloud function."
+          }
+        ]
+      },
+      {
+        "title": {
+          "zh-Hans": "服务端切分与权益判定",
+          "zh-Hant": "伺服器切分與權益判定",
+          "en": "Server-side splitting and entitlement"
+        },
+        "paragraphs": [
+          {
+            "zh-Hans": "内容目录与方案都在 service/ssr/util/content.js：freeRatio 为 0–100 的免费试读比例，paragraphs 为正文段落，includedInPlans 声明哪些会员方案可读全文，paywall.offers 配置单篇（kind=single）和会员（kind=plan + planId）方案。",
+            "zh-Hant": "內容目錄與方案都在 service/ssr/util/content.js：freeRatio 為 0–100 的免費試讀比例，paragraphs 為正文段落，includedInPlans 宣告哪些會員方案可讀全文，paywall.offers 設定單篇（kind=single）和會員（kind=plan + planId）方案。",
+            "en": "Content and offers are defined in service/ssr/util/content.js: freeRatio is the 0–100 preview ratio, paragraphs holds the body, includedInPlans lists which membership plans unlock full text, and paywall.offers configures single purchases (kind=single) and plans (kind=plan + planId)."
+          },
+          {
+            "zh-Hans": "splitPreview 按正文字符总数和免费比例计算预算，跨段落在边界截断并补省略号。getContentView 判定：免费比例 ≥ 100，或 loadReaderEntitlement 返回的 contentIds 含当前内容，或 planIds 命中 includedInPlans 时返回 full；否则有试读段落返回 preview，没有则返回 locked。",
+            "zh-Hant": "splitPreview 按正文總字元數和免費比例計算預算，跨段落在邊界截斷並補省略號。getContentView 判定：免費比例 ≥ 100，或 loadReaderEntitlement 回傳的 contentIds 含目前內容，或 planIds 命中 includedInPlans 時回傳 full；否則有試讀段落回傳 preview，沒有則回傳 locked。",
+            "en": "splitPreview computes a character budget from the total length and free ratio, truncating across paragraphs with an ellipsis. getContentView returns full when the free ratio is at least 100, when contentIds from loadReaderEntitlement contains the content, or when planIds matches includedInPlans; otherwise it returns preview if any text remains, and locked if none does."
+          },
+          {
+            "zh-Hans": "当前 loadReaderEntitlement 恒返回空权益，仅作演示；接入真实支付时替换为查询服务端已支付、未退款且未过期的订单和会员记录。权益判断必须在服务端完成，不能信任前端传来的已购买标记。",
+            "zh-Hant": "目前 loadReaderEntitlement 固定回傳空權益，僅作示範；接入真實支付時替換為查詢伺服器已支付、未退款且未過期的訂單和會員紀錄。權益判斷必須在伺服器完成，不能信任前端傳來的已購買標記。",
+            "en": "loadReaderEntitlement currently returns empty entitlements for the demo. For real payments, replace it with a server-side lookup of paid, unrefunded and unexpired orders and memberships. Entitlement must always be checked on the server; never trust a purchased flag sent by the client."
+          }
+        ]
+      },
+      {
+        "title": {
+          "zh-Hans": "安全边界与组件接入",
+          "zh-Hant": "安全邊界與元件接入",
+          "en": "Security boundary and component setup"
+        },
+        "paragraphs": [
+          {
+            "zh-Hans": "返回的 HTML 带有 default-src 'none' 的 CSP（只允许内联样式），通过 sandbox iframe 的 srcdoc 注入；正文不进入静态托管包，也没有公开 URL，地址栏和服务器 URL 日志里不会出现正文地址。试读版和全文都会附带掩码用户 ID 与生成时间的说明，全文提示请勿转发。",
+            "zh-Hant": "回傳的 HTML 帶有 default-src 'none' 的 CSP（只允許內聯樣式），透過 sandbox iframe 的 srcdoc 注入；正文不進入靜態託管包，也沒有公開 URL，網址列和伺服器 URL 日誌裡不會出現正文位址。試讀版和全文都會附帶遮罩使用者 ID 與產生時間的說明，全文提示請勿轉發。",
+            "en": "Returned HTML carries a default-src 'none' CSP with inline styles allowed and is injected through a sandbox iframe's srcdoc. Body text never enters the static bundle and has no public URL, so its address never appears in the address bar or server URL logs. Both preview and full HTML include a masked user ID and generation time; full text asks the reader not to forward it."
+          },
+          {
+            "zh-Hans": "组件入口为 components/paid-content-reader/paid-content-reader.uvue，演示页使用 content-id=\"ssr-probe-paid\"、login-redirect 和 sync-key：页面每次重新显示时递增 sync-key，从登录页返回后自动重新拉取登录态和权益。",
+            "zh-Hant": "元件入口為 components/paid-content-reader/paid-content-reader.uvue，示範頁使用 content-id=\"ssr-probe-paid\"、login-redirect 和 sync-key：頁面每次重新顯示時遞增 sync-key，從登入頁返回後自動重新拉取登入態和權益。",
+            "en": "The component lives at components/paid-content-reader/paid-content-reader.uvue. The demo passes content-id=\"ssr-probe-paid\", login-redirect and sync-key; the page increments sync-key whenever it becomes visible again so returning from login reloads session and entitlement."
+          },
+          {
+            "zh-Hans": "这套机制能阻止未登录或未解锁用户直接拿到全文，但无法阻止已解锁用户复制、截图或打印；需要进一步提高泄露成本时，可在服务端增加按用户水印、访问频率限制和访问日志审计。",
+            "zh-Hant": "這套機制能阻止未登入或未解鎖使用者直接拿到全文，但無法阻止已解鎖使用者複製、截圖或列印；需要進一步提高洩露成本時，可在伺服器增加按使用者浮水印、存取頻率限制和存取日誌稽核。",
+            "en": "This mechanism prevents signed-out or unlocked-out users from receiving full text directly, but it cannot stop an unlocked user from copying, screenshotting or printing. To raise the cost of leaking, add per-user watermarks, rate limits and access-log auditing on the server."
+          }
+        ]
+      }
+    ],
+    "snippet": "vk.callFunction({\n  url: 'ssr/kh/content',\n  data: { contentId: 'ssr-probe-paid' },\n  success: (res) => {\n    // res.access: 'preview' | 'full' | 'locked'\n    // res.html 仅包含当前用户有权查看的部分\n  },\n})",
     "type": "template"
   }
 ];
@@ -1686,12 +1879,8 @@ export const DEMO_CATEGORIES = {
       "count": 1
     },
     {
-      "id": "mail",
-      "count": 1
-    },
-    {
-      "id": "web",
-      "count": 1
+      "id": "more",
+      "count": 2
     }
   ]
 };
