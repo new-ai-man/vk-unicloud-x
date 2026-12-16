@@ -164,7 +164,6 @@
   "demo.detail.code": "Example code",
   "demo.detail.copy": "Copy",
   "demo.detail.copied": "Copied",
-  "category.auth": "Auth",
-  "category.account": "Account",
+  "category.auth": "User auth",
   "category.more": "More features"
 }

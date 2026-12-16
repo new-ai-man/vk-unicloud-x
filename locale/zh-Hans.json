@@ -164,7 +164,6 @@
   "demo.detail.code": "示例代码",
   "demo.detail.copy": "复制",
   "demo.detail.copied": "已复制",
-  "category.auth": "认证",
-  "category.account": "账号",
+  "category.auth": "用户认证",
   "category.more": "更多功能"
 }

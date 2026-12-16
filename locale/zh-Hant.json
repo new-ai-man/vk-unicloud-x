@@ -164,7 +164,6 @@
   "demo.detail.code": "示例程式碼",
   "demo.detail.copy": "複製",
   "demo.detail.copied": "已複製",
-  "category.auth": "認證",
-  "category.account": "帳號",
+  "category.auth": "用戶認證",
   "category.more": "更多功能"
 }

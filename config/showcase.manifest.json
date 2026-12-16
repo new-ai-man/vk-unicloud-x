@@ -132,33 +132,12 @@
   ],
   "templates": [
     {
-      "slug": "login",
-      "category": "auth",
-      "title": {
-        "zh-Hans": "登录",
-        "zh-Hant": "登錄",
-        "en": "Sign in"
-      },
-      "description": {
-        "zh-Hans": "账号密码登录、第三方登录和协议确认。",
-        "zh-Hant": "帳號密碼登錄、第三方登錄和協議確認。",
-        "en": "Password, social login and agreement consent."
-      },
-      "demo": "pages-template/templates/auth/index/index",
-      "features": [
-        { "zh-Hans": "账号密码登录", "zh-Hant": "帳號密碼登錄", "en": "Password login" },
-        { "zh-Hans": "第三方登录", "zh-Hant": "第三方登錄", "en": "Social login" },
-        { "zh-Hans": "协议确认", "zh-Hant": "協議確認", "en": "Agreement consent" }
-      ],
-      "snippet": "uni.navigateTo({\n  url: '/pages-template/templates/auth/index/index',\n})"
-    },
-    {
       "slug": "register",
       "category": "auth",
       "title": {
-        "zh-Hans": "注册",
-        "zh-Hant": "註冊",
-        "en": "Sign up"
+        "zh-Hans": "注册页面",
+        "zh-Hant": "註冊頁面",
+        "en": "Sign up page"
       },
       "description": {
         "zh-Hans": "手机号注册、验证码和密码强度。",
@@ -174,12 +153,77 @@
       "snippet": "uni.navigateTo({\n  url: '/pages-template/templates/auth/register/register',\n})"
     },
     {
+      "slug": "login",
+      "category": "auth",
+      "title": {
+        "zh-Hans": "登录页面",
+        "zh-Hant": "登錄頁面",
+        "en": "Sign in page"
+      },
+      "description": {
+        "zh-Hans": "账号密码登录、第三方登录和协议确认。",
+        "zh-Hant": "帳號密碼登錄、第三方登錄和協議確認。",
+        "en": "Password, social login and agreement consent."
+      },
+      "demo": "pages-template/templates/auth/index/index",
+      "features": [
+        { "zh-Hans": "账号密码登录", "zh-Hant": "帳號密碼登錄", "en": "Password login" },
+        { "zh-Hans": "第三方登录", "zh-Hant": "第三方登錄", "en": "Social login" },
+        { "zh-Hans": "协议确认", "zh-Hant": "協議確認", "en": "Agreement consent" }
+      ],
+      "snippet": "uni.navigateTo({\n  url: '/pages-template/templates/auth/index/index',\n})"
+    },
+    {
+      "slug": "edit-account",
+      "category": "auth",
+      "title": {
+        "zh-Hans": "账号修改页面",
+        "zh-Hant": "帳號修改頁面",
+        "en": "Edit account page"
+      },
+      "description": {
+        "zh-Hans": "登录后修改昵称、性别或登录密码；未登录时先引导登录，修改密码成功后退出并要求用新密码重新登录。",
+        "zh-Hant": "登入後修改暱稱、性別或登入密碼；未登入時先引導登入，修改密碼成功後退出並要求用新密碼重新登入。",
+        "en": "Update nickname, gender or password after sign-in; signed-out visitors are sent to sign in, and a password change signs out for a fresh login with the new password."
+      },
+      "demo": "pages-template/templates/account/editAccount",
+      "preview": false,
+      "features": [
+        { "zh-Hans": "登录态校验与未登录引导", "zh-Hant": "登入態校驗與未登入引導", "en": "Session check and sign-in prompt" },
+        { "zh-Hans": "修改昵称与性别", "zh-Hant": "修改暱稱與性別", "en": "Edit nickname and gender" },
+        { "zh-Hans": "修改密码并重新登录", "zh-Hant": "修改密碼並重新登入", "en": "Change password and sign in again" }
+      ],
+      "sections": [
+        {
+          "title": { "zh-Hans": "页面与接口", "zh-Hant": "頁面與介面", "en": "Page and APIs" },
+          "paragraphs": [
+            {
+              "zh-Hans": "打开页面时先检查本地登录态，并调用 user/kh/getMyUserInfo 读取当前账号；未登录时显示「请先登录」，点击后携带 uniIdRedirectUrl 跳到登录页，登录成功会自动回到本页。",
+              "zh-Hant": "開啟頁面時先檢查本地登入態，並呼叫 user/kh/getMyUserInfo 讀取目前帳號；未登入時顯示「請先登入」，點擊後攜帶 uniIdRedirectUrl 跳到登入頁，登入成功會自動回到本頁。",
+              "en": "Opening the page first checks the local session and calls user/kh/getMyUserInfo to load the current account. Signed-out visitors see a sign-in prompt; the login page receives uniIdRedirectUrl and returns here after a successful sign-in."
+            },
+            {
+              "zh-Hans": "基本资料调用 user/kh/updateUser 保存昵称（不超过 20 个字符）和性别（0 保密 / 1 男 / 2 女），保存后重新拉取用户信息并刷新本地缓存。",
+              "zh-Hant": "基本資料呼叫 user/kh/updateUser 儲存暱稱（不超過 20 個字元）和性別（0 保密 / 1 男 / 2 女），儲存後重新拉取使用者資訊並重新整理本機快取。",
+              "en": "Profile changes call user/kh/updateUser to save a nickname (up to 20 characters) and gender (0 undisclosed, 1 male, 2 female), then refresh the user info and local cache."
+            },
+            {
+              "zh-Hans": "修改密码需填写旧密码和两次新密码，前端校验后调用 user/kh/updatePwd；成功后清除本地 token，提示重新登录并跳转登录页。",
+              "zh-Hant": "修改密碼需填寫舊密碼和兩次新密碼，前端校驗後呼叫 user/kh/updatePwd；成功後清除本機 token，提示重新登入並跳轉登入頁。",
+              "en": "Changing the password requires the current password and two matching new passwords, validated before calling user/kh/updatePwd. On success the local token is cleared, then the user is asked to sign in again."
+            }
+          ]
+        }
+      ],
+      "snippet": "vk.callFunction({\n  url: 'user/kh/updateUser',\n  data: { nickname: '新昵称', gender: 1 },\n})"
+    },
+    {
       "slug": "forget",
       "category": "auth",
       "title": {
-        "zh-Hans": "找回密码",
-        "zh-Hant": "找回密碼",
-        "en": "Reset password"
+        "zh-Hans": "找回密码页面",
+        "zh-Hant": "找回密碼頁面",
+        "en": "Reset password page"
       },
       "description": {
         "zh-Hans": "验证码校验后重置账号密码。",
@@ -196,11 +240,11 @@
     },
     {
       "slug": "close-account",
-      "category": "account",
+      "category": "auth",
       "title": {
-        "zh-Hans": "账号注销",
-        "zh-Hant": "帳號註銷",
-        "en": "Close account"
+        "zh-Hans": "账号注销页面",
+        "zh-Hant": "帳號註銷頁面",
+        "en": "Close account page"
       },
       "description": {
         "zh-Hans": "申请注销，并在确认期结束前恢复账号。",
@@ -220,9 +264,9 @@
       "slug": "mail",
       "category": "more",
       "title": {
-        "zh-Hans": "邮箱管理",
-        "zh-Hant": "郵箱管理",
-        "en": "Mailbox management"
+        "zh-Hans": "邮箱管理页面",
+        "zh-Hant": "郵箱管理頁面",
+        "en": "Mailbox management page"
       },
       "description": {
         "zh-Hans": "登录后管理多个邮箱账号：接入 QQ、163、腾讯企业邮、阿里企业邮或任意 IMAP/SMTP 邮箱，在收件箱里搜索、筛选和分页浏览邮件，并查看 AI 分类与摘要、按需翻译、起草回复。",
@@ -304,9 +348,9 @@
       "slug": "ssr-probe",
       "category": "more",
       "title": {
-        "zh-Hans": "付费查看内容",
-        "zh-Hant": "付費查看內容",
-        "en": "Paid content viewer"
+        "zh-Hans": "付费查看内容页面",
+        "zh-Hant": "付費查看內容頁面",
+        "en": "Paid content viewer page"
       },
       "description": {
         "zh-Hans": "静态托管页面不包含付费正文；登录后由 router 云函数按内容配置的免费试读比例与当前用户权益，返回试读、全文或锁定状态，再通过禁用脚本的 sandbox iframe 隔离展示。未解锁时显示试读进度和方案；演示页不接支付。",

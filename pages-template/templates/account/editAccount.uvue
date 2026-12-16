@@ -1,0 +1,485 @@
+<template>
+  <view class="auth-page" :class="[themeClass, windowClass]">
+    <web-header section="templates" />
+    <scroll-view class="auth-scroll" direction="vertical" :show-scrollbar="false">
+      <view class="auth-content" :style="contentStyle">
+        <view class="auth-header">
+          <image class="auth-logo" src="@/static/logo.png" mode="aspectFit" />
+          <view class="auth-heading">
+            <text class="auth-title">账号修改</text>
+            <text class="auth-subtitle">修改昵称、性别或登录密码</text>
+          </view>
+        </view>
+
+        <view v-if="checking" class="account-status">
+          <text class="auth-muted">正在读取账号信息…</text>
+        </view>
+
+        <view v-else-if="!loggedIn" class="account-guest">
+          <text class="account-guest-title">请先登录</text>
+          <text class="account-guest-text">登录后可以修改昵称、性别和登录密码；修改完成后会自动回到本页。</text>
+          <button
+            class="auth-submit account-button"
+            type="primary"
+            hover-class="auth-button-hover"
+            @click="goLogin"
+          >
+            去登录
+          </button>
+        </view>
+
+        <view v-else class="account-body">
+          <view class="account-card">
+            <text class="account-card-title">基本资料</text>
+            <text class="account-card-hint">当前账号：{{ accountLabel }}</text>
+            <view class="auth-field">
+              <text class="auth-label">昵称</text>
+              <view class="auth-input-row">
+                <input
+                  v-model="profile.nickname"
+                  class="auth-input"
+                  type="text"
+                  :maxlength="20"
+                  :disabled="requestState.profile"
+                  placeholder="请输入昵称"
+                  placeholder-class="auth-placeholder"
+                />
+              </view>
+            </view>
+            <view class="auth-field auth-field-last">
+              <text class="auth-label">性别</text>
+              <view class="account-gender-row">
+                <view
+                  v-for="(option, index) in GENDERS"
+                  :key="option.value"
+                  class="account-gender-option"
+                  :class="[
+                    profile.gender === option.value ? 'account-gender-option-active' : '',
+                    index === GENDERS.length - 1 ? 'account-gender-option-last' : '',
+                  ]"
+                  @click="!requestState.profile && (profile.gender = option.value)"
+                >
+                  <text class="account-gender-text" :class="{ 'account-gender-text-active': profile.gender === option.value }">
+                    {{ option.label }}
+                  </text>
+                </view>
+              </view>
+            </view>
+            <text v-if="profileError.length > 0" class="auth-error account-error">{{ profileError }}</text>
+            <button
+              class="auth-submit account-button"
+              :class="{ 'auth-button-disabled': requestState.profile }"
+              type="primary"
+              :hover-class="requestState.profile ? 'none' : 'auth-button-hover'"
+              :loading="requestState.profile"
+              @click="saveProfile"
+            >
+              保存基本资料
+            </button>
+          </view>
+
+          <view class="account-card">
+            <text class="account-card-title">修改密码</text>
+            <text class="account-card-hint">修改成功后当前登录会退出，需要使用新密码重新登录。</text>
+            <view class="auth-field">
+              <text class="auth-label">旧密码</text>
+              <view class="auth-input-row">
+                <input
+                  v-model="passwordForm.oldPassword"
+                  class="auth-input"
+                  :password="!showOldPassword"
+                  :maxlength="128"
+                  :disabled="requestState.password"
+                  placeholder="请输入当前密码"
+                  placeholder-class="auth-placeholder"
+                />
+                <view
+                  class="auth-icon-button"
+                  :hover-class="requestState.password ? 'none' : 'auth-button-hover'"
+                  @click="!requestState.password && (showOldPassword = !showOldPassword)"
+                >
+                  <auth-icon :name="showOldPassword ? 'eye-off' : 'eye'" :size="22" />
+                </view>
+              </view>
+            </view>
+            <view class="auth-field">
+              <text class="auth-label">新密码</text>
+              <view class="auth-input-row">
+                <input
+                  v-model="passwordForm.newPassword"
+                  class="auth-input"
+                  :password="!showNewPassword"
+                  :maxlength="18"
+                  :disabled="requestState.password"
+                  placeholder="6至18位，字母、数字、下划线或@"
+                  placeholder-class="auth-placeholder"
+                />
+                <view
+                  class="auth-icon-button"
+                  :hover-class="requestState.password ? 'none' : 'auth-button-hover'"
+                  @click="!requestState.password && (showNewPassword = !showNewPassword)"
+                >
+                  <auth-icon :name="showNewPassword ? 'eye-off' : 'eye'" :size="22" />
+                </view>
+              </view>
+            </view>
+            <view class="auth-field auth-field-last">
+              <text class="auth-label">确认新密码</text>
+              <view class="auth-input-row">
+                <input
+                  v-model="passwordForm.confirmPassword"
+                  class="auth-input"
+                  :password="!showConfirmPassword"
+                  :maxlength="18"
+                  :disabled="requestState.password"
+                  confirm-type="done"
+                  placeholder="请再次输入新密码"
+                  placeholder-class="auth-placeholder"
+                  @confirm="savePassword"
+                />
+                <view
+                  class="auth-icon-button"
+                  :hover-class="requestState.password ? 'none' : 'auth-button-hover'"
+                  @click="!requestState.password && (showConfirmPassword = !showConfirmPassword)"
+                >
+                  <auth-icon :name="showConfirmPassword ? 'eye-off' : 'eye'" :size="22" />
+                </view>
+              </view>
+            </view>
+            <text v-if="passwordError.length > 0" class="auth-error account-error">{{ passwordError }}</text>
+            <button
+              class="auth-submit account-button"
+              :class="{ 'auth-button-disabled': requestState.password }"
+              type="primary"
+              :hover-class="requestState.password ? 'none' : 'auth-button-hover'"
+              :loading="requestState.password"
+              @click="savePassword"
+            >
+              修改密码
+            </button>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script setup>
+  import { useTheme } from '@/common/theme';
+  import { usePageWindowSize, useWindowSize } from '@/common/layout';
+
+  const { themeClass } = useTheme();
+  const { windowClass } = useWindowSize();
+  usePageWindowSize();
+
+  import { computed, reactive, ref } from 'vue';
+  import { onShow, onUnload } from '@dcloudio/uni-app';
+  import vk from '@/uni_modules/vk-unicloud';
+  import AuthIcon from '../auth/components/auth-icon.uvue';
+  import { getRequestMessage, useAuthLayout } from '../auth/utils.js';
+
+  const PAGE_URL = '/pages-template/templates/account/editAccount';
+  const LOGIN_URL = '/pages-template/templates/auth/index/index';
+  const GENDERS = [
+    { value: 0, label: '保密' },
+    { value: 1, label: '男' },
+    { value: 2, label: '女' },
+  ];
+
+  const { contentStyle } = useAuthLayout();
+  const checking = ref(true);
+  const loggedIn = ref(false);
+  const userInfo = ref({});
+  const profile = reactive({ nickname: '', gender: 0 });
+  const passwordForm = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' });
+  const requestState = reactive({ profile: false, password: false });
+  const profileError = ref('');
+  const passwordError = ref('');
+  const showOldPassword = ref(false);
+  const showNewPassword = ref(false);
+  const showConfirmPassword = ref(false);
+  let disposed = false;
+
+  const accountLabel = computed(() => {
+    const info = userInfo.value || {};
+    const name = info.username || maskMobile(info.mobile) || maskEmail(info.email);
+    return name || '当前登录账号';
+  });
+
+  function maskMobile(value) {
+    const text = String(value || '');
+    if (text.length < 7) return text;
+    return text.slice(0, 3) + '****' + text.slice(-4);
+  }
+
+  function maskEmail(value) {
+    const text = String(value || '');
+    const at = text.indexOf('@');
+    if (at <= 0) return text;
+    const name = text.slice(0, at);
+    const masked = name.length <= 1 ? name + '***' : name.slice(0, 1) + '***';
+    return masked + text.slice(at);
+  }
+
+  function applyUserInfo(info) {
+    const data = info || {};
+    userInfo.value = data;
+    profile.nickname = String(data.nickname || '');
+    profile.gender = Number(data.gender || 0);
+  }
+
+  async function refreshUserInfo() {
+    const token = vk.callFunctionUtil.getToken();
+    if (!token) {
+      loggedIn.value = false;
+      userInfo.value = {};
+      return false;
+    }
+    try {
+      const res = await vk.userCenter.getCurrentUserInfo({
+        loading: false,
+        needAlert: false,
+        fail: () => {},
+      });
+      if (res && res.userInfo) {
+        loggedIn.value = true;
+        applyUserInfo(res.userInfo);
+        return true;
+      }
+    } catch (error) {
+      // token 失效或网络异常时回到未登录状态，由用户重新登录。
+    }
+    loggedIn.value = false;
+    userInfo.value = {};
+    return false;
+  }
+
+  async function loadUserInfo() {
+    if (disposed) return;
+    checking.value = true;
+    try {
+      await refreshUserInfo();
+    } finally {
+      if (!disposed) checking.value = false;
+    }
+  }
+
+  function goLogin() {
+    if (checking.value) return;
+    vk.navigateTo(LOGIN_URL + '?uniIdRedirectUrl=' + encodeURIComponent(PAGE_URL));
+  }
+
+  async function saveProfile() {
+    if (requestState.profile) return;
+    const nickname = profile.nickname.trim();
+    if (vk.pubfn.isNull(nickname)) {
+      profileError.value = '请输入昵称';
+      return;
+    }
+    if (nickname.length > 20) {
+      profileError.value = '昵称不能超过20个字符';
+      return;
+    }
+    profileError.value = '';
+    requestState.profile = true;
+    try {
+      const res = await vk.userCenter.updateUser({
+        loading: { that: requestState, name: 'profile' },
+        data: { nickname, gender: profile.gender },
+      });
+      if (disposed || vk.pubfn.isNull(res)) return;
+      const localInfo = { ...userInfo.value, nickname, gender: profile.gender };
+      vk.callFunctionUtil.updateUserInfo({ userInfo: localInfo });
+      await refreshUserInfo();
+      if (disposed) return;
+      vk.toast('基本资料已保存');
+    } catch (error) {
+      profileError.value = getRequestMessage(error, '保存失败，请稍后重试');
+    } finally {
+      requestState.profile = false;
+    }
+  }
+
+  function validatePasswordForm() {
+    if (vk.pubfn.isNull(passwordForm.oldPassword)) {
+      passwordError.value = '请输入旧密码';
+      return false;
+    }
+    if (!vk.pubfn.test(passwordForm.newPassword, 'pwd')) {
+      passwordError.value = '新密码为6至18位，支持字母、数字、下划线和@';
+      return false;
+    }
+    if (passwordForm.newPassword === passwordForm.oldPassword) {
+      passwordError.value = '新密码不能与旧密码相同';
+      return false;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      passwordError.value = '两次输入的新密码不一致';
+      return false;
+    }
+    return true;
+  }
+
+  async function savePassword() {
+    if (requestState.password || !validatePasswordForm()) return;
+    passwordError.value = '';
+    requestState.password = true;
+    try {
+      const res = await vk.userCenter.updatePwd({
+        loading: { that: requestState, name: 'password' },
+        data: {
+          oldPassword: passwordForm.oldPassword,
+          newPassword: passwordForm.newPassword,
+          passwordConfirmation: passwordForm.confirmPassword,
+        },
+      });
+      if (disposed || vk.pubfn.isNull(res)) return;
+      passwordForm.oldPassword = '';
+      passwordForm.newPassword = '';
+      passwordForm.confirmPassword = '';
+      // 修改密码后服务端会让所有 token 失效，清理本地登录态后重新登录。
+      vk.callFunctionUtil.deleteToken();
+      vk.alert('密码已修改，请重新登录', () => {
+        if (disposed) return;
+        vk.redirectTo(LOGIN_URL + '?uniIdRedirectUrl=' + encodeURIComponent(PAGE_URL));
+      });
+    } catch (error) {
+      passwordError.value = getRequestMessage(error, '修改密码失败，请稍后重试');
+    } finally {
+      requestState.password = false;
+    }
+  }
+
+  onShow(() => {
+    if (disposed) return;
+    loadUserInfo();
+  });
+
+  onUnload(() => {
+    disposed = true;
+  });
+</script>
+
+<style>
+  @import '../auth/css/main.css';
+
+  .account-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 0;
+    flex-shrink: 0;
+  }
+
+  .account-guest {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 18px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-subtle);
+    flex-shrink: 0;
+  }
+
+  .account-guest-title {
+    color: var(--color-ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 26px;
+  }
+
+  .account-guest-text {
+    margin-top: 8px;
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .account-body {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .account-card {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+    padding: 20px 18px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    flex-shrink: 0;
+  }
+
+  .account-card-title {
+    color: var(--color-ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 26px;
+  }
+
+  .account-card-hint {
+    margin-top: 6px;
+    margin-bottom: 18px;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 21px;
+  }
+
+  .account-gender-row {
+    display: flex;
+    flex-direction: row;
+    margin-top: 10px;
+  }
+
+  .account-gender-option {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin-right: 10px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+  }
+
+  .account-gender-option-last {
+    margin-right: 0;
+  }
+
+  .account-gender-option-active {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+  }
+
+  .account-gender-text {
+    color: var(--color-ink);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .account-gender-text-active {
+    color: var(--color-surface);
+  }
+
+  .account-error {
+    margin-top: 14px;
+    margin-bottom: 0;
+  }
+
+  .account-button {
+    height: 48px;
+    margin-top: 18px;
+    font-size: 17px;
+    line-height: 48px;
+  }
+</style>

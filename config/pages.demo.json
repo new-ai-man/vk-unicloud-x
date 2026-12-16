@@ -665,27 +665,33 @@
           }
         },
         {
-          "path": "auth/index/index",
+          "path": "auth/register/register",
           "style": {
-            "navigationBarTitleText": "登录"
+            "navigationBarTitleText": "注册页面"
           }
         },
         {
-          "path": "auth/register/register",
+          "path": "auth/index/index",
           "style": {
-            "navigationBarTitleText": "注册"
+            "navigationBarTitleText": "登录页面"
+          }
+        },
+        {
+          "path": "account/editAccount",
+          "style": {
+            "navigationBarTitleText": "账号修改页面"
           }
         },
         {
           "path": "auth/forget/forget",
           "style": {
-            "navigationBarTitleText": "找回密码"
+            "navigationBarTitleText": "找回密码页面"
           }
         },
         {
           "path": "account/closeAccount",
           "style": {
-            "navigationBarTitleText": "账号注销"
+            "navigationBarTitleText": "账号注销页面"
           }
         },
         {
