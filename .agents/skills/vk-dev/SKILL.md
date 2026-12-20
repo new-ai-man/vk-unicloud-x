@@ -83,20 +83,18 @@ bash .agents/tools/project/create.sh ../my-app --design product-console
 2. 2.0 下组件样式不继承页面/全局类：不要在组件里写页面类名，也不要用 `:deep`、`::v-deep`、`/deep/`。需要外部控制时用 props / `external-class`。
 3. 根目录必须有 `App.uvue` + `index.html`；不要保留旧 `app.vue`，这是 H5 白屏/启动失败的常见原因。
 4. Web 端不要用 `v-once`、`v-memo`、`$root`、`$parent`；`window` / `document` 只能放在 `#ifdef H5` 或 `#ifdef WEB` 里。
-5. `position: fixed` 在 Web 相对视口、在 App 相对页面；整页弹层可以用，局部浮层不要假设两端一致。
-6. 提交前跑：
+5. 页面路由参数用 `onLoad(options)` 读取，页面 script setup 顶部统一写 `defineOptions({ inheritAttrs: false })`（根为 `uvx-page` 时由 uvx-page 兜底）；多根组件（如 `uvx-page`）必须 `inheritAttrs: false`，否则 Web 端路由 query（如 `?slug=`、`?embed=1`）会透传触发 Vue `Extraneous non-props attributes` 警告。
+6. `position: fixed` 在 Web 相对视口、在 App 相对页面；整页弹层可以用，局部浮层不要假设两端一致。
+7. 提交前跑：
 
    ```bash
-   bash .agents/tools/project/check-web.sh
-   bash .agents/tools/project/check-layout.sh
-   bash .agents/tools/project/check-platform.sh
-   bash .agents/tools/project/check-pages.sh
-   bash .agents/tools/project/check-design.sh --all-app
-   bash .agents/tools/project/check-deps.sh
-   bash .agents/tools/project/check-secrets.sh
+   npm test                                  # 全部门禁
+   npm run test:changed -- --dry-run         # 看本次改动会触发哪些门禁
+   npm run test:changed -- --platform=mp --mp # 小程序编译（显式启用）
+   npm run gates:check                       # 门禁健康自检
    ```
 
-   它们已接入 `check.sh`；新项目或组件改动都要过。
+   门禁清单只在 `.agents/gates/manifest.mjs`，统一由 `.agents/gates/runner.mjs` 调度；`check.sh` / `check-changed.sh` 只是薄包装，不要再手写清单或新增未登记脚本。提交时项目 pre-commit 会自动跑个人全局检查 + `check-changed.sh --staged`（新克隆先跑 `bash .agents/tools/project/install-hook.sh`）；`check-code.sh` 查模板事件处理函数和本地 import，`check-gates.sh` 查门禁登记/接线/脚本健康/平台视口矩阵；`browser_smoke.py` 覆盖 375/768/1440，预览运行中自动执行，控制台 warning/error（含 Vue warn）判失败，未运行则跳过且不私自启动 HBuilderX。门禁设计与平台矩阵见 `.agents/docs/gates.md`。
 
 ## 完成前
 

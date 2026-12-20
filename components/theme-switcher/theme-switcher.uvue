@@ -1,15 +1,37 @@
 <template>
   <view class="theme-switcher" :class="'theme-switcher-' + variant">
-    <view v-if="variant === 'cycle'" class="theme-cycle" hover-class="theme-chip-hover" @click="cycle">
-      <view class="theme-icon-wrap">
-        <theme-mode-icon :mode="mode" tone="ink" />
-      </view>
-      <text class="theme-cycle-text">{{ currentModeLabel }}</text>
+    <view
+      v-if="variant === 'mode-icon'"
+      class="theme-icon-button theme-mode-button"
+      hover-class="theme-chip-hover"
+      @click="cycleMode"
+    >
+      <theme-mode-icon :mode="mode" tone="ink" />
     </view>
 
-    <view v-else>
-      <text class="theme-switcher-label">{{ t('theme.mode') }}</text>
-      <view class="theme-switcher-list">
+    <view
+      v-if="variant === 'theme-icon'"
+      class="theme-icon-button theme-theme-button"
+      :class="{ 'theme-icon-button-open': panelOpen }"
+      hover-class="theme-chip-hover"
+      @click="togglePanel"
+    >
+      <view class="theme-palette-icon">
+        <view class="theme-palette-dot theme-palette-dot-accent"></view>
+        <view class="theme-palette-dot theme-palette-dot-ink"></view>
+        <view class="theme-palette-dot theme-palette-dot-muted"></view>
+      </view>
+    </view>
+
+    <view v-if="variant === 'theme-icon' && panelOpen" class="theme-panel-mask" @click="closePanel"></view>
+
+    <view
+      v-if="variant === 'inline' || (variant === 'theme-icon' && panelOpen)"
+      class="theme-panel"
+      :class="{ 'theme-panel-popover': variant === 'theme-icon' }"
+    >
+      <text v-if="variant !== 'theme-icon'" class="theme-switcher-label">{{ t('theme.mode') }}</text>
+      <view v-if="variant !== 'theme-icon'" class="theme-switcher-list">
         <view
           v-for="item in modes"
           :key="item.id"
@@ -21,9 +43,14 @@
           <text class="mode-chip-text">{{ t('theme.mode.' + item.id) }}</text>
         </view>
       </view>
-      <text class="theme-switcher-hint">{{ t('theme.hint') }}</text>
+      <text v-if="variant !== 'theme-icon'" class="theme-switcher-hint">{{ t('theme.hint') }}</text>
 
-      <text class="theme-switcher-label theme-switcher-label-gap">{{ t('theme.color') }}</text>
+      <text
+        class="theme-switcher-label"
+        :class="{ 'theme-switcher-label-gap': variant !== 'theme-icon' }"
+      >
+        {{ t('theme.color') }}
+      </text>
       <view class="theme-switcher-list">
         <view
           v-for="item in themes"
@@ -42,7 +69,7 @@
 </template>
 
 <script setup>
-  import { computed } from 'vue';
+  import { ref } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { MODES, THEMES, mode, themeId, setBrandTheme, setMode } from '@/common/theme';
 
@@ -56,8 +83,7 @@
   const { t } = useI18n();
   const themes = THEMES;
   const modes = MODES;
-
-  const currentModeLabel = computed(() => t('theme.mode.' + mode.value));
+  const panelOpen = ref(false);
 
   function selectTheme(id) {
     setBrandTheme(id);
@@ -67,10 +93,18 @@
     setMode(id);
   }
 
-  function cycle() {
+  function cycleMode() {
     const index = modes.findIndex((item) => item.id === mode.value);
     const next = modes[(index + 1) % modes.length];
-    selectMode(next.id);
+    setMode(next.id);
+  }
+
+  function togglePanel() {
+    panelOpen.value = !panelOpen.value;
+  }
+
+  function closePanel() {
+    panelOpen.value = false;
   }
 </script>
 
@@ -79,33 +113,93 @@
     width: 100%;
   }
 
-  .theme-switcher-cycle {
+  .theme-switcher-mode-icon,
+  .theme-switcher-theme-icon {
+    position: relative;
     width: auto;
+    overflow: visible;
   }
 
-  .theme-icon-wrap {
+  .theme-icon-button {
     display: flex;
     flex-direction: row;
     align-items: center;
-    margin-right: 4px;
-  }
-
-  .theme-cycle {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 4px 9px;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     border-width: 1px;
     border-style: solid;
     border-color: var(--color-border);
     border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    box-sizing: border-box;
     cursor: pointer;
   }
 
-  .theme-cycle-text {
-    margin-left: 4px;
-    font-size: 12px;
-    color: var(--color-ink);
+  .theme-icon-button-open {
+    border-color: var(--color-ink);
+    background-color: var(--color-soft);
+  }
+
+  .theme-palette-icon {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-ink);
+    border-radius: 50%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .theme-palette-dot {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+  }
+
+  .theme-palette-dot-accent {
+    left: 2px;
+    top: 2px;
+    background-color: var(--color-accent);
+  }
+
+  .theme-palette-dot-ink {
+    right: 2px;
+    top: 2px;
+    background-color: var(--color-ink);
+  }
+
+  .theme-palette-dot-muted {
+    left: 2px;
+    bottom: 2px;
+    background-color: var(--color-muted-strong);
+  }
+
+  .theme-panel-mask {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 40;
+  }
+
+  .theme-panel-popover {
+    position: absolute;
+    top: 54px;
+    right: 0;
+    z-index: 41;
+    width: 300px;
+    padding: 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-sizing: border-box;
   }
 
   .theme-switcher-label {
@@ -142,8 +236,9 @@
     border-width: 1px;
     border-style: solid;
     border-color: var(--color-border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-surface);
+    cursor: pointer;
   }
 
   .mode-chip-active {
@@ -169,8 +264,9 @@
     border-width: 1px;
     border-style: solid;
     border-color: var(--color-border);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background-color: var(--color-surface);
+    cursor: pointer;
   }
 
   .theme-chip-active {

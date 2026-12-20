@@ -27,7 +27,10 @@
             <locale-switcher />
           </view>
           <view class="web-action-slot">
-            <theme-switcher variant="cycle" />
+            <theme-switcher variant="mode-icon" />
+          </view>
+          <view class="web-action-slot">
+            <theme-switcher variant="theme-icon" />
           </view>
         </view>
       </view>
@@ -101,11 +104,13 @@
   .web-header-wrap {
     flex-shrink: 0;
     width: 100%;
+    overflow: visible;
   }
 
   .web-header {
     flex-shrink: 0;
     width: 100%;
+    overflow: visible;
     background-color: var(--color-surface);
     border-bottom-width: 1px;
     border-bottom-style: solid;
@@ -123,6 +128,7 @@
     margin: 0 auto;
     padding: 0 24px;
     box-sizing: border-box;
+    overflow: visible;
   }
 
   .web-header-left {
@@ -187,7 +193,7 @@
     width: 24px;
     height: 24px;
     margin-right: 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
   }
 
   .web-brand-name {
@@ -201,10 +207,12 @@
     flex-direction: row;
     align-items: center;
     margin-left: auto;
+    overflow: visible;
   }
 
   .web-action-slot {
     margin-left: 8px;
+    overflow: visible;
   }
 
   .is-header-compact .web-header-inner {

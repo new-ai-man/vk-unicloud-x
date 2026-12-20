@@ -19,6 +19,9 @@
 </template>
 
 <script setup>
+  // 页面参数由 onLoad 读取；路由 query 会作为 attrs 传入，禁止透传以避免 Web 端 Vue 告警
+  defineOptions({ inheritAttrs: false });
+
   import { computed, ref } from 'vue';
   import { onLoad } from '@dcloudio/uni-app';
   import { useTheme } from '@/common/theme';

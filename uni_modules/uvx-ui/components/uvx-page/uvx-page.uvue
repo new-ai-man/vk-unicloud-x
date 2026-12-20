@@ -50,7 +50,7 @@ import { isDark } from "../../core/theme";
 import type { Options as ToastOptions } from "../uvx-toast/types/index.uts";
 import type { Emits, Props } from "./types/index.uts";
 
-defineOptions({ name: 'uvx-page', options: { virtualHost: true } });
+defineOptions({ name: 'uvx-page', options: { virtualHost: true }, inheritAttrs: false });
 
 /**
  * 主题类：挂在页面根节点，根据主题切换背景颜色

@@ -31,7 +31,9 @@
     "preview:start": "bash .agents/tools/project/dev.sh start",
     "showcase:previews": "python3 .agents/tools/project/capture-showcase.py",
     "showcase:build": "node .agents/tools/project/build-showcase.mjs",
-    "showcase:check": "node .agents/tools/project/build-showcase.mjs --check"
+    "showcase:check": "node .agents/tools/project/build-showcase.mjs --check",
+    "gates:check": "bash .agents/tools/project/check-gates.sh",
+    "gates:list": "node .agents/gates/runner.mjs --list"
   },
   "keywords": [
     "uni-app-x",

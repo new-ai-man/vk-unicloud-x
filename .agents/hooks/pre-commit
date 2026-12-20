@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# 项目提交门禁：个人全局检查 + 项目增量门禁（清单见 .agents/gates/manifest.mjs，预览冒烟仅在预览运行时执行）。
+set -u
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+FAIL=0
+
+if [ -f "$HOME/.config/opencode/checks/run.sh" ]; then
+  bash "$HOME/.config/opencode/checks/run.sh" || FAIL=1
+fi
+
+if [ -f "$ROOT/.agents/tools/project/check-changed.sh" ]; then
+  bash "$ROOT/.agents/tools/project/check-changed.sh" --staged || FAIL=1
+else
+  echo "SKIP  缺少 .agents/tools/project/check-changed.sh，项目门禁未运行" >&2
+fi
+
+if [ "$FAIL" -ne 0 ]; then
+  echo "门禁未通过，提交已拦下（git commit --no-verify 可跳过）"
+  exit 1
+fi

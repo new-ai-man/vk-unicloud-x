@@ -84,5 +84,10 @@ const deployBase =
 export default defineConfig({
   // 静态托管使用 DEPLOY.base；SSR 使用 ssrBase（client 资源地址）。
   base: normalizeBase(deployBase),
+  // 避开 5173 这类被其他 Vite 项目占用的默认端口。
+  server: {
+    port: 57321,
+    strictPort: true,
+  },
   plugins: [uni(), historyFallback(), copySeoFiles()],
 });

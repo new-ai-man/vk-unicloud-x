@@ -132,9 +132,13 @@ bash .agents/tools/project/create.sh ../my-app --design warm-service
 
 ```vue
 <theme-switcher />
+<theme-switcher variant="mode-icon" />
+<theme-switcher variant="theme-icon" />
 ```
 
-`components/theme-switcher/theme-switcher.uvue` 是唯一入口；它读写 `common/theme/index.js`，主题和明暗模式都存本机。不要在页面里另写 `uni.setStorageSync('theme', ...)`。
+`components/theme-switcher/theme-switcher.uvue` 是唯一入口；默认内联展开明暗模式与界面主题。`variant="mode-icon"` 是只保留图标的明暗循环按钮（`auto` → `light` → `dark`），`variant="theme-icon"` 是只保留图标的下拉触发器，点击后只展开界面主题选项（Web 顶部使用，两个按钮分开）。它读写 `common/theme/index.js`，主题和明暗模式都存本机。不要在页面里另写 `uni.setStorageSync('theme', ...)`。
+
+Web 顶部使用 `variant="theme-icon"` 时，祖先 `.web-header-wrap`、`.web-header`、`.web-header-inner`、`.web-actions`、`.web-action-slot` 需保持 `overflow: visible`，避免下拉面板被 header 裁切；语言按钮显示当前语言简写（简中 / 繁中 / EN），点击循环切换三语。
 
 明暗模式有 `auto` / `light` / `dark` 三态：
 

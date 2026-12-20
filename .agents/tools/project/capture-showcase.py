@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """生成演示卡片的静态预览图。
 
-前提：HBuilderX Web 预览已在 http://127.0.0.1:5173 运行。
+前提：HBuilderX Web 预览已在 http://127.0.0.1:57321 运行。
 用法：python3 .agents/tools/project/capture-showcase.py [--force]
 输出：static/showcase/{components,blocks,templates}/<slug>.jpg
 """
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / '.agents/evals/scripts'))
 from browser_smoke import CDP, chrome_path, free_port, get_json  # noqa: E402
 
-BASE_URL = 'http://127.0.0.1:5173'
+BASE_URL = 'http://127.0.0.1:57321'
 OUTPUT = ROOT / 'static/showcase'
 VIEWPORT = {'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True}
 
@@ -89,7 +89,7 @@ def capture(cdp: CDP, route: str, target: Path) -> bool:
 
 def main() -> int:
     if not preview_running():
-        print('FAIL 未检测到 HBuilderX Web 预览 http://127.0.0.1:5173', file=sys.stderr)
+        print('FAIL 未检测到 HBuilderX Web 预览 http://127.0.0.1:57321', file=sys.stderr)
         print('请先在 HBuilderX 运行到浏览器，再执行本脚本。', file=sys.stderr)
         return 2
 

@@ -59,11 +59,11 @@ def detect_preview() -> tuple[str, bool]:
     explicit = os.environ.get("BASE_URL", "").rstrip("/")
     if explicit:
         return explicit, probe_url(explicit + "/")
-    for port in (5173, 5174):
+    for port in (57321,):
         url = f"http://127.0.0.1:{port}"
         if probe_url(url + "/"):
             return url, True
-    return "http://127.0.0.1:5173", False
+    return "http://127.0.0.1:57321", False
 
 
 BASE_URL, PREVIEW_ALREADY_RUNNING = detect_preview()
@@ -133,6 +133,7 @@ class CDP:
         self.ws = websocket.create_connection(ws_url, timeout=20)
         self.seq = 0
         self.exceptions: list[str] = []
+        self.console: list[tuple[str, str]] = []
 
     def send(self, method: str, params: dict | None = None) -> dict:
         self.seq += 1
@@ -143,6 +144,17 @@ class CDP:
                 detail = msg.get("params", {}).get("exceptionDetails", {})
                 text = detail.get("exception", {}).get("description") or detail.get("text") or "unknown exception"
                 self.exceptions.append(str(text))
+            if msg.get("method") == "Runtime.consoleAPICalled":
+                params = msg.get("params", {})
+                kind = params.get("type", "")
+                if kind in ("warning", "error", "assert"):
+                    parts = []
+                    for arg in params.get("args", []):
+                        if "value" in arg:
+                            parts.append(str(arg["value"]))
+                        else:
+                            parts.append(str(arg.get("description") or arg.get("type") or ""))
+                    self.console.append((kind, " ".join(parts)))
             if msg.get("id") == self.seq:
                 return msg
 
@@ -304,8 +316,8 @@ def run() -> int:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
             )
-            wait_port(5173)
-            log("PASS 临时 HBuilderX Web 已启动 http://127.0.0.1:5173（仅本次脚本使用）")
+            wait_port(57321)
+            log("PASS 临时 HBuilderX Web 已启动 http://127.0.0.1:57321（仅本次脚本使用）")
 
         os.environ["NO_PROXY"] = "127.0.0.1,localhost"
         log(f"启动 Chrome CDP: {chrome_path()} :{cdp_port}")
@@ -479,6 +491,143 @@ def run() -> int:
         log("PASS 设计页 uvx-button 事件")
         cdp.eval("[...document.querySelectorAll('.theme-chip')].find(x => x.innerText.includes('墨白')).click(); 'ok'")
         time.sleep(0.3)
+        # Web 头部：语言、明暗、主题三个独立图标按钮；明暗点击循环，主题图标展开下拉
+        set_viewport(cdp, 1440, 900)
+        cdp.navigate(HOME_URL)
+        cdp.wait_text("uni-vk-x 模板项目")
+        assert_true(
+            cdp.eval("document.querySelectorAll('.theme-cycle-text').length") == 0,
+            "头部主题按钮仍渲染文字",
+        )
+        header_icons = cdp.eval(
+            "(() => {"
+            " const pick = (selector) => {"
+            "  const el = document.querySelector(selector);"
+            "  if (!el) return null;"
+            "  const r = el.getBoundingClientRect();"
+            "  return { width: Math.round(r.width), height: Math.round(r.height), text: (el.innerText || '').trim() };"
+            " };"
+            " return {"
+            "  slots: document.querySelectorAll('.web-actions .web-action-slot').length,"
+            "  locale: pick('.locale-cycle'),"
+            "  mode: pick('.theme-mode-button'),"
+            "  theme: pick('.theme-theme-button'),"
+            " };"
+            "})()"
+        )
+        assert_true(
+            header_icons["slots"] == 3,
+            f"头部操作区应包含语言/明暗/主题三个独立按钮: {header_icons}",
+        )
+        for key, label in (("locale", "语言"), ("mode", "明暗"), ("theme", "主题")):
+            icon = header_icons[key]
+            assert_true(icon is not None, f"头部{label}图标按钮缺失: {header_icons}")
+            assert_true(
+                icon["width"] == 40 and icon["height"] == 40,
+                f"头部{label}图标按钮尺寸异常: {header_icons}",
+            )
+        assert_true(
+            header_icons["locale"]["text"] in ("简中", "繁中", "EN"),
+            f"头部语言按钮未显示语言简写: {header_icons}",
+        )
+        assert_true(
+            header_icons["mode"]["text"] == "" and header_icons["theme"]["text"] == "",
+            f"头部明暗/主题图标按钮仍含文字: {header_icons}",
+        )
+        locale_before = header_icons["locale"]["text"]
+        cdp.eval("document.querySelector('.locale-cycle').click(); 'ok'")
+        time.sleep(0.4)
+        locale_after = cdp.eval("(document.querySelector('.locale-cycle .locale-short')?.innerText || '').trim()")
+        assert_true(
+            locale_after in ("简中", "繁中", "EN") and locale_after != locale_before,
+            f"点击语言按钮未切换语言简写: {locale_before} -> {locale_after}",
+        )
+        cdp.eval("document.querySelector('.locale-cycle').click(); 'ok'")
+        time.sleep(0.3)
+        cdp.eval("document.querySelector('.locale-cycle').click(); 'ok'")
+        time.sleep(0.4)
+        assert_true(
+            cdp.eval("(document.querySelector('.locale-cycle .locale-short')?.innerText || '').trim()") == locale_before,
+            "语言按钮循环后未恢复原语言",
+        )
+        log("PASS 头部语言按钮显示简写并可循环切换")
+        assert_true(
+            cdp.eval("!document.querySelector('.theme-panel-popover')"),
+            "主题下拉默认不应展开",
+        )
+        assert_true(
+            cdp.eval("!!document.querySelector('.theme-mode-button .mode-icon-auto')"),
+            "头部明暗按钮初始图标应为自动模式",
+        )
+        cdp.eval("document.querySelector('.theme-mode-button').click(); 'ok'")
+        time.sleep(0.3)
+        assert_true(
+            cdp.eval(
+                "!!document.querySelector('.theme-mode-button .mode-icon-sun')"
+                " && document.querySelector('.home-page').classList.contains('mode-light')"
+            ),
+            "明暗按钮未切到浅色模式",
+        )
+        cdp.eval("document.querySelector('.theme-mode-button').click(); 'ok'")
+        time.sleep(0.3)
+        assert_true(
+            cdp.eval(
+                "!!document.querySelector('.theme-mode-button .mode-icon-moon')"
+                " && document.querySelector('.home-page').classList.contains('mode-dark')"
+            ),
+            "明暗按钮未切到深色模式",
+        )
+        cdp.eval("document.querySelector('.theme-mode-button').click(); 'ok'")
+        time.sleep(0.3)
+        assert_true(
+            cdp.eval("!!document.querySelector('.theme-mode-button .mode-icon-auto')"),
+            "明暗按钮未恢复自动模式",
+        )
+        log("PASS 头部明暗图标循环切换模式")
+        cdp.eval("document.querySelector('.theme-theme-button').click(); 'ok'")
+        deadline = time.time() + 3
+        while time.time() < deadline and not cdp.eval("!!document.querySelector('.theme-panel-popover')"):
+            time.sleep(0.2)
+        assert_true(cdp.eval("!!document.querySelector('.theme-panel-popover')"), "点击主题图标未展开下拉")
+        panel_counts = cdp.eval(
+            "({ modes: document.querySelectorAll('.theme-panel-popover .mode-chip').length,"
+            " themes: document.querySelectorAll('.theme-panel-popover .theme-chip').length })"
+        )
+        assert_true(
+            panel_counts == {"modes": 0, "themes": 3},
+            f"主题下拉应只包含主题选项: {panel_counts}",
+        )
+        panel_visible = cdp.eval(
+            "(() => { const panel = document.querySelector('.theme-panel-popover');"
+            " if (!panel) return false;"
+            " const r = panel.getBoundingClientRect();"
+            " if (r.width < 200 || r.height < 60) return false;"
+            " const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 20);"
+            " return !!(hit && panel.contains(hit)); })()"
+        )
+        assert_true(panel_visible, "主题下拉被裁切或遮挡")
+        cdp.eval(
+            "[...document.querySelectorAll('.theme-panel-popover .theme-chip')]"
+            ".find(x => x.innerText.includes('海青')).click(); 'ok'"
+        )
+        time.sleep(0.4)
+        assert_true(
+            cdp.eval("document.querySelector('.home-page').classList.contains('theme-ocean')"),
+            "头部主题下拉未切换到海青主题",
+        )
+        log("PASS 头部主题下拉只切换界面主题")
+        cdp.eval(
+            "[...document.querySelectorAll('.theme-panel-popover .theme-chip')]"
+            ".find(x => x.innerText.includes('墨白')).click(); 'ok'"
+        )
+        time.sleep(0.3)
+        cdp.eval("document.querySelector('.theme-panel-mask').click(); 'ok'")
+        time.sleep(0.3)
+        assert_true(
+            cdp.eval("!document.querySelector('.theme-panel-popover')"),
+            "点击遮罩后主题下拉未关闭",
+        )
+        log("PASS 头部主题下拉遮罩关闭")
 
         # 桌面宽屏：页面容器限宽 + 关键区域分栏 + 无横向溢出
         set_viewport(cdp, 1440, 900)
@@ -564,8 +713,19 @@ def run() -> int:
             "(() => { const el = [...document.querySelectorAll('.doc-scroll .uni-scroll-view')]"
             ".find((e) => getComputedStyle(e).overflowY === 'auto'); if (el) el.scrollTop = 900; })()"
         )
-        time.sleep(0.6)
-        assert_true(cdp.eval("!!document.querySelector('.doc-toc-item-active')"), "TOC 未随滚动高亮")
+        deadline = time.time() + 4
+        while time.time() < deadline and not cdp.eval("!!document.querySelector('.doc-toc-item-active')"):
+            time.sleep(0.2)
+        scroll_state = cdp.eval(
+            "(() => { const el = [...document.querySelectorAll('.doc-scroll .uni-scroll-view')]"
+            ".find((e) => getComputedStyle(e).overflowY === 'auto');"
+            " return { scrollTop: el ? Math.round(el.scrollTop) : null,"
+            " active: document.querySelectorAll('.uvx-md-toc-item-active').length,"
+            " toc: document.querySelectorAll('.uvx-md-toc-item').length,"
+            " headings: [...document.querySelectorAll('.doc-scroll .doc-heading-wrap')]"
+            ".map((n) => [n.id, Math.round(n.getBoundingClientRect().top)]) }; })()"
+        )
+        assert_true(scroll_state["active"] > 0, f"TOC 未随滚动高亮: {scroll_state}")
         log("PASS 代码高亮/标题锚点/TOC 联动")
 
         cdp.navigate(DOC_COMPONENT_URL, force_reload=True)
@@ -666,6 +826,31 @@ def run() -> int:
         assert_side_by_side(cdp, ".feedback-main", ".feedback-side", "反馈页")
         log("PASS 反馈页桌面分栏")
 
+        # 平板视口：宽度落在 medium（>=600 且 <900），不进入桌面三栏，也不能横向溢出。
+        set_viewport(cdp, 768, 1024)
+        for url, text in [
+            (HOME_URL, "uni-vk-x 模板项目"),
+            (HUB_URL, "组件"),
+            (BLOCKS_URL, "模块"),
+            (TEMPLATES_URL, "页面"),
+            (REQUEST_URL, "本次请求"),
+            (COMPONENT_URL, "星级评分组件"),
+            (FEEDBACK_URL, "说说你的想法"),
+            (PINIA_URL, "Pinia"),
+            (LOGIN_URL, "登录"),
+        ]:
+            cdp.navigate(url)
+            cdp.wait_text(text)
+            assert_no_horizontal_overflow(cdp, f"768 {url}")
+            assert_web_header(cdp, f"768 {url}", expect_active=False)
+        log("PASS 768 平板页面无横向溢出")
+        cdp.navigate(DOC_DETAIL_URL)
+        cdp.wait_text("安装")
+        assert_true(cdp.eval("!!document.querySelector('.doc-fab')"), "768 平板文档详情应使用悬浮球入口")
+        assert_true(cdp.eval("!document.querySelector('.split-side')"), "768 平板文档详情不应进入桌面三栏")
+        assert_no_horizontal_overflow(cdp, "768 文档详情")
+        log("PASS 768 平板文档详情布局")
+
         set_viewport(cdp, 375, 812)
         for url, text in [
             (HOME_URL, "uni-vk-x 模板项目"),
@@ -682,10 +867,35 @@ def run() -> int:
             cdp.wait_text(text)
             assert_no_horizontal_overflow(cdp, f"375 {url}")
             assert_web_header(cdp, f"375 {url}", expect_active=False)
+        cdp.navigate(HOME_URL)
+        cdp.wait_text("uni-vk-x 模板项目")
+        cdp.eval("document.querySelector('.theme-theme-button').click(); 'ok'")
+        deadline = time.time() + 3
+        while time.time() < deadline and not cdp.eval("!!document.querySelector('.theme-panel-popover')"):
+            time.sleep(0.2)
+        panel = rect(cdp, ".theme-panel-popover")
+        assert_true(panel is not None, "375 主题下拉未展开")
+        assert_true(
+            panel["left"] >= 0 and panel["right"] <= 375,
+            f"375 主题下拉超出视口: {panel}",
+        )
+        panel_visible = cdp.eval(
+            "(() => { const panel = document.querySelector('.theme-panel-popover');"
+            " if (!panel) return false;"
+            " const r = panel.getBoundingClientRect();"
+            " if (r.width < 200 || r.height < 60) return false;"
+            " const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 20);"
+            " return !!(hit && panel.contains(hit)); })()"
+        )
+        assert_true(panel_visible, "375 主题下拉被裁切或遮挡")
+        assert_no_horizontal_overflow(cdp, "375 主题下拉")
+        cdp.eval("document.querySelector('.theme-panel-mask').click(); 'ok'")
+        time.sleep(0.3)
+        log("PASS 375 主题下拉不溢出")
         log("PASS 375 移动端无横向溢出")
 
         # 移动端组件文档：不显示三栏和手机壳预览，直接展示正文
-        cdp.navigate(DOC_COMPONENT_URL)
+        cdp.navigate(DOC_COMPONENT_URL, force_reload=True)
         cdp.wait_text("Button 按钮")
         assert_true(
             cdp.eval("document.querySelectorAll('.split-aside').length") == 0,
@@ -821,6 +1031,19 @@ def run() -> int:
             "375 uvx 示例页未渲染",
         )
         log("PASS uvx 示例 375 渲染")
+
+        # 控制台告警/错误也要拦：Vue warn 不会抛异常，只看 exceptions 会漏掉 attrs 透传这类问题。
+        known_console = ("应用未关联服务空间",)
+        console_issues = [
+            f"[{kind}] {text}"
+            for kind, text in cdp.console
+            if not any(k in text for k in known_console)
+        ]
+        if console_issues:
+            log("控制台告警/错误：")
+            for item in console_issues[:20]:
+                log("  " + item)
+            raise AssertionError(f"页面控制台存在 {len(console_issues)} 条告警/错误")
 
         known = ("应用未关联服务空间",)
         unknown = [e for e in cdp.exceptions if not any(k in e for k in known)]

@@ -59,7 +59,7 @@ bash .agents/evals/scripts/run.sh
 - 设计系统包在 `.agents/design-systems/`：`editorial-ink`（墨白编辑部）、`product-console`（产品控制台）、`warm-service`（暖调服务）、`commerce-clean`（清爽货架）；当前选择见 `.agents/design-systems/current`。
 - 包格式对齐 [OpenDesign design-systems v1](https://github.com/nexu-io/open-design/tree/main/design-systems)：`manifest.json` + `DESIGN.md` + `tokens.css` + `USAGE.md`；本项目用 `runtime.json` 存主题和适用场景，不把 151 套 Web 品牌包直接搬进来。详见 `.agents/design-systems/README.md`。
 - 运行时由 `design.sh use` 生成：结构 token 在 `common/css/design-system.css`，语义色在 `common/css/themes.css`，当前系统和全部系统清单在 `common/design/current.js`。
-- 主题入口：`components/theme-switcher`；注册表在 `common/theme/index.js`。页面根节点统一绑定 `themeClass`，它会同时挂 `ds-<design>`、`theme-<id>`、`mode-light`/`mode-dark` 和 `uvx-light`/`uvx-dark`。
+- 主题入口：`components/theme-switcher`（默认内联；Web 顶部使用 `variant="mode-icon"` 独立明暗图标按钮 + `variant="theme-icon"` 独立主题图标下拉）；注册表在 `common/theme/index.js`。页面根节点统一绑定 `themeClass`，它会同时挂 `ds-<design>`、`theme-<id>`、`mode-light`/`mode-dark` 和 `uvx-light`/`uvx-dark`。
 - 明暗模式支持 `auto` / `light` / `dark`：`auto` 按本机时间段自动切换（6:00-18:00 浅色，其余时间深色），手动选择后记住本机；暗色覆盖在同一主题的 `.mode-dark` 下，不新增第四套色板。
 - 新页面先读当前系统的 `DESIGN.md`，只用 `--color-* / --text-* / --space-* / --radius-*` 语义 token；提交前运行 `bash .agents/tools/project/check-design.sh --files <页面>`。
 - 切换系统：`bash .agents/tools/project/design.sh use product-console`；查看：`design.sh list`；校验：`design.sh check`。
@@ -87,7 +87,7 @@ H5/Web 顶部只保留品牌、语言（简 / 繁 / EN）和明暗（系统 / �
 H5 页面调用 `uniCloud` 云函数时，浏览器会按来源域名做跨域校验：
 
 - 用 HBuilderX 内置浏览器运行时，官方已处理跨域，可直接调试。
-- 用外部 Chrome 调试时，需要到 uniCloud Web 控制台把当前来源加入云函数跨域白名单，例如本地 `http://localhost:5173`、`http://localhost:5174`，生产环境再加实际域名。
+- 用外部 Chrome 调试时，需要到 uniCloud Web 控制台把当前来源加入云函数跨域白名单，例如本地 `http://localhost:57321`，生产环境再加实际域名。
 - 只改前端代码不能绕过浏览器跨域；`browser_smoke.py` 主要验证渲染和交互，不替代白名单配置后的真实云调用验收。
 
 官方说明：[uni-app x 跨域](https://doc.dcloud.net.cn/uni-app-x/tutorial/CORS.html)。
@@ -102,13 +102,18 @@ npm run test:docs      # 校验数据可重复生成 + locale key 对齐
 验收命令：
 
 ```bash
-npm test                      # 静态门禁（含页面/Web/布局/平台 API/设计/依赖/密钥/云函数）
+npm test                      # 全量门禁（唯一清单位于 .agents/gates/manifest.mjs）
+npm run test:changed          # 只跑本次改动相关门禁（提交时由项目 pre-commit 自动执行）
+npm run gates:check           # 门禁登记/接线/pre-commit/脚本语法/视口矩阵自检
+npm run gates:list            # 打印平台矩阵与门禁清单
 npm run test:docs             # 文档数据与多语言 key 校验
 npm run deploy:check          # 部署基址、域名、路由模式与 SSR 配置一致性
-npm run test:browser          # HBuilderX Web + Chrome CDP，375/1440 宽屏与交互
+npm run test:browser          # 复用已运行预览 + Chrome CDP，375/768/1440 视口与交互
 npm run test:cli               # 构建模板并创建干净/演示项目
 npm run test:mp                # HBuilderX 编译微信小程序
 ```
+
+提交门禁默认挂在项目 `core.hooksPath=.agents/hooks`；新克隆后执行一次 `bash .agents/tools/project/install-hook.sh`，之后每次 `git commit` 都会自动跑增量静态门禁，预览正在运行时自动跑浏览器冒烟（不会私自启动或重启 HBuilderX）。门禁清单、平台矩阵、覆盖矩阵和评估标准见 `.agents/docs/gates.md`。
 
 交接（换模型、换窗口或让其他 agent 接手前）：
 

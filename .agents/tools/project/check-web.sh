@@ -109,6 +109,60 @@ print(f'源码扫描: {len(set(files))} 个文件，无禁用写法')
 PY
 then pass 'Web/样式隔离源码扫描'; else fail '发现 Web 或样式隔离禁用写法'; fi
 
+# 4. 页面 attrs 透传：Web 路由 query 会作为 attrs 传给页面组件；页面必须关闭透传，
+#    根为 uvx-page 时由 uvx-page 自身兜底。否则 Vue 会报 Extraneous non-props attributes。
+if python3 - <<'PY'
+import json, re
+from pathlib import Path
+
+data = json.loads(Path('pages.json').read_text(encoding='utf-8'))
+paths = [item['path'] for item in data.get('pages', [])]
+for pkg in data.get('subPackages', []):
+    for item in pkg.get('pages', []):
+        paths.append(f"{pkg['root']}/{item['path']}")
+
+def script_code(text: str) -> str:
+    match = re.search(r'<script[^>]*>([\s\S]*?)</script>', text)
+    if not match:
+        return ''
+    code = match.group(1)
+    code = re.sub(r'/\*[\s\S]*?\*/', '', code)
+    return re.sub(r'//[^\n]*', '', code)
+
+def disables_attrs(text: str) -> bool:
+    return bool(re.search(r'defineOptions\s*\(\s*\{[\s\S]*?\binheritAttrs\s*:\s*false', script_code(text)))
+
+uvx_page = Path('uni_modules/uvx-ui/components/uvx-page/uvx-page.uvue')
+uvx_ok = uvx_page.exists() and disables_attrs(uvx_page.read_text(encoding='utf-8'))
+
+errors = []
+for path in paths:
+    file = Path(path + '.uvue')
+    if not file.exists():
+        continue
+    text = file.read_text(encoding='utf-8')
+    if disables_attrs(text):
+        continue
+    tmpl = re.search(r'<template>([\s\S]*?)</template>', text)
+    root = ''
+    if tmpl:
+        cleaned = re.sub(r'<!--[\s\S]*?-->', '', tmpl.group(1)).strip()
+        first = re.match(r'<([a-zA-Z0-9_-]+)', cleaned)
+        root = first.group(1) if first else ''
+    if root == 'uvx-page':
+        if not uvx_ok:
+            errors.append(f'{file}: 根为 uvx-page，但 uvx-page 未设置 inheritAttrs: false')
+        continue
+    errors.append(f"{file}: 页面未设置 defineOptions({{ inheritAttrs: false }})；Web 路由 query 会作为 attrs 透传并触发 Vue 警告")
+
+for message in errors:
+    print(f'FAIL  {message}')
+if errors:
+    raise SystemExit(1)
+print(f'页面 attrs 透传: {len(paths)} 个页面已关闭透传或由 uvx-page 兜底')
+PY
+then pass '页面 attrs 透传门禁'; else fail '页面 attrs 透传门禁'; fi
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo 'WEB CHECK: PASS'

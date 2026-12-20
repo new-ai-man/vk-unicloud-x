@@ -17,7 +17,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 PROJECT_ROOT="$ROOT"; source "$ROOT/.agents/tools/cloud/common.sh"
 CMD="${1:-status}"
-PORTS="${PREVIEW_PORTS:-5173 5174}"
+PORTS="${PREVIEW_PORTS:-57321}"
 # 影响前端路由/页面注册、且不会被 HMR 正确重建的输入文件。
 ROUTE_FILES=("$ROOT/manifest.json")
 
@@ -71,7 +71,7 @@ stop_preview() {
   port="$(port_of "$url")"; pid="$(pid_of "$url")"
   [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
   for _ in $(seq 1 30); do
-    if ! curl -fsS --max-time 1 "http://127.0.0.1:${port:-5173}/" >/dev/null 2>&1; then return 0; fi
+    if ! curl -fsS --max-time 1 "http://127.0.0.1:${port:-57321}/" >/dev/null 2>&1; then return 0; fi
     sleep 0.5
   done
   [ -n "$pid" ] && kill -9 "$pid" 2>/dev/null || true

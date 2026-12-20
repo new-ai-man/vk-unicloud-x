@@ -1,13 +1,7 @@
 <template>
   <view class="locale-switcher">
     <view class="locale-cycle" hover-class="locale-hover" @click="cycle">
-      <view class="locale-icon-wrap">
-        <view class="locale-globe">
-          <view class="locale-globe-equator"></view>
-          <view class="locale-globe-meridian"></view>
-        </view>
-      </view>
-      <text class="locale-cycle-text">{{ current.short }}</text>
+      <text class="locale-short">{{ current.short }}</text>
     </view>
   </view>
 </template>
@@ -18,8 +12,7 @@
 
   const emit = defineEmits(['change']);
   const { locale, locales, setAppLocale } = useLocale();
-
-  const current = computed(() => locales.find((item) => item.id === locale.value) || locales[0]);
+  const current = computed(() => locales.find((item) => item.id === locale.value) ?? locales[0]);
 
   function cycle() {
     const index = locales.findIndex((item) => item.id === locale.value);
@@ -36,63 +29,25 @@
     align-items: center;
   }
 
-  .locale-icon-wrap {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    margin-right: 4px;
-  }
-
-  .locale-globe {
-    position: relative;
-    width: 16px;
-    height: 16px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--color-muted-strong);
-    border-radius: 50%;
-    box-sizing: border-box;
-  }
-
-  .locale-globe-equator {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 6px;
-    height: 1px;
-    background-color: var(--color-muted-strong);
-  }
-
-  .locale-globe-meridian {
-    position: absolute;
-    left: 5px;
-    top: 0;
-    width: 4px;
-    height: 14px;
-    border-left-width: 1px;
-    border-right-width: 1px;
-    border-left-style: solid;
-    border-right-style: solid;
-    border-left-color: var(--color-muted-strong);
-    border-right-color: var(--color-muted-strong);
-    border-radius: 50%;
-    box-sizing: border-box;
-  }
-
   .locale-cycle {
     display: flex;
     flex-direction: row;
     align-items: center;
-    padding: 4px 9px;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
     border-width: 1px;
     border-style: solid;
     border-color: var(--color-border);
     border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    box-sizing: border-box;
     cursor: pointer;
   }
 
-  .locale-cycle-text {
+  .locale-short {
     font-size: 12px;
+    font-weight: 600;
     color: var(--color-ink);
   }
 
