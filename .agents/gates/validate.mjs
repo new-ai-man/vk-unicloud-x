@@ -57,7 +57,7 @@ if (!manifestErrors) pass(`manifest 合法（${gates.length} 个门禁）`);
 
 // 2) 平台矩阵：web/app/mp 都要有定义和覆盖；Web 视口与 browser_smoke 对齐
 let platformErrors = 0;
-for (const key of ['web', 'app', 'mp']) {
+for (const key of ['web', 'app', 'mp', 'desktop']) {
   const profile = platformProfiles[key];
   if (!profile || !profile.title || !profile.runtime) {
     fail(`平台矩阵缺少 ${key} 的 title/runtime`);
@@ -95,7 +95,7 @@ if (!fs.existsSync(smokeFile)) {
     if (!smoke.includes('768 平板')) { fail('browser_smoke.py 的 768 视口缺少平板布局断言'); platformErrors = 1; }
   }
 }
-if (!platformErrors) pass('平台矩阵与运行态视口完整（web/app/mp；375/768/1440）');
+if (!platformErrors) pass('平台矩阵与运行态视口完整（web/app/mp/desktop；375/768/1440）');
 
 // 3) 每个 check-*.sh 必须登记进 manifest 或作为入口包装（check-changed）
 const toolDirs = ['.agents/tools/project', '.agents/tools/cloud'];

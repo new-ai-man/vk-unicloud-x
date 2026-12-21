@@ -1,99 +1,93 @@
 ---
 status: active
-updated: 2026-12-16T16:37:00+0800
+updated: 2026-12-21T12:32:00+0800
 branch: main
-base_commit: dc5d523
-next: "用户自测：浏览器验收 history 深链与文档预渲染页"
+base_commit: 15c4e1e
+next: "用户查看窗口效果；需要发布时替换 appId / 图标并跑 electron:pack / electron:dist"
 ---
 
 # 交接说明
 
 ## 目标 / 非目标
 
-将 Web 路由切到 history，并在构建期预渲染公开文档、生成 history 路由回退；付费内容组件保持不动。
+给 vk-unicloud-x 模板加 Electron 桌面壳，打包 Web 构建产物。
 
-非目标：不改付费内容组件，不改文档内容与设计系统，不改小程序/App 行为。
+非目标：不改 uni-app 页面与云函数，不在根目录安装 Electron 依赖，不改路由模式。
 
 ## 当前状态
 
-- 更新时间：2026-12-16 16:37
+- 更新时间：2026-12-21 12:32
 - 分支：main
-- 最近提交：dc5d523 fix(ssr-probe): 收紧手机预览中的内容边距并隐藏滚动条
-- 工作区：16 个已跟踪文件改动 + 2 个新 SSR 工具资源文件
-- 能否运行：`npm test`、`npm run test:docs`、`npm run deploy:check` 通过；浏览器验收由用户自行执行
+- 最近提交：15c4e1e
+- 工作区：21 个改动（含新增 electron/ 与 check-electron.sh）
+- 能否运行：Electron 已安装；`electron:smoke` PASS；`electron:start` 窗口正常加载；打包未验证
 
 ## 已完成
 
-- `manifest.json` 的 `web.router.mode` 改为 `history`
-- 新增 `.agents/tools/docs/build-ssr.mjs`：构建期生成 3 语文档索引与文档详情静态 HTML、首页首屏注入、sitemap/canonical/hreflang/JSON-LD，以及应用路由与 404 回退文件
-- 新增 `static/ssr/docs.css`、`static/ssr/docs.js`，复制共享主题变量到预渲染页资源目录
-- `vite.config.js`：构建后调用 `generateSsrSite`，开发态对 pages.json 中的历史路由回退到 `index.html`
-- `common/seo/url.js` 与页面入口：H5 文档链接走预渲染真实路径，`appRouteUrl` 按路由模式输出地址；开发态历史深链由 Vite middleware 回退
-- `build-seo.mjs`：文档 URL 改为预渲染真实路径，应用页继续按路由模式输出
-- `check-deploy.mjs`：允许 history + `generateSsrSite`，保留支付宝云静态托管回退行为警告
-- `App.uvue`：embed 参数在 history 模式下按 pathname + hash 判断 mail 页面
-- `app.config.js`：补公开演示页 `/pages-template/templates/index`、`/pages-template/templates/detail`、`/pages/mail/*` 到免登录白名单，修复 history 直开/手机预览被 vk 重定向到登录页的问题
-- 付费内容组件相关文件未改动
+- 新增 `electron/`：`main.js`、`preload.js`、`server.js`、`package.json`、`electron-builder.yml`、`README.md`
+- 本地静态服务器只监听 `127.0.0.1:57322`，开发模式加载 `http://localhost:57321`，支持 `--url/--dist/--port/--base/--smoke`
+- 安全基线：contextIsolation + sandbox + 关闭 nodeIntegration，`window.open` 与站外导航拦截，preload 只读桥接
+- 新增门禁 `.agents/tools/project/check-electron.sh`（含纯 Node 静态服务器行为测试），登记进 manifest（desktop 平台）与 validate/runner
+- 根 `package.json` 新增 `electron:check/dev/start/smoke/pack/dist`；依赖白名单登记 electron 与 electron-builder
+- 同步 README、AGENTS.md、`.agents/docs/gates.md`、CLI 模板打包/创建脚本与 CLI README
 
 ## 关键决策
 
-- 采用构建期 SSG 而不是运行时 Node SSR：当前部署是静态托管，构建产物可直接部署且保留 SEO HTML
-- 文档单独生成真实路径静态页，不混入付费内容查看组件，避免影响付费组件
-- 应用 history 回退：开发态走 Vite middleware；生产态写回退文件并在部署检查中保留支付宝云兼容性警告
-- 模板演示页被登录拦截的根因是 `app.config.js` 的 `checkTokenPages.mode: 2` 白名单漏项；补 index/detail 与 `/pages/mail/*`，不扩大到 account 页面
-- 手机壳 iframe 之前回退到 hash URL（`/#/...`），history 模式下加载首页；现统一走 `appRouteUrl` 输出真实路径
+- 独立 `electron/package.json` 与 `electron/node_modules`，根目录保持零依赖
+- 不用 `file://`：本地 HTTP 保留 hash 路由与 localStorage 来源
+- 固定端口 `57322`；本地云函数 / 本地调试不需要跨域白名单；冲突时提示换端口，不自动切换
+- `--smoke` 不显示窗口、端口取 0、检查 `#app` 与页面文本，失败退出码 1
 
 ## 改动文件
 
 ```text
- M .agents/evals/scripts/browser_smoke.py
- M .agents/tools/docs/build-seo.mjs
- M .agents/tools/project/check-deploy.mjs
- M App.uvue
- M app.config.js
- M components/web-header/web-header.uvue
- M manifest.json
+ M .agents/cli/README.md
+ M .agents/cli/lib/create.js
+ M .agents/cli/scripts/build-template.js
+ M .agents/docs/gates.md
+ M .agents/gates/manifest.mjs
+ M .agents/gates/runner.mjs
+ M .agents/gates/validate.mjs
+ M .agents/tools/project/check-deps.sh
+ M .agents/tools/project/check-web.sh
+ M .agents/tools/project/create.sh
+ M .agents/tools/project/deps-allowlist.txt
+ M .gitignore
+ M README.md
  M package.json
- M pages-template/docs/detail.uvue
- M pages-template/docs/search.uvue
- M pages-template/showcase/components/demo-browser.uvue
- M pages-template/showcase/components/demo-detail-page.uvue
- M pages/index/index.uvue
- M vite.config.js
-?? .agents/tools/docs/build-ssr.mjs
-?? static/ssr/
+?? .agents/tools/project/check-electron.sh
+?? electron/
 ```
 
 ## 验证结果
 
-- `npm test`：PASS
-- `npm run test:docs`：PASS（文档数据可重复生成，167 个多语言 key 对齐）
-- `npm run deploy:check`：PASS（含支付宝云 history 回退提示 WARN）
-- `node --check`：build-ssr / build-seo / check-deploy / vite.config.js 均 PASS
-- 未验证：本轮修改后未重新运行完整浏览器验收；用户将自行测试。上次生产构建已生成 267 个 SSR 页面与 104 个路由回退文件
+- `npm test`：PASS（14/14，含 electron 门禁）
+- `npm --prefix electron install`：成功（electron v45.8.2，284 packages）
+- `npm run electron:smoke`：PASS（`{"title":"首页","hasApp":true,"textLength":167}`）
+- `npm run electron:start`：窗口正常加载（标题 `Album 相册 - vk-unicloud-x`，`127.0.0.1:57322` HTTP 200）
+- `bash .agents/tools/project/check-electron.sh` / `npm run gates:check` / `handoff:check`：PASS
+- `npm run test:cli`：Demo 通过；Clean 因 HEAD 既有问题失败（页面 token 路由 + vite.config 引用缺失 build-ssr.mjs，已在 HEAD 复现）
+- 未验证：`electron:pack` / `electron:dist` 安装包
 
 ## 下一步（最多 3 条）
 
-1. 重新构建 Web 产物并上传部署
-2. 浏览器验收：`/pages-template/templates/index`、`templates/detail` 不再跳登录页
-3. 验证文档直链 `/docs/<slug>/` 与多语言路径，以及刷新任意 history 深链
+1. 用户查看当前 Electron 窗口效果
+2. 需要发布时替换 `appId` 与 `electron/build/icon.png`，跑 `npm run electron:pack` / `npm run electron:dist`
+3. 配置签名 / 公证（按发布平台需要）
 
 ## 坑 / 不要重试
 
-- 支付宝云静态托管不保留原路径深链回退；若上传后深链仍 302/404，需要改支持 fallback 的静态托管（Nginx / Cloudflare Pages 等）或接受 hash 应用路由
-- 开发态 Vite 会把无扩展名 history 路径当源码模块，已由 historyFallback 中间件处理；`common/seo/url.js` 的 `appRouteUrl` 按 manifest 路由模式输出真实路径，不再强制 hash
-- `pages-template/templates/index` 曾被 vk 首次路由检查重定向到登录页，不要误判为 SSR 生成失败；根源在 `app.config.js` 的 `checkTokenPages`
-- 不要动付费内容组件；文档预渲染是独立生成链路
+- 不要用 `file://` 加载页面；本地云函数无需跨域白名单，也不要关闭 webSecurity
+- `check-web.sh` 已跳过 `electron`，否则 executeJavaScript 里的 `document.` 会被误报
+- CLI Clean 失败是 HEAD 既有问题，不在本次范围，不要顺手改
 
 ## 环境与恢复命令
 
-- 预览/端口：`http://127.0.0.1:5173`（开发预览 PID 38421 运行中）
-- 恢复命令：`npm run preview:status`；构建后运行 `npm run seo:build`、`npm run ssr:build`
-- 产物目录：`unpackage/dist/build/web`
+- 预览/端口：Web 开发预览 `http://localhost:57321`；Electron 本地壳 `http://127.0.0.1:57322`
+- 恢复命令：`npm run electron:check`、`npm run electron:dev`、`npm run electron:start`
 
 ## 相关链接
 
 - `AGENTS.md`
-- `.agents/tools/docs/build-ssr.mjs`
-- `vite.config.js`
-- `common/seo/url.js`
+- `electron/README.md`
+- `.agents/tools/project/check-electron.sh`

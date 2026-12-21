@@ -1,0 +1,21 @@
+{
+  "name": "vk-unicloud-x-desktop",
+  "productName": "vk-unicloud-x",
+  "version": "1.0.0",
+  "private": true,
+  "description": "vk-unicloud-x 的 Electron 桌面壳，加载 uni-app x Web 构建产物。",
+  "author": "LawyerCH",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --url=http://localhost:57321",
+    "smoke": "electron . --smoke",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

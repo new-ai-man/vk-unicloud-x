@@ -16,7 +16,7 @@ function usage() {
   --full                 等价 --stage=full
   --staged               只统计 git 暂存区改动（pre-commit 使用）
   --base=<ref>           增量基线（默认 CHECK_BASE 或 HEAD）
-  --platform=web,app,mp  只跑指定平台相关门禁（默认全部）
+  --platform=web,app,mp,desktop  只跑指定平台相关门禁（默认全部）
   --mp                   额外启用小程序编译门禁
   --dry-run              只列出将运行的门禁
   --list                 列出门禁清单与平台矩阵
@@ -32,7 +32,7 @@ const opts = {
   dryRun: false,
   list: false,
 };
-const labels = ['web', 'app', 'mp'];
+const labels = ['web', 'app', 'mp', 'desktop'];
 
 for (let i = 0; i < process.argv.length - 2; i++) {
   const arg = process.argv.slice(2)[i];

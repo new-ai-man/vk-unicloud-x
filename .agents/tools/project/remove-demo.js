@@ -61,6 +61,30 @@ if (fs.existsSync(demoConfigPath)) {
   fs.writeFileSync(demoConfigPath, "// 干净项目不包含演示区。\nexport const DEMO_ENABLED = false;\n", 'utf8');
 }
 
+const appConfigPath = path.join(root, 'app.config.js');
+if (fs.existsSync(appConfigPath)) {
+  let appConfig = fs.readFileSync(appConfigPath, 'utf8');
+  for (const demoRoot of DEMO_ROOTS) {
+    const route = `/${demoRoot}/*`;
+    appConfig = appConfig.replace(new RegExp(`\\s*['"]${route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"],?`, 'g'), '');
+  }
+  for (const route of ['/pages-template/templates/index', '/pages-template/templates/detail']) {
+    appConfig = appConfig.replace(new RegExp(`\\s*['"]${route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"],?`, 'g'), '');
+  }
+  fs.writeFileSync(appConfigPath, appConfig, 'utf8');
+}
+
+const vitePath = path.join(root, 'vite.config.js');
+if (fs.existsSync(vitePath)) {
+  let vite = fs.readFileSync(vitePath, 'utf8');
+  vite = vite.replace("import { generateSsrSite } from './.agents/tools/docs/build-ssr.mjs';\n", '');
+  vite = vite.replace(
+    /\n\s*\/\/ 构建期预渲染公开文档与首页首屏；history 模式下再生成应用入口回退文件。\n\s*const result = await generateSsrSite\(\{ outDir \}\);\n\s*console\.log\(`SSR: 预渲染 \$\{result\.pages\} 个页面，生成 \$\{result\.routes\} 个路由回退文件`\);\n/,
+    '\n',
+  );
+  fs.writeFileSync(vitePath, vite, 'utf8');
+}
+
 const homePath = path.join(root, 'pages', 'index', 'index.uvue');
 if (fs.existsSync(homePath)) {
   let home = fs.readFileSync(homePath, 'utf8');
@@ -109,6 +133,8 @@ if (fs.existsSync(packagePath)) {
     delete pkg.scripts['pages:status'];
     delete pkg.scripts['demo:remove'];
     delete pkg.scripts['docs:data'];
+    delete pkg.scripts['seo:build'];
+    delete pkg.scripts['ssr:build'];
     delete pkg.scripts['showcase:build'];
     delete pkg.scripts['showcase:check'];
     delete pkg.scripts['showcase:previews'];

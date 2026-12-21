@@ -159,6 +159,7 @@ async function rewriteReadme(target, displayName) {
 2. 在 \`manifest.json\` 填写应用信息；\`appid\` 已留空，HBuilderX 首次打开会提示生成/选择。
 3. 右键 \`uniCloud-alipay\`，选择「云服务空间初始化向导」，绑定自己的服务空间。
 4. 运行项目；需要完整验收时执行 \`bash .agents/evals/scripts/run.sh\`。
+5. 需要桌面应用时，在根目录执行 \`npm --prefix electron install\`，再按 \`electron/README.md\` 使用 \`npm run electron:dev\` / \`electron:start\` / \`electron:dist\`。
 
 ## 文档与 Agent
 
@@ -335,7 +336,19 @@ async function removeDemo(target) {
     const route = `/${root}/*`;
     appConfig = appConfig.replace(new RegExp(`\\s*['"]${escapeRegExp(route)}['"],?`, 'g'), '');
   }
+  for (const route of ['/pages-template/templates/index', '/pages-template/templates/detail']) {
+    appConfig = appConfig.replace(new RegExp(`\\s*['"]${escapeRegExp(route)}['"],?`, 'g'), '');
+  }
   await fs.writeFile(appConfigPath, appConfig, 'utf8');
+
+  const vitePath = path.join(target, 'vite.config.js');
+  let vite = await fs.readFile(vitePath, 'utf8');
+  vite = vite.replace("import { generateSsrSite } from './.agents/tools/docs/build-ssr.mjs';\n", '');
+  vite = vite.replace(
+    /\n\s*\/\/ 构建期预渲染公开文档与首页首屏；history 模式下再生成应用入口回退文件。\n\s*const result = await generateSsrSite\(\{ outDir \}\);\n\s*console\.log\(`SSR: 预渲染 \$\{result\.pages\} 个页面，生成 \$\{result\.routes\} 个路由回退文件`\);\n/,
+    '\n',
+  );
+  await fs.writeFile(vitePath, vite, 'utf8');
 
   const homePath = path.join(target, 'pages', 'index', 'index.uvue');
   let home = await fs.readFile(homePath, 'utf8');
@@ -376,6 +389,9 @@ async function removeDemo(target) {
     delete data.scripts['pages:demo'];
     delete data.scripts['pages:status'];
     delete data.scripts['demo:remove'];
+    delete data.scripts['docs:data'];
+    delete data.scripts['seo:build'];
+    delete data.scripts['ssr:build'];
     delete data.scripts['showcase:build'];
     delete data.scripts['showcase:check'];
     delete data.scripts['showcase:previews'];
@@ -485,7 +501,7 @@ async function main(argv) {
   用 HBuilderX 打开该目录，先绑定 uniCloud 服务空间
   然后按 AGENTS.md / .agents/skills/vk-dev 开发
 
-提示：模板不包含 node_modules；本项目用 HBuilderX 编译，不需要在根目录 npm install。
+提示：模板不包含 node_modules；本项目用 HBuilderX 编译，不需要在根目录 npm install。使用 Electron 桌面壳时只在 electron/ 内执行 npm --prefix electron install。
 `);
   } catch (error) {
     if (created) {

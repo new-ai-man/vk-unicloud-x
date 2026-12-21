@@ -21,6 +21,11 @@ export const platformProfiles = {
     runtime: 'check-mp.sh 编译；真机交互由开发者工具验收',
     viewports: [],
   },
+  desktop: {
+    title: '桌面端（Electron）',
+    runtime: 'check-electron.sh 静态与静态服务器行为；窗口与打包由 electron:smoke / electron:pack 验收',
+    viewports: [],
+  },
 };
 
 const APP_TRIGGERS = [
@@ -95,7 +100,7 @@ export const gates = [
     stages: CORE_STATIC,
     always: true,
     cost: 'fast',
-    triggers: ['package.json', 'package-lock.json', 'pnpm-lock.yaml', '.agents/cli/package.json'],
+    triggers: ['package.json', 'package-lock.json', 'pnpm-lock.yaml', '.agents/cli/package.json', 'electron/package.json'],
     description: 'package.json 依赖必须在 allowlist。',
     negativeExample: 'package.json 新增未登记依赖。',
   },
@@ -146,6 +151,17 @@ export const gates = [
     triggers: ['config/deploy.js', 'config/seo.js', 'vite.config.js', 'manifest.json'],
     description: '部署 mode/hosting/域名配置一致。',
     negativeExample: '把部署模式改成不支持的值。',
+  },
+  {
+    id: 'electron',
+    title: 'Electron 桌面壳',
+    script: '.agents/tools/project/check-electron.sh',
+    platforms: ['desktop'],
+    stages: CORE_STATIC,
+    cost: 'fast',
+    triggers: ['electron/**', 'package.json', '.agents/tools/project/check-electron.sh'],
+    description: 'Electron 入口、安全基线、打包配置、静态服务器行为与桌面壳文档一致。',
+    negativeExample: '把 nodeIntegration 改成 true，或打包配置漏掉 Web 产物目录。',
   },
   {
     id: 'docs',

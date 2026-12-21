@@ -23,10 +23,11 @@ let cached = null;
 
 async function loadSite() {
   if (cached) return cached;
-  const [{ DEPLOY }, seo, { DOC_CATALOG }, hans, hant, en] = await Promise.all([
+  const [{ DEPLOY }, seo, { DOC_CATALOG }, { DESIGN }, hans, hant, en] = await Promise.all([
     importLocal('config/deploy.js'),
     importLocal('config/seo.js'),
     importLocal('common/docs/catalog.js'),
+    importLocal('common/design/current.js'),
     importLocal('pages-template/docs/data/zhHans.js'),
     importLocal('pages-template/docs/data/zhHant.js'),
     importLocal('pages-template/docs/data/en.js'),
@@ -45,6 +46,7 @@ async function loadSite() {
     siteName: seo.SITE_NAME || 'vk-unicloud-x',
     siteDescription: seo.SITE_DESCRIPTION || '',
     catalog: DOC_CATALOG,
+    design: DESIGN,
     data: { 'zh-Hans': hans.DOCS, 'zh-Hant': hant.DOCS, en: en.DOCS },
     locales,
     docs: Object.keys(hans.DOCS),
@@ -71,6 +73,13 @@ function relDoc(slug, locale) {
 
 function hrefOf(rel) {
   return `${site.base}${String(rel || '').replace(/^\/+/, '')}`;
+}
+
+// 应用内页面地址：hash 路由需要 #/ 前缀，history 路由直接拼 base。
+function appHref(route) {
+  const clean = String(route || '').replace(/^\/+/, '');
+  if (site.routerMode === 'history') return hrefOf(clean);
+  return `${site.base}#/${clean}`;
 }
 
 function absOf(rel) {
@@ -317,7 +326,11 @@ function renderBlocks(blocks, ctx) {
 }
 
 function themeBootScript() {
-  return `<script>(function(){try{var d=document.documentElement;function read(k){var v=localStorage.getItem(k);if(!v)return '';try{var j=JSON.parse(v);if(j&&typeof j==='object'&&'data' in j)v=j.data;else v=j;}catch(e){}return String(v||'');}var t=read('brand-theme:editorial-ink');if(['ink','ocean','sand'].indexOf(t)<0)t='ink';var m=read('brand-mode:v2');var h=new Date().getHours();var dark=m==='dark'||(m!=='light'&&(h<6||h>=18));d.className='theme-'+t+' mode-'+(dark?'dark':'light');}catch(e){document.documentElement.className='theme-ink mode-light';}})();</script>`;
+  const design = site.design;
+  const themeIds = (design.themes || []).map((item) => item.id);
+  const defaultTheme = themeIds.includes('ink') ? 'ink' : themeIds[0] || 'ink';
+  const themeKey = `brand-theme:${design.id}`;
+  return `<script>(function(){try{var d=document.documentElement;function read(k){var v=localStorage.getItem(k);if(!v)return '';try{var j=JSON.parse(v);if(j&&typeof j==='object'&&'data' in j)v=j.data;else v=j;}catch(e){}return String(v||'');}var ids=${JSON.stringify(themeIds)};var t=read(${JSON.stringify(themeKey)});if(ids.indexOf(t)<0)t=${JSON.stringify(defaultTheme)};var m=read('brand-mode:v2');var h=new Date().getHours();var dark=m==='dark'||(m!=='light'&&(h<6||h>=18));d.className='theme-'+t+' mode-'+(dark?'dark':'light');}catch(e){document.documentElement.className='theme-${defaultTheme} mode-light';}})();</script>`;
 }
 
 function renderAlternates(locale, relForLocale) {
@@ -355,28 +368,67 @@ function renderMeta({ title, description, keywords, locale, canonical, relForLoc
 }
 
 function renderHeader(locale, relAlternateForLocale, slug) {
-  const activePrefix = LOCALE_PREFIX[locale] || '';
-  const localeLinks = LOCALES.map((id) => {
-    const rel = slug ? relDoc(slug, id) : relDocsIndex(id);
-    const active = id === locale;
-    return `<a class="ssr-locale-link${active ? ' is-active' : ''}" href="${escapeHtml(hrefOf(rel))}"${
-      active ? ' aria-current="page"' : ''
-    } hreflang="${id}" lang="${HTML_LANG[id]}">${
-      id === 'zh-Hans' ? '简中' : id === 'zh-Hant' ? '繁中' : 'EN'
-    }</a>`;
-  }).join('<span class="ssr-locale-sep" aria-hidden="true">/</span>');
-
-  return `<header class="ssr-header">
+  const docsHref = hrefOf(relDocsIndex(locale));
+  const navItems = [
+    { label: translate(locale, 'nav.home'), href: appHref('pages/index/index') },
+    { label: translate(locale, 'demo.type.component'), href: appHref('pages-template/components/index') },
+    { label: translate(locale, 'demo.type.block'), href: appHref('pages-template/blocks/index') },
+    { label: translate(locale, 'demo.type.template'), href: appHref('pages-template/templates/index') },
+    { label: translate(locale, 'nav.docs'), href: docsHref, active: true },
+  ];
+  const navHtml = navItems
+    .map(
+      (item) =>
+        `<a class="ssr-nav-link${item.active ? ' is-active' : ''}" href="${escapeHtml(item.href)}"${
+          item.active ? ' aria-current="page"' : ''
+        }>${escapeHtml(item.label)}</a>`,
+    )
+    .join('\n      ');
+  const localeShort = { 'zh-Hans': '简中', 'zh-Hant': '繁中', en: 'EN' };
+  const nextLocale = LOCALES[(LOCALES.indexOf(locale) + 1) % LOCALES.length];
+  const nextHref = hrefOf(slug ? relDoc(slug, nextLocale) : relDocsIndex(nextLocale));
+  const themeButtons = (site.design.themes || [])
+    .map(
+      (theme) =>
+        `<button type="button" class="ssr-theme-chip" data-ssr-theme="${escapeHtml(theme.id)}"><span class="ssr-theme-dot" style="background-color: ${escapeHtml(
+          theme.swatch,
+        )}"></span><span>${escapeHtml(theme.name)}</span></button>`,
+    )
+    .join('\n            ');
+  return `<header class="ssr-header" data-design-id="${escapeHtml(site.design.id)}">
   <div class="ssr-header-inner">
-    <a class="ssr-brand" href="${escapeHtml(hrefOf(''))}">
-      <img class="ssr-brand-logo" src="${escapeHtml(hrefOf('static/logo.png'))}" alt="" width="28" height="28" />
+    <a class="ssr-brand" href="${escapeHtml(appHref('pages/index/index'))}">
+      <img class="ssr-brand-logo" src="${escapeHtml(hrefOf('static/logo.png'))}" alt="" width="24" height="24" />
       <span>${escapeHtml(translate(locale, 'brand.name'))}</span>
     </a>
-    <nav class="ssr-nav" aria-label="${escapeHtml(translate(locale, 'nav.docs'))}">
-      <a class="ssr-nav-link is-active" href="${escapeHtml(hrefOf(relDocsIndex(locale)))}">${escapeHtml(translate(locale, 'nav.docs'))}</a>
-      <a class="ssr-nav-link" href="${escapeHtml(hrefOf(''))}">${escapeHtml(translate(locale, 'nav.home'))}</a>
+    <nav class="ssr-nav" aria-label="${escapeHtml(translate(locale, 'nav.home'))}">
+      ${navHtml}
     </nav>
-    <div class="ssr-locales">${localeLinks}</div>
+    <div class="ssr-actions">
+      <a class="ssr-icon-btn ssr-locale-btn" href="${escapeHtml(nextHref)}" hreflang="${nextLocale}" lang="${
+        HTML_LANG[nextLocale]
+      }" title="${escapeHtml(translate(locale, 'locale.title'))}">${localeShort[locale]}</a>
+      <button type="button" class="ssr-icon-btn ssr-mode-btn" data-ssr-mode data-mode="auto" aria-label="${escapeHtml(
+        translate(locale, 'theme.mode'),
+      )}">
+        <svg class="ssr-mode-icon ssr-mode-auto" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.5a6.5 6.5 0 0 0 0 13z" fill="currentColor"/></svg>
+        <svg class="ssr-mode-icon ssr-mode-light" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M13 3l-1.4 1.4M4.4 11.6L3 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="ssr-mode-icon ssr-mode-dark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 0 1 6.2 2.5a6 6 0 1 0 7.3 7.3z" fill="currentColor"/></svg>
+      </button>
+      <div class="ssr-theme-wrap">
+        <button type="button" class="ssr-icon-btn ssr-theme-btn" data-ssr-theme-toggle aria-label="${escapeHtml(
+          translate(locale, 'theme.color'),
+        )}" aria-expanded="false">
+          <span class="ssr-palette-icon" aria-hidden="true"><span class="ssr-palette-dot ssr-palette-dot-accent"></span><span class="ssr-palette-dot ssr-palette-dot-ink"></span><span class="ssr-palette-dot ssr-palette-dot-muted"></span></span>
+        </button>
+        <div class="ssr-theme-panel" data-ssr-theme-panel hidden>
+          <div class="ssr-theme-panel-label">${escapeHtml(translate(locale, 'theme.color'))}</div>
+          <div class="ssr-theme-list">
+            ${themeButtons}
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </header>`;
 }

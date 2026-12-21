@@ -10,6 +10,7 @@
 - `uniCloud-alipay/`：`router` 云函数 + 公共模块
 - `pages/`：首页、登录/注册/重置密码，以及真实业务页
 - `uni_modules/vk-unicloud`：vk 3.0.0 客户端与云端模块
+- `electron/`：Electron 桌面壳（独立依赖，按需在 `electron/` 内 `npm install`）
 
 默认是干净业务项目：不含 `pages/demo`、78 个 uvx-ui 官方示例和 `docs/` 文档站。想连演示一起生成：
 
@@ -63,7 +64,7 @@ cd my-vk-app
 
 用 HBuilderX 打开该目录，先绑定 uniCloud 服务空间，再运行/部署。
 
-> 本项目用 HBuilderX 编译，根目录没有 npm 依赖，不需要 `npm install`。
+> 本项目用 HBuilderX 编译，根目录没有 npm 依赖，不需要在根目录 `npm install`。使用 Electron 桌面壳时只在 `electron/` 内执行 `npm --prefix electron install`。
 
 ## 模板内容
 
@@ -83,6 +84,7 @@ my-vk-app/
 ├── uniCloud-alipay/
 │   └── cloudfunctions/router/
 ├── uni_modules/vk-unicloud/
+├── electron/                 # 独立 Electron 桌面壳（按需安装依赖）
 ├── pages/
 ├── pages.json
 ├── manifest.json

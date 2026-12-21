@@ -28,6 +28,7 @@ __pycache__/
 .agents/cli/node_modules/
 .agents/cli/template.tar.gz
 .agents/cli/*.tgz
+electron/release/
 
 # Secrets
 .env

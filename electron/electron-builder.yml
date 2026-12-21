@@ -1,0 +1,35 @@
+appId: com.example.vk-unicloud-x
+productName: vk-unicloud-x
+asar: true
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - main.js
+  - preload.js
+  - server.js
+  - package.json
+
+# 把 HBuilderX 发行的 Web 产物放进应用资源目录，主进程打包后从 process.resourcesPath/web 读取。
+extraResources:
+  - from: ../unpackage/dist/build/web
+    to: web
+    filter:
+      - '**/*'
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - dmg
+    - zip
+
+win:
+  target:
+    - nsis
+
+linux:
+  category: Utility
+  target:
+    - AppImage

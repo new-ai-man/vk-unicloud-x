@@ -6,3 +6,6 @@ markdown-it-container
 opencc-js
 # 文档数据编译：代码块构建期语法高亮 token
 highlight.js
+# Electron 桌面壳（只在 electron/package.json，根目录不安装）
+electron
+electron-builder

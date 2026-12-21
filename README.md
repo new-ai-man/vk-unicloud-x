@@ -44,6 +44,23 @@ CLI 会把模板（含 `.agents/docs`）打包进 npm 包，在任意电脑用 N
 bash .agents/evals/scripts/run.sh
 ```
 
+### Electron 桌面壳
+
+仓库自带独立 Electron 壳，把 Web 构建产物包成 macOS / Windows / Linux 桌面应用，不改 uni-app 页面代码；依赖只装在 `electron/`，根目录保持零依赖：
+
+```bash
+npm --prefix electron install   # 首次安装 Electron 与 electron-builder
+npm run electron:dev            # 复用 HBuilderX Web 预览 http://localhost:57321
+npm run electron:start          # 加载 unpackage/dist/build/web，经 http://127.0.0.1:57322 提供页面
+npm run electron:smoke          # 无窗口冒烟，加载构建产物并检查 #app，失败返回非 0
+npm run electron:pack           # 生成未打包目录（electron/release）
+npm run electron:dist           # 生成安装包
+```
+
+- 主进程通过仅监听 `127.0.0.1` 的本地静态服务器加载页面，不用 `file://`，保留 hash 路由和 `localStorage` 来源；本地云函数 / 本地调试不需要额外配置跨域白名单。
+- 端口可用 `--port=<端口>` 或 `ELECTRON_PORT` 覆盖；`--url` / `--dist` / `--base` 等参数、打包说明和安全基线见 [electron/README.md](electron/README.md)。
+- 改桌面壳后执行 `npm run electron:check`（已接入 `npm test` 与增量门禁）。
+
 ## UI 组件库
 
 已接入 [uvx-ui](https://www.uvxui.cn/)，`uvx-*` 组件可直接在页面中使用，无需逐个 import。easycom、全局主题和 i18n 入口已配置完成。
@@ -111,6 +128,7 @@ npm run deploy:check          # 部署基址、域名、路由模式与 SSR 配�
 npm run test:browser          # 复用已运行预览 + Chrome CDP，375/768/1440 视口与交互
 npm run test:cli               # 构建模板并创建干净/演示项目
 npm run test:mp                # HBuilderX 编译微信小程序
+npm run electron:check         # Electron 壳入口、安全基线、打包配置与静态服务器行为
 ```
 
 提交门禁默认挂在项目 `core.hooksPath=.agents/hooks`；新克隆后执行一次 `bash .agents/tools/project/install-hook.sh`，之后每次 `git commit` 都会自动跑增量静态门禁，预览正在运行时自动跑浏览器冒烟（不会私自启动或重启 HBuilderX）。门禁清单、平台矩阵、覆盖矩阵和评估标准见 `.agents/docs/gates.md`。

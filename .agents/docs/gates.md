@@ -17,7 +17,7 @@
 | 时机 | 入口 | 作用 |
 | --- | --- | --- |
 | 每次 `git commit` | `.agents/hooks/pre-commit` → `check-changed.sh --staged` | 核心静态门禁与 `check-gates` 始终跑，其余按改动触发；预览在运行时才跑浏览器冒烟 |
-| 手动增量 | `npm run test:changed` | 相对 `HEAD` 的工作区/未跟踪改动触发门禁，可加 `--dry-run` / `--platform=web,app,mp` |
+| 手动增量 | `npm run test:changed` | 相对 `HEAD` 的工作区/未跟踪改动触发门禁，可加 `--dry-run` / `--platform=web,app,mp,desktop` |
 | 手动/CI 全量 | `npm test` | 全部适用门禁，收尾和大改后跑 |
 | 运行态 | `npm run test:browser` | 复用已运行预览，自动跑 375 / 768 / 1440 视口与控制台告警检查 |
 | 真机/云函数验收 | `bash .agents/evals/scripts/run.sh` | 发版前/改云函数后；静态门禁不能替代 |
@@ -31,6 +31,7 @@
 | Web / PC（`web`） | `browser_smoke.py`：375x812 手机、768x1024 平板、1440x900 桌面；控制台 warning/error 判失败 | 无 |
 | App（`app`） | 提交门禁里的跨端静态规则（布局/平台 API/页面/代码引用等） | 真机/模拟器交互 |
 | 小程序（`mp`） | `check-mp.sh` 编译，需显式 `--mp` / `--platform=mp` 才跑 | 开发者工具与真机交互 |
+| 桌面端（`desktop`） | `check-electron.sh` 检查入口/安全基线/打包配置与本地静态服务器行为 | 窗口与安装包用 `npm run electron:smoke` / `electron:pack` 验收 |
 
 平板 768 宽度落在 `medium` 档：不进入桌面分栏/三栏，也不应出现横向溢出或回退到手机专属入口。`check-gates.sh` 会检查 `manifest` 声明的每个 Web 视口都在 `browser_smoke.py` 中有对应断言。
 
@@ -47,6 +48,7 @@
 | `code` | `check-code.sh` | 始终 | all | 模板绑定不存在的处理函数、`@/` 或相对 import 写错 | 删除事件函数/改坏 import 应 FAIL |
 | `gates` | `check-gates.sh` | 始终 | all | 门禁没登记、入口手写清单、hook 未启用、脚本语法坏、视口矩阵漂移 | 加未登记 `check-*.sh` 或删 768 断言应 FAIL |
 | `deploy` | `check-deploy.mjs` | 始终 | all | 部署 mode/hosting/域名配置不一致 | 改成不支持的部署模式应 FAIL |
+| `electron` | `check-electron.sh` | 改 `electron/**`、`package.json` | desktop | 入口/安全基线/打包配置漂移、静态服务器行为异常 | 把 `nodeIntegration` 改成 `true` 应 FAIL |
 | `docs` | `check-docs.sh` | 改 `docs/**`、`locale/**` 等 | all | 只改 Markdown 不更新生成数据、漏翻 locale key | 改 docs 源不生成数据应 FAIL |
 | `design` | `check-design.sh` | 改页面/样式文件 | all | 页面写死色值、不用语义 token | 页面写死 `#333` / `12px` 应 FAIL |
 | `cloud` | `check-cloud.sh` | 改云函数/DAO/配置 | all | 云函数结构、权限、写法错误 | 改坏云函数 service/DAO 应 FAIL |

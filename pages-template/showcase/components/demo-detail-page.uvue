@@ -4,10 +4,10 @@
 
     <split-layout
       v-if="item"
-      :side-default="220"
-      :side-min="180"
-      :side-max="420"
-      storage-key="demo-side-width"
+      :side-default="240"
+      :side-min="200"
+      :side-max="360"
+      storage-key="doc-side-width"
       resizer-id="demo-side-resizer"
       :aside-width="390"
       :show-side="useWideLayout"
@@ -93,7 +93,7 @@
 </template>
 
 <script setup>
-  import { computed, onMounted, ref, watch } from 'vue';
+  import { computed, ref } from 'vue';
   import { useI18n } from 'vue-i18n';
   import { useTheme } from '@/common/theme';
   import { useWindowSize } from '@/common/layout';
@@ -116,7 +116,7 @@
   });
 
   const { themeClass } = useTheme();
-  const { windowClass, isWideScreen: isWide, isContentWide } = useWindowSize();
+  const { windowClass, isWideScreen: isWide } = useWindowSize();
   const { t, locale } = useI18n();
 
   // 仅 Web 宽屏使用三栏；小程序、App、手机 H5 不再渲染左右栏。
@@ -232,19 +232,6 @@
     });
   }
 
-  function redirectToDemo() {
-    if (!item.value) return;
-    uni.redirectTo({ url: demoPath(item.value) });
-  }
-
-  onMounted(() => {
-    if (!item.value) return;
-    if (!isContentWide.value) redirectToDemo();
-  });
-
-  watch(isContentWide, (wide) => {
-    if (!wide && item.value) redirectToDemo();
-  });
 </script>
 
 <style>
@@ -289,7 +276,7 @@
 
   .detail-body {
     width: 100%;
-    max-width: 760px;
+    max-width: var(--layout-demo);
     margin: 0 auto;
     padding: 24px 36px 64px;
     box-sizing: border-box;

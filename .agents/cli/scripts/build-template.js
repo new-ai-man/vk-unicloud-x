@@ -28,6 +28,7 @@ function filter(entry) {
 
   if (normalized === '.agents/config.local.json') return false;
   if (normalized.startsWith('.agents/evals/runs/')) return false;
+  if (normalized === 'electron/release' || normalized.startsWith('electron/release/')) return false;
   if (normalized.includes('/__pycache__/')) return false;
   if (normalized.endsWith('.pyc')) return false;
   if (normalized.endsWith('.DS_Store')) return false;

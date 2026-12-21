@@ -18,7 +18,7 @@ usage() {
 行为：
   - 默认生成干净项目：移除 pages-template 下的展示、模块、页面入口、文档与组件示例
   - --demo：保留展示、模块、页面入口和组件示例（业务页面始终保留）
-  - 复制模板（排除 .git、unpackage、node_modules、.tmp、本地配置和验收报告）
+  - 复制模板（排除 .git、unpackage、node_modules、.tmp、本地配置、验收报告和 Electron 打包产物）
   - 应用设计系统（字体/密度/圆角/布局 + 主题色）
   - 把 AGENTS.md 环境块改写成新项目的绝对路径
   - 确保 CLAUDE.md 引用 AGENTS.md
@@ -111,6 +111,7 @@ rsync -a \
   --exclude='.DS_Store' \
   --exclude='.agents/config.local.json' \
   --exclude='.agents/evals/runs/' \
+  --exclude='electron/release/' \
   "$TEMPLATE_ROOT/" "$TARGET/"
 
 printf '== 2/4 整理演示与设计系统 ==\n'

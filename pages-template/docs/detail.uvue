@@ -748,7 +748,7 @@
 
   .doc-body {
     width: 100%;
-    max-width: 840px;
+    max-width: var(--layout-demo);
     margin: 0 auto;
     padding: 32px 28px 64px;
     box-sizing: border-box;

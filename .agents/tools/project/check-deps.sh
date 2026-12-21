@@ -15,7 +15,7 @@ allow_file = Path(sys.argv[1])
 allowed = {line.strip() for line in allow_file.read_text(encoding='utf-8').splitlines() if line.strip() and not line.startswith('#')}
 errors = []
 checked = 0
-for name in ('package.json', '.agents/cli/package.json'):
+for name in ('package.json', '.agents/cli/package.json', 'electron/package.json'):
     path = Path(name)
     if not path.is_file():
         continue

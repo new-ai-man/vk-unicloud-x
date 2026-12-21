@@ -23,6 +23,8 @@ export function useStaticDocs() {
   // #ifdef H5
   try {
     if (typeof document === 'undefined' || typeof window === 'undefined') return false;
+    // Electron 桌面壳不需要 SEO 静态页，留在应用内复用同一套顶栏和文档页。
+    if (window.desktop && window.desktop.isElectron) return false;
     // Vite 开发服务器会注入 /@vite/client；生产构建没有，且构建时已生成 docs/ 静态页。
     if (document.querySelector('script[src*="/@vite/client"]')) return false;
     return true;
