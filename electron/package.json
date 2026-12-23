@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "vk-unicloud-x 的 Electron 桌面壳，加载 uni-app x Web 构建产物。",
-  "author": "LawyerCH",
+  "author": "new-ai-man",
   "license": "MIT",
   "main": "main.js",
   "scripts": {

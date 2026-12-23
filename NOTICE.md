@@ -4,7 +4,7 @@
 
 ## 1. 本项目自有部分
 
-以下内容由 LawyerCH 新增或修改，按根目录 `LICENSE.md` 的 MIT 许可发布：
+以下内容由 new-ai-man 新增或修改，按根目录 `LICENSE.md` 的 MIT 许可发布：
 
 - `.agents/` 下的开发规范、工作流、脚本、代码模板、验收场景；
 - `create-vk-unicloud-x` CLI 的 `bin/`、`lib/`、`scripts/`；

@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "创建一套个人维护的 vk-unicloud + uni-app x 项目模板，内置 AI 工作流、设计系统与云函数脚本（基于 VK 上游，非官方）",
   "license": "MIT",
-  "author": "LawyerCH",
+  "author": "new-ai-man",
   "bin": {
     "create-vk-unicloud-x": "bin/create-vk-unicloud-x.js"
   },
@@ -34,7 +34,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/LawyerCH/vk-unicloud-x.git"
+    "url": "https://github.com/new-ai-man/vk-unicloud-x.git"
   },
   "keywords": [
     "uni-app-x",
@@ -44,5 +44,5 @@
     "cli",
     "agent"
   ],
-  "homepage": "https://github.com/LawyerCH/vk-unicloud-x#readme"
+  "homepage": "https://github.com/new-ai-man/vk-unicloud-x#readme"
 }
