@@ -41,5 +41,3 @@ electron/release/
 !.agents/skills/vk-dev/**
 **/settings.json
 **/settings.local.json
-AGENTS.md
-CLAUDE.md
